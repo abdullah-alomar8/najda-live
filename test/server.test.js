@@ -1,0 +1,64 @@
+// Server API test. Run: node test/server.test.js
+const { spawn } = require('child_process');
+const path = require('path');
+const http = require('http');
+const assert = require('assert');
+
+const PORT = 3911, PIN = '4321', BASE = `http://localhost:${PORT}`;
+const req = (method, url, body, pin = PIN) => fetch(BASE + url, { method, headers: { 'content-type': 'application/json', ...(pin ? { 'x-pin': pin } : {}) }, body: body && JSON.stringify(body) });
+
+// Read SSE "state" events from the stream.
+function stream(pin = PIN) {
+  const states = [];
+  const r = http.get(`${BASE}/events?pin=${pin}`, res => {
+    let buf = '';
+    res.on('data', c => { buf += c; let i; while ((i = buf.indexOf('\n\n')) > -1) { const msg = buf.slice(0, i); buf = buf.slice(i + 2); const d = msg.split('\n').find(l => l.startsWith('data: ')); if (d) states.push(JSON.parse(d.slice(6))); } });
+  });
+  return { states, close: () => r.destroy() };
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  const srv = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DEMO_PIN: PIN }, stdio: 'inherit' });
+  try {
+    for (let i = 0; i < 50; i++) { try { await fetch(BASE + '/'); break; } catch { await wait(100); } }
+    assert.equal((await fetch(BASE + '/')).status, 200, 'kiosk page served');
+    assert.equal((await fetch(BASE + '/driver')).status, 200, 'driver page served');
+    assert.equal((await fetch(BASE + '/hospital')).status, 200, 'hospital page served');
+    assert.equal((await fetch(BASE + '/../server.js')).status, 404, 'no path traversal');
+
+    assert.equal((await req('GET', '/api/ping', null, null)).status, 401, 'no PIN -> 401');
+    assert.equal((await req('GET', '/api/ping', null, '0000')).status, 401, 'wrong PIN -> 401');
+    assert.equal((await req('GET', '/api/ping')).status, 200, 'right PIN -> 200');
+
+    const s = stream();
+    await wait(300);
+    assert.deepEqual(s.states[0], { requests: [] }, 'full state on connect');
+
+    const bad = await req('POST', '/api/requests', { lang: 'xx' });
+    assert.equal(bad.status, 400, 'invalid request -> 400');
+
+    const r = await req('POST', '/api/requests', { lang: 'ur', words: '<b>x</b>', problem: 'fracture', urgency: 1, factors: [6], hospital: 'Hospital B', eta: 3 });
+    assert.equal(r.status, 200);
+    const { id } = await r.json();
+    await wait(300);
+    let last = s.states.at(-1).requests[0];
+    assert.equal(last.id, id); assert.equal(last.status, 'new'); assert.equal(last.words, '<b>x</b>');
+
+    for (const st of ['accepted', 'picked_up', 'arrived']) assert.equal((await req('POST', `/api/requests/${id}`, { status: st })).status, 200, st);
+    assert.equal((await req('POST', `/api/requests/${id}`, { ready: true })).status, 200, 'ready');
+    assert.equal((await req('POST', `/api/requests/${id}`, { status: 'flying' })).status, 400, 'bad status -> 400');
+    assert.equal((await req('POST', '/api/requests/nope', { status: 'accepted' })).status, 404, 'unknown id -> 404');
+    await wait(300);
+    last = s.states.at(-1).requests[0];
+    assert.equal(last.status, 'arrived'); assert.equal(last.ready, true);
+    assert.ok(last.times.accepted && last.times.picked_up && last.times.arrived && last.times.ready, 'times stamped');
+
+    const late = stream(); await wait(300);
+    assert.equal(late.states[0].requests[0].id, id, 'late joiner gets existing request');
+    assert.equal((await new Promise(res => http.get(`${BASE}/events?pin=0000`, res))).statusCode, 401, 'stream wrong PIN -> 401');
+    s.close(); late.close();
+    console.log('SERVER TESTS PASS');
+  } catch (e) { console.error('FAIL', e.message); process.exitCode = 1; }
+  finally { srv.kill(); }
+})();

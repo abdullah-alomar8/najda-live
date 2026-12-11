@@ -1,0 +1,90 @@
+// Najda Live server: serves the kiosk, driver and hospital apps and relays requests between them.
+// No dependencies. Run: node server.js   (env: PORT, default 3000; DEMO_PIN, default 1234)
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = process.env.PORT || 3000;
+const PIN = String(process.env.DEMO_PIN || '1234');
+const PUB = path.join(__dirname, 'public');
+const LANGS = ['en', 'ar', 'fa', 'ur', 'id', 'hi', 'tr', 'bn'];
+const HOSPITALS = ['Hospital A', 'Hospital B', 'Hospital C'];
+const STATUS = ['accepted', 'picked_up', 'arrived'];
+const PAGES = { '/': 'index.html', '/driver': 'driver.html', '/hospital': 'hospital.html' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+
+let requests = []; // newest first, in memory only: resets on restart
+const clients = new Set();
+
+const state = () => JSON.stringify({ requests });
+function broadcast() { const msg = `event: state\ndata: ${state()}\n\n`; for (const c of clients) c.write(msg); }
+function send(res, code, obj) { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); }
+const okPin = (req, url) => (req.headers['x-pin'] || url.searchParams.get('pin')) === PIN;
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let b = '';
+    req.on('data', c => { b += c; if (b.length > 10000) { reject(new Error('too big')); req.destroy(); } });
+    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch (e) { reject(e); } });
+  });
+}
+
+// Validate a kiosk request; returns a clean record or null.
+function clean(b) {
+  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  if (!LANGS.includes(b.lang) || typeof b.words !== 'string' || b.words.length > 500 || !/^[a-z]{2,20}$/.test(b.problem || '') ||
+    !int(b.urgency, 0, 2) || !Array.isArray(b.factors) || b.factors.length > 9 || !b.factors.every(f => int(f, 0, 8)) ||
+    !HOSPITALS.includes(b.hospital) || !int(b.eta, 1, 60)) return null;
+  return { id: crypto.randomUUID().slice(0, 8), created: Date.now(), lang: b.lang, words: b.words, problem: b.problem, urgency: b.urgency,
+    factors: b.factors, hospital: b.hospital, eta: b.eta, status: 'new', ready: false, times: {} };
+}
+
+function serveFile(res, pathname) {
+  const file = path.join(PUB, PAGES[pathname] || path.normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, ''));
+  if (!file.startsWith(PUB + path.sep)) return send(res, 404, { error: 'not found' });
+  fs.readFile(file, (err, data) => {
+    if (err) return send(res, 404, { error: 'not found' });
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    res.end(data);
+  });
+}
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+  if (!p.startsWith('/api/') && p !== '/events') return serveFile(res, p);
+  if (!okPin(req, url)) return send(res, 401, { error: 'wrong PIN' });
+
+  if (p === '/events') {
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+    res.write(`event: state\ndata: ${state()}\n\n`); // full state so late joiners catch up
+    const beat = setInterval(() => res.write(': ping\n\n'), 25000); // keeps proxies (Render) from closing the stream
+    clients.add(res);
+    req.on('close', () => { clearInterval(beat); clients.delete(res); });
+    return;
+  }
+  if (p === '/api/ping' && req.method === 'GET') return send(res, 200, { ok: true });
+
+  let body;
+  try { body = await readBody(req); } catch { return send(res, 400, { error: 'bad body' }); }
+
+  if (p === '/api/requests' && req.method === 'POST') {
+    const r = clean(body);
+    if (!r) return send(res, 400, { error: 'invalid request' });
+    requests = [r, ...requests].slice(0, 50);
+    broadcast();
+    return send(res, 200, { id: r.id });
+  }
+  const m = p.match(/^\/api\/requests\/([\w-]+)$/);
+  if (m && req.method === 'POST') {
+    const r = requests.find(x => x.id === m[1]);
+    if (!r) return send(res, 404, { error: 'unknown request' });
+    if (body.ready === true) { r.ready = true; r.times.ready = Date.now(); }
+    else if (STATUS.includes(body.status)) { r.status = body.status; r.times[body.status] = Date.now(); }
+    else return send(res, 400, { error: 'bad status' });
+    broadcast();
+    return send(res, 200, { ok: true });
+  }
+  send(res, 404, { error: 'not found' });
+}).listen(PORT, () => console.log(`Najda Live on http://localhost:${PORT}  (driver: /driver, hospital: /hospital, PIN ${PIN === '1234' ? '1234 (default)' : 'set'})`));

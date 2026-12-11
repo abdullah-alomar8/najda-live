@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نجدة · السائق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#F3F6F4;--ink:#13221B;--mut:#5A6B63;--card:#fff;--line:#E1E9E4;--soft:#EAF3EE;--btn:#0F7A52;--btn2:#0A4F36;--red:#C62828;--orange:#D9480F;--amber:#B07100}
+@media (prefers-color-scheme:dark){:root{--bg:#0C1411;--ink:#E7F0EB;--mut:#9DB1A7;--card:#141F1A;--line:#24332C;--soft:#1A2A23;--red:#FF6B61;--orange:#FF9254;--amber:#FFC266}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{position:sticky;top:0;z-index:2;background:var(--btn);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header b{font-size:20px;font-weight:800}
+#conn{margin-inline-start:auto;font-size:14px;display:flex;align-items:center;gap:6px}
+#conn::before{content:"";width:10px;height:10px;border-radius:50%;background:#FFB4A9}
+#conn.on::before{background:#7CF2B8}
+main{max-width:600px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.empty{text-align:center;color:var(--mut);padding:48px 16px}
+.empty b{display:block;font-size:20px;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-inline-start:8px solid var(--c);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.u0{--c:var(--amber)}.u1{--c:var(--orange)}.u2{--c:var(--red)}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-weight:800;font-size:15px;color:#fff;background:var(--c);border-radius:99px;padding:2px 12px}
+.u0 .badge{color:#1B1300}
+.age{margin-inline-start:auto;color:var(--mut);font-size:14px}
+h2{margin:0;font-size:26px;line-height:1.25}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:16px}
+.row span{color:var(--mut)}
+.words{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:15px}
+.go{font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--btn);border:0;border-radius:14px;padding:14px;min-height:60px;cursor:pointer}
+.go:active{background:var(--btn2)}
+.done{color:var(--mut);font-weight:700;text-align:center}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--btn)}
+details{color:var(--mut)}summary{cursor:pointer;padding:6px 0}
+.new{animation:flash 1s ease-out 3}@keyframes flash{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 40%,transparent)}}
+@media (prefers-reduced-motion:reduce){.new{animation:none}}
+</style>
+</head>
+<body>
+<header><b>نجدة · السائق</b><span>البوابة 21</span><span id="conn">غير متصل</span></header>
+<main><div id="list"><p class="empty"><b>لا توجد طلبات الآن</b>سيظهر الطلب الجديد هنا مع تنبيه صوتي.</p></div>
+<details><summary>الرحلات المنتهية</summary><div id="old"></div></details></main>
+<script src="data.js"></script>
+<script src="live.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},seen=null,REQ=[];
+var BTN={new:"قبول الطلب",accepted:"تم استلام المريض",picked_up:"وصلنا إلى المستشفى"},NEXT={new:"accepted",accepted:"picked_up",picked_up:"arrived"};
+function title(k){return X.ar[k][0]}
+function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?"الآن":"منذ "+m+" د"}
+// Card text from shared data; the pilgrim's own words go in with textContent.
+function card(r){
+  var d=document.createElement("section");d.className="card u"+r.urgency;d.dataset.id=r.id;
+  var f=r.factors.map(function(i){return G.ar.ft[i]}).join("، ")||"لا يوجد";
+  d.innerHTML='<div class="top"><span class="badge">الأولوية: '+G.ar.lv[r.urgency]+'</span><span class="age">'+ago(r.created)+'</span></div>'+
+  '<h2>'+title(r.problem)+'</h2>'+
+  '<div class="row"><span>الاستلام</span><b>البوابة 21</b><span>الوجهة</span><b dir="ltr" style="text-align:right">'+r.hospital+'</b><span>لغة المريض</span><b>'+G[r.lang].n+'</b><span>حالات صحية</span><b>'+f+'</b></div>'+
+  '<div class="words" dir="auto"></div>'+
+  '<div class="steps">'+STEPS.map(function(s,i){return'<i class="'+(STEPS.indexOf(r.status)>=i?"on":"")+'"></i>'}).join("")+'</div>'+
+  (r.status==="arrived"?'<p class="done">تم التسليم ✓</p>':'<button class="go" data-next="'+NEXT[r.status]+'">'+BTN[r.status]+'</button>');
+  d.querySelector(".words").textContent="«"+r.words+"»";
+  return d}
+function draw(){
+  var act=REQ.filter(function(r){return r.status!=="arrived"}),old=REQ.filter(function(r){return r.status==="arrived"});
+  var l=$("list");l.innerHTML="";
+  if(!act.length)l.innerHTML='<p class="empty"><b>لا توجد طلبات الآن</b>سيظهر الطلب الجديد هنا مع تنبيه صوتي.</p>';
+  act.forEach(function(r){var c=card(r);if(seen&&seen.indexOf(r.id)<0)c.classList.add("new");l.appendChild(c)});
+  var o=$("old");o.innerHTML="";old.slice(0,10).forEach(function(r){o.appendChild(card(r))})}
+// New request: beep, vibrate and say it in Arabic if the phone has an Arabic voice.
+function announce(r){Live.beep();try{var u=new SpeechSynthesisUtterance("طلب جديد. "+title(r.problem)+". الأولوية "+G.ar.lv[r.urgency]);u.lang="ar-SA";speechSynthesis.speak(u)}catch(e){}}
+$("list").onclick=function(e){var b=e.target.closest(".go");if(!b)return;b.disabled=true;
+  Live.api("POST","/api/requests/"+b.closest(".card").dataset.id,{status:b.dataset.next}).catch(function(){b.disabled=false;alert("تعذّر الإرسال. حاول مرة أخرى.")})};
+Live.connect(function(s){
+  if(seen)s.requests.filter(function(r){return seen.indexOf(r.id)<0&&r.status==="new"}).forEach(announce);
+  REQ=s.requests;draw();seen=REQ.map(function(r){return r.id})},
+  function(on){$("conn").className=on?"on":"";$("conn").textContent=on?"متصل":"غير متصل"});
+setInterval(function(){if(REQ.length)draw()},30000);
+</script>
+</body>
+</html>

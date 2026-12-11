@@ -1,0 +1,57 @@
+# Najda Live
+
+Three screens that talk to each other in real time:
+
+| Device | URL | Language |
+|---|---|---|
+| Kiosk (laptop) | `/` | the pilgrim's language (8 languages) |
+| Driver (phone) | `/driver` | Arabic |
+| Hospital (tablet) | `/hospital` | English |
+
+The pilgrim speaks or types at the kiosk. The driver phone beeps and reads the request out in Arabic. The hospital sees the full briefing. Every step (accepted, picked up, arrived, bed ready) shows up live on the kiosk in the pilgrim's language.
+
+Uses plain Node 20 with no packages to install. Requests are kept in memory and cleared on restart (the last 50 are kept).
+
+Independent student project. Not affiliated with the Ministry of Health or any health app. Simulation with sample data.
+
+---
+
+## Option A: Render (free, https, works anywhere)
+
+1. Put this folder in a GitHub repo (github.com → New repository → upload these files).
+2. Go to render.com → **New → Blueprint** and pick the repo. It reads `render.yaml`.
+3. When it asks for `DEMO_PIN`, type a 4-digit PIN. If you leave it empty, the PIN is `1234`.
+4. Wait for "Live". Your URL looks like `https://najda-live-xxxx.onrender.com`.
+5. On the kiosk laptop, open that URL in **Chrome**. Open **Demo panel** and scan the two QR codes with the phone and the tablet. Enter the PIN once on each device.
+
+**Before judging:** the free plan sleeps after 15 minutes idle and takes about 1 minute to wake. Open the URL 2–3 minutes before judges arrive, and keep the hospital tab open so it stays awake.
+
+## Option B: Laptop backup (no internet needed)
+
+1. Install Node 20+ from nodejs.org.
+2. In this folder run:
+   ```
+   node server.js
+   ```
+   To set your own PIN: `DEMO_PIN=4826 node server.js` (Windows PowerShell: `$env:DEMO_PIN=4826; node server.js`).
+3. Turn on the laptop's **mobile hotspot** and join it with the phone and the tablet.
+4. Find the laptop's IP address (Windows: `ipconfig`; Mac: System Settings → Wi-Fi → Details). It looks like `192.168.137.1`.
+5. Kiosk: open `http://localhost:3000` in Chrome on the laptop. Use **localhost** so the microphone works.
+6. Phone: `http://LAPTOP-IP:3000/driver`. Tablet: `http://LAPTOP-IP:3000/hospital`.
+   (The QR codes in the kiosk's Demo panel show `localhost`, which won't work from the other devices, so type these addresses instead.)
+7. If Windows asks about the firewall, click **Allow**.
+
+## Demo flow
+
+1. Kiosk: pick a language (or just speak; it detects the language), say the problem, then **Send help**.
+2. Phone: beep, then Arabic voice. Tap **قبول الطلب** → **تم استلام المريض** → **وصلنا إلى المستشفى**.
+3. Tablet: the card appears with urgency, health factors and alerts. Tap **Mark bed ready**.
+4. Kiosk: the tracker ticks through every step in the pilgrim's language.
+
+Tip: tap anywhere on the driver phone once at the start so the browser allows the beep.
+
+## Notes
+
+- Voice input works in Chrome or Edge only, and only over https or localhost.
+- Spoken replies are ElevenLabs clips in `public/audio/`. If one fails to play, the browser's own voice is used instead.
+- Tests: `node test/server.test.js` (API). `node test/e2e.test.js` needs Playwright.
