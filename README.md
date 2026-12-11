@@ -26,6 +26,10 @@ Independent student project. Not affiliated with the Ministry of Health or any h
 
 **Before judging:** the free plan sleeps after 15 minutes idle and takes about 1 minute to wake. Open the URL 2–3 minutes before judges arrive, and keep the hospital tab open so it stays awake.
 
+## Voice (speech to text)
+
+The kiosk records the pilgrim and the server sends the audio to ElevenLabs Speech-to-Text, which writes it down and detects the language. This works in any browser. To turn it on, set the env var `ELEVENLABS_API_KEY` (Render: dashboard → najda-live → Environment). The key needs the Speech to Text permission. Without the key, the kiosk falls back to Chrome's built-in recognition, which only hears the language selected on screen.
+
 ## Option B: Laptop backup (no internet needed)
 
 1. Install Node 20+ from nodejs.org.
@@ -52,6 +56,6 @@ Tip: tap anywhere on the driver phone once at the start so the browser allows th
 
 ## Notes
 
-- Voice input works in Chrome or Edge only, and only over https or localhost.
+- The microphone needs https or localhost.
 - Spoken replies are ElevenLabs clips in `public/audio/`. If one fails to play, the browser's own voice is used instead.
 - Tests: `node test/server.test.js` (API). `node test/e2e.test.js` needs Playwright.

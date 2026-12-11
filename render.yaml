@@ -9,3 +9,5 @@ services:
     envVars:
       - key: DEMO_PIN
         sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false

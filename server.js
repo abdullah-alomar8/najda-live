@@ -40,6 +40,25 @@ function clean(b) {
     factors: b.factors, hospital: b.hospital, eta: b.eta, status: 'new', ready: false, times: {} };
 }
 
+// Speech to text through ElevenLabs (detects the language too). Key stays on the server: env ELEVENLABS_API_KEY.
+const XI = process.env.ELEVENLABS_API_KEY || '';
+const ISO = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id', msa: 'id', hin: 'hi', tur: 'tr', ben: 'bn' };
+async function stt(req, res) {
+  if (req.method === 'GET') return send(res, 200, { ok: !!XI });
+  if (!XI) return send(res, 503, { error: 'no ELEVENLABS_API_KEY' });
+  const chunks = []; let size = 0;
+  try {
+    for await (const c of req) { size += c.length; if (size > 4e6) return send(res, 413, { error: 'too long' }); chunks.push(c); }
+    const form = new FormData();
+    form.append('model_id', 'scribe_v1');
+    form.append('file', new Blob([Buffer.concat(chunks)], { type: req.headers['content-type'] || 'audio/webm' }), 'speech');
+    const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': XI }, body: form });
+    const d = await r.json();
+    if (!r.ok) return send(res, 502, { error: 'stt failed' });
+    send(res, 200, { text: (d.text || '').trim(), lang: ISO[d.language_code] || null });
+  } catch { send(res, 502, { error: 'stt failed' }); }
+}
+
 function serveFile(res, pathname) {
   const file = path.join(PUB, PAGES[pathname] || path.normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, ''));
   if (!file.startsWith(PUB + path.sep)) return send(res, 404, { error: 'not found' });
@@ -65,6 +84,7 @@ http.createServer(async (req, res) => {
     return;
   }
   if (p === '/api/ping' && req.method === 'GET') return send(res, 200, { ok: true });
+  if (p === '/api/stt') return stt(req, res);
 
   let body;
   try { body = await readBody(req); } catch { return send(res, 400, { error: 'bad body' }); }

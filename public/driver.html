@@ -4,36 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>نجدة · السائق</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#F3F6F4;--ink:#13221B;--mut:#5A6B63;--card:#fff;--line:#E1E9E4;--soft:#EAF3EE;--btn:#0F7A52;--btn2:#0A4F36;--red:#C62828;--orange:#D9480F;--amber:#B07100}
 @media (prefers-color-scheme:dark){:root{--bg:#0C1411;--ink:#E7F0EB;--mut:#9DB1A7;--card:#141F1A;--line:#24332C;--soft:#1A2A23;--red:#FF6B61;--orange:#FF9254;--amber:#FFC266}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+b,strong,th,summary{font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 header{position:sticky;top:0;z-index:2;background:var(--btn);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
-header b{font-size:20px;font-weight:800}
+header b{font-size:20px;font-weight:600}
 #conn{margin-inline-start:auto;font-size:14px;display:flex;align-items:center;gap:6px}
 #conn::before{content:"";width:10px;height:10px;border-radius:50%;background:#FFB4A9}
 #conn.on::before{background:#7CF2B8}
-main{max-width:600px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+main{max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
 .empty{text-align:center;color:var(--mut);padding:48px 16px}
-.empty b{display:block;font-size:20px;color:var(--ink)}
-.card{background:var(--card);border:1px solid var(--line);border-inline-start:8px solid var(--c);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.empty b{display:block;font-size:20px;font-weight:500;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
 .u0{--c:var(--amber)}.u1{--c:var(--orange)}.u2{--c:var(--red)}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{font-weight:800;font-size:15px;color:#fff;background:var(--c);border-radius:99px;padding:2px 12px}
+.badge{font-weight:600;font-size:15px;color:#fff;background:var(--c);border-radius:6px;padding:2px 8px}
 .u0 .badge{color:#1B1300}
 .age{margin-inline-start:auto;color:var(--mut);font-size:14px}
-h2{margin:0;font-size:26px;line-height:1.25}
-.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:16px}
+h2{margin:4px 0;font-size:26px;font-weight:600;line-height:1.4}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:16px}.row b{font-weight:500}
 .row span{color:var(--mut)}
-.words{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:15px}
-.go{font:inherit;font-size:20px;font-weight:800;color:#fff;background:var(--btn);border:0;border-radius:14px;padding:14px;min-height:60px;cursor:pointer}
-.go:active{background:var(--btn2)}
-.done{color:var(--mut);font-weight:700;text-align:center}
-.steps{display:flex;gap:6px}.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--btn)}
+.words{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px}
+.go{font:inherit;font-size:20px;font-weight:600;color:#fff;background:var(--btn);border:0;border-radius:10px;padding:16px;min-height:60px;cursor:pointer;transition:background-color .15s cubic-bezier(.22,1,.36,1),transform .15s cubic-bezier(.22,1,.36,1)}
+.go:active{background:var(--btn2);transform:scale(.98)}
+.done{color:var(--mut);font-weight:500;text-align:center}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--btn)}
 details{color:var(--mut)}summary{cursor:pointer;padding:6px 0}
-.new{animation:flash 1s ease-out 3}@keyframes flash{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 40%,transparent)}}
+.new{animation:enter .4s cubic-bezier(.22,1,.36,1)}@keyframes enter{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.new{animation:none}}
 </style>
 </head>

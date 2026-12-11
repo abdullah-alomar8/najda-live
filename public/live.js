@@ -4,9 +4,9 @@ var Live = (function () {
   var KEY = "najda-pin", pin = localStorage.getItem(KEY) || "", asking = null;
   var css = document.createElement("style");
   css.textContent = ".pinbox{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(5,20,14,.6);padding:20px}" +
-    ".pinbox form{background:#fff;color:#13221B;border-radius:18px;padding:22px;width:min(340px,100%);display:flex;flex-direction:column;gap:10px;font:16px system-ui,sans-serif}" +
+    ".pinbox form{background:#fff;color:#13221B;border-radius:16px;padding:24px;width:min(340px,100%);display:flex;flex-direction:column;gap:10px;font:16px system-ui,sans-serif}" +
     ".pinbox input{font-size:24px;letter-spacing:6px;text-align:center;padding:10px;border:1px solid #cfdcd5;border-radius:12px}" +
-    ".pinbox button{font-size:17px;font-weight:700;color:#fff;background:#0F7A52;border:0;border-radius:12px;padding:12px;min-height:48px}";
+    ".pinbox button{font-size:17px;font-weight:600;color:#fff;background:#0F7A52;border:0;border-radius:10px;padding:12px;min-height:48px}";
   document.head.appendChild(css);
 
   // Ask for the PIN in a small overlay; one prompt at a time.
@@ -72,5 +72,11 @@ var Live = (function () {
       o.start(t); o.stop(t + 0.2);
     });
   }
-  return { api: api, connect: connect, beep: beep };
+  // Send recorded audio as the raw body (used for speech to text).
+  function upload(url, blob) {
+    return fetch(url, { method: "POST", headers: { "content-type": blob.type || "audio/webm", "x-pin": pin }, body: blob })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+
+  return { api: api, connect: connect, beep: beep, upload: upload };
 })();

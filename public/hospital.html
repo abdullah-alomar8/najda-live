@@ -4,41 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Najda · Hospital</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#F1F4F7;--ink:#14202B;--mut:#5B6875;--card:#fff;--line:#DFE6EC;--soft:#EEF3F7;--brand:#0F7A52;--red:#C62828;--orange:#C2410C;--amber:#9A5B00;--amberbg:#FFF3DC;--orbg:#FFE4D1}
 @media (prefers-color-scheme:dark){:root{--bg:#0D1218;--ink:#E6EDF3;--mut:#9AA8B5;--card:#151C24;--line:#26313C;--soft:#1B242E;--red:#FF6B61;--orange:#FF9254;--amber:#FFC266;--amberbg:#33270F;--orbg:#3A2416}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",Tajawal,"Noto Sans Devanagari","Noto Sans Bengali",system-ui,sans-serif}
+b,strong,th,summary{font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans","IBM Plex Sans Arabic","Noto Sans Devanagari","Noto Sans Bengali",system-ui,sans-serif}
 header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-header b{font-size:20px;font-weight:800}
-.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px}
-.seg button{font:inherit;font-weight:700;font-size:14px;border:0;background:none;color:var(--mut);padding:8px 14px;border-radius:10px;min-height:40px;cursor:pointer}
+header b{font-size:20px;font-weight:600}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:4px}
+.seg button{font:inherit;font-weight:500;font-size:14px;border:0;background:none;color:var(--mut);padding:8px 16px;border-radius:6px;min-height:40px;cursor:pointer}
 .seg button.on{background:var(--brand);color:#fff}
 #conn{margin-inline-start:auto;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
 #conn::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
 #conn.on::before{background:#22C55E}
-main{max-width:1100px;margin:0 auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+main{max-width:1100px;margin:0 auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
 .stats{display:flex;gap:12px;flex-wrap:wrap}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
-.stat b{display:block;font-size:28px;line-height:1.1}.stat span{color:var(--mut);font-size:13px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:140px}
+.stat b{display:block;font-size:28px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}.stat span{color:var(--mut);font-size:13px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .u0{--c:var(--amber)}.u1{--c:var(--orange)}.u2{--c:var(--red)}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+.badge{font-weight:500;font-size:13px;border-radius:6px;padding:2px 8px}
 .u0 .badge{background:var(--amberbg);color:var(--amber)}.u1 .badge{background:var(--orbg);color:var(--orange)}.u2 .badge{background:var(--red);color:#fff}
-.to{font-size:13px;color:var(--mut);margin-inline-start:auto}
-h2{margin:0;font-size:22px;line-height:1.2}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}dt{color:var(--mut)}dd{margin:0;font-weight:600}
-.flag{color:var(--red);font-weight:700}
+.to{font-size:13px;color:var(--mut);margin-inline-start:auto;font-variant-numeric:tabular-nums}
+h2{margin:0;font-size:22px;font-weight:600;line-height:1.3}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font-size:14px}dt{color:var(--mut)}dd{margin:0;font-weight:500}
+.flag{color:var(--red);font-weight:500}
 .words{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px}
 .tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut)}
-.tl div{border-top:4px solid var(--line);padding-top:4px}.tl div.on{border-color:var(--brand);color:var(--ink);font-weight:700}
-.ready{font:inherit;font-weight:800;font-size:16px;color:#fff;background:var(--brand);border:0;border-radius:12px;padding:12px;min-height:48px;cursor:pointer}
+.tl div{border-top:4px solid var(--line);padding-top:4px;font-variant-numeric:tabular-nums}.tl div.on{border-color:var(--brand);color:var(--ink);font-weight:500}
+.ready{font:inherit;font-weight:600;font-size:16px;color:#fff;background:var(--brand);border:0;border-radius:10px;padding:12px;min-height:48px;cursor:pointer}
 .ready:disabled{background:var(--soft);color:var(--brand);cursor:default}
 .empty{color:var(--mut);text-align:center;padding:48px;grid-column:1/-1}
-.new{animation:flash 1s ease-out 3}@keyframes flash{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 35%,transparent)}}
+.new{animation:enter .4s cubic-bezier(.22,1,.36,1)}@keyframes enter{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.new{animation:none}}
 </style>
 </head>
