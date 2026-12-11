@@ -59,6 +59,27 @@ async function stt(req, res) {
   } catch { send(res, 502, { error: 'stt failed' }); }
 }
 
+// Translation without a key: Google's free endpoint first, MyMemory as a backup (it needs the source language).
+// Returns null when both fail, so the original words still show.
+async function translate(text, to, from) {
+  if (!text || from === to) return null;
+  try {
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=' + to + '&q=' + encodeURIComponent(text), { signal: AbortSignal.timeout(6000) });
+    const t = (await r.json())[0].map(x => x[0]).join('').trim();
+    if (t) return t;
+  } catch (e) { console.log('google translate failed:', e.message); }
+  try {
+    const r = await fetch('https://api.mymemory.translated.net/get?langpair=' + from + '|' + to + '&q=' + encodeURIComponent(text), { signal: AbortSignal.timeout(8000) });
+    const d = await r.json();
+    if (d.responseStatus == 200 && d.responseData && d.responseData.translatedText) return d.responseData.translatedText.trim();
+    console.log('mymemory failed:', d.responseStatus);
+  } catch (e) { console.log('mymemory failed:', e.message); }
+  return null;
+}
+// Spoken answer (translated to English) -> health factor indexes, same order as the kiosk's list.
+const FACTOR_WORDS = [/diabet|sugar/, /heart/, /pressure|hypertens/, /asthma|lung|breath/, /kidney/, /pregnan/, /thinner|warfarin|aspirin|anticoag|blood thin/, /allerg/, /elderly|old age|\b(6\d|[7-9]\d|1[01]\d) ?(years|yrs)?\b/];
+const factorsOf = t => (t ? FACTOR_WORDS.map((re, i) => (re.test(t.toLowerCase()) ? i : -1)).filter(i => i >= 0) : []);
+
 function serveFile(res, pathname) {
   const file = path.join(PUB, PAGES[pathname] || path.normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, ''));
   if (!file.startsWith(PUB + path.sep)) return send(res, 404, { error: 'not found' });
@@ -94,8 +115,14 @@ http.createServer(async (req, res) => {
     if (!r) return send(res, 400, { error: 'invalid request' });
     requests = [r, ...requests].slice(0, 50);
     broadcast();
-    return send(res, 200, { id: r.id });
+    send(res, 200, { id: r.id });
+    // Translate the pilgrim's words for the driver (Arabic) and the hospital (English), then update everyone.
+    const ar = await translate(r.words, 'ar', r.lang);
+    const en = await translate(r.words, 'en', r.lang);
+    if (ar || en) { r.words_ar = ar; r.words_en = en; broadcast(); }
+    return;
   }
+  if (p === '/api/factors' && req.method === 'POST') return send(res, 200, { factors: factorsOf(LANGS.includes(body.lang) && body.lang !== 'en' ? await translate(String(body.text || '').slice(0, 500), 'en', body.lang) : String(body.text || '')) });
   const m = p.match(/^\/api\/requests\/([\w-]+)$/);
   if (m && req.method === 'POST') {
     const r = requests.find(x => x.id === m[1]);

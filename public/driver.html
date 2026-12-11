@@ -28,7 +28,7 @@ main{max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:colu
 h2{margin:4px 0;font-size:26px;font-weight:600;line-height:1.4}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:16px}.row b{font-weight:500}
 .row span{color:var(--mut)}
-.words{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px}
+.words{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:17px;display:flex;flex-direction:column;gap:4px}.words .sub{font-size:14px;color:var(--mut)}
 .go{font:inherit;font-size:20px;font-weight:600;color:#fff;background:var(--btn);border:0;border-radius:10px;padding:16px;min-height:60px;cursor:pointer;transition:background-color .15s cubic-bezier(.22,1,.36,1),transform .15s cubic-bezier(.22,1,.36,1)}
 .go:active{background:var(--btn2);transform:scale(.98)}
 .done{color:var(--mut);font-weight:500;text-align:center}
@@ -56,10 +56,11 @@ function card(r){
   d.innerHTML='<div class="top"><span class="badge">الأولوية: '+G.ar.lv[r.urgency]+'</span><span class="age">'+ago(r.created)+'</span></div>'+
   '<h2>'+title(r.problem)+'</h2>'+
   '<div class="row"><span>الاستلام</span><b>البوابة 21</b><span>الوجهة</span><b dir="ltr" style="text-align:right">'+r.hospital+'</b><span>لغة المريض</span><b>'+G[r.lang].n+'</b><span>حالات صحية</span><b>'+f+'</b></div>'+
-  '<div class="words" dir="auto"></div>'+
+  '<div class="words"><div class="tr"></div><div class="orig" dir="auto"></div></div>'+
   '<div class="steps">'+STEPS.map(function(s,i){return'<i class="'+(STEPS.indexOf(r.status)>=i?"on":"")+'"></i>'}).join("")+'</div>'+
   (r.status==="arrived"?'<p class="done">تم التسليم ✓</p>':'<button class="go" data-next="'+NEXT[r.status]+'">'+BTN[r.status]+'</button>');
-  d.querySelector(".words").textContent="«"+r.words+"»";
+  var tr=r.lang==="ar"?"":r.words_ar;d.querySelector(".tr").textContent=tr?"«"+tr+"»":"";d.querySelector(".tr").hidden=!tr;
+  d.querySelector(".orig").textContent=(tr?"الأصل: ":"")+"«"+r.words+"»";d.querySelector(".orig").classList.toggle("sub",!!tr);
   return d}
 function draw(){
   var act=REQ.filter(function(r){return r.status!=="arrived"}),old=REQ.filter(function(r){return r.status==="arrived"});

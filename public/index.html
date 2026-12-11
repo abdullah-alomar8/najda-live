@@ -23,7 +23,13 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 /* start */
 #start{position:fixed;inset:0;z-index:5;overflow:auto;color:#fff;background:#0B5C3E;display:flex;flex-direction:column;padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px))}
 #start .wrap{width:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:24px}
-#cyc{font-size:clamp(28px,8vw,44px);font-weight:500;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
+.tapzone{--r:min(24vw,110px);position:relative;height:calc(var(--r)*2 + 200px);display:grid;place-items:center}.tiles[hidden]{display:none}
+#tap{position:relative;z-index:1;width:min(48vw,220px);aspect-ratio:1;border-radius:50%;border:0;background:#fff;color:#0B5C3E;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .15s cubic-bezier(.22,1,.36,1),opacity .15s}
+#tap:active{transform:scale(.97)}#tap svg{width:44%;height:44%;stroke-width:1.5}#tap .mic,#tap.on .hand,#tap.busy .hand{display:none}#tap.on .mic,#tap.busy .mic{display:block}
+#tap.on::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:3px solid #fff;animation:ring 1.2s ease-out infinite}#tap.busy{opacity:.6}
+#fw span{position:absolute;font-size:clamp(13px,3.2vw,20px);white-space:nowrap;opacity:.9;translate:-50% -50%;animation:float 4s ease-in-out infinite alternate}#fw{position:absolute;inset:0}#fw .l,#fw .r{white-space:normal;width:calc(50% - var(--r) - 28px);line-height:1.4}#fw .l{translate:-100% -50%;text-align:right}#fw .r{translate:0 -50%;text-align:left}
+@keyframes float{to{transform:translateY(-8px)}}
+.pick{align-self:center;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:8px 16px;min-height:44px;font-size:15px}
 @keyframes fade{0%,100%{opacity:0;transform:translateY(6px)}15%,85%{opacity:1;transform:none}}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:12px 16px;min-height:72px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;transition:background-color .15s cubic-bezier(.22,1,.36,1)}
@@ -59,6 +65,7 @@ textarea{width:100%;min-height:84px;font-size:16px;background:var(--bg);border:1
 .chip .ck{display:none}.chip.on .ck{display:inline}
 .go{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;font-size:17px;font-weight:600;color:#fff;background:var(--btn);border:0;border-radius:10px;padding:16px;min-height:52px;transition:background-color .15s cubic-bezier(.22,1,.36,1)}
 .go:hover{background:var(--btn2)}
+.go.on{outline:3px solid var(--acc);outline-offset:3px}
 .ghost{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;min-height:44px}
 .note{font-size:13px;color:var(--mut);line-height:1.5}
 .warnbox{background:var(--redbg);color:var(--red);border-radius:10px;padding:12px 16px;font-weight:500}
@@ -94,15 +101,17 @@ details summary{cursor:pointer;font-weight:600;min-height:28px}
 .trk li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none}
 .trk li.on{color:var(--ink)}.trk li.on::before{background:var(--acc);border-color:var(--acc)}
 .qr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.qr figure{margin:0;text-align:center;font-size:12px}.qr svg{width:100%;height:auto;max-width:180px;background:#fff;border-radius:8px}.qr a{color:var(--acc2);word-break:break-all}
-@media (prefers-reduced-motion:reduce){#mic.on::before{animation:none}}
+@media (prefers-reduced-motion:reduce){#mic.on::before,#tap.on::before,#fw span{animation:none}}
 </style>
 </head>
 <body>
 <section id="start">
 <div class="wrap">
 <div class="logo"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda · نجدة</div>
-<div id="cyc" dir="auto">Tap to start</div>
-<div class="tiles" id="tiles"></div>
+<div class="tapzone"><div id="fw"></div>
+<button id="tap" aria-label="Tap to talk"><svg class="hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+<button id="pick" class="pick">Choose language · اختر اللغة</button>
+<div class="tiles" id="tiles" hidden></div>
 <p class="fine">Simulation with sample data · Independent student project</p>
 </div>
 </section>
@@ -144,16 +153,22 @@ function tp(c){return cur=="en"?c.tip:X[cur][c.k][1]}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nums(){return["997","911","937"].map(function(n,i){return'<a href="tel:'+n+'"><b>'+n+'</b>'+T("nums")[i]+'</a>'}).join("")}
 
-// Start screen: 8 language tiles + "Tap to start" cycling through all languages.
+// Start screen: big tap-to-talk circle; language tiles behind "Choose language".
 $("tiles").innerHTML=LANGS.map(function(k){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'"><b>'+G[k].n+'</b><span>'+G[k].ph+'</span></button>'}).join("");
 $("tiles").onclick=function(e){var b=e.target.closest(".tile");if(b)begin(b.dataset.k)};
-var ci=0;function cyc(){ci=(ci+1)%LANGS.length;var k=LANGS[ci];$("cyc").textContent=G[k].ph;$("cyc").dir=RTL[k]?"rtl":"ltr"}
-if(matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(cyc,2400);else $("cyc").addEventListener("animationiteration",cyc);
+// Floating "tap to start" in every language, around the big circle.
+$("fw").innerHTML=LANGS.map(function(k,i){var p=[[0,-1,"c"],[-1,-.5,"l"],[1,-.5,"r"],[-1,.05,"l"],[1,.05,"r"],[-1,.6,"l"],[1,.6,"r"],[0,1,"c"]][i];
+return'<span class="'+p[2]+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" style="left:calc(50% + '+p[0]+' * (var(--r) + 20px));top:calc(50% + '+p[1]+' * (var(--r) + 56px));animation-delay:-'+(i*.5)+'s">'+G[k].ph+'</span>'}).join("");
+$("pick").onclick=function(){$("tiles").hidden=!$("tiles").hidden};
+function tapUI(st){$("tap").className=st===true?"on":st==="busy"?"busy":"";$("fw").style.visibility=st?"hidden":""}
+// Tap the circle: listen, detect the language, then carry on by voice.
+$("tap").onclick=function(){unlock();if(mr)return mr.stop();if(!sttOk||!window.MediaRecorder){$("tiles").hidden=false;return}
+listen(function(r){if(!r)return;var l=r.lang&&G[r.lang]?r.lang:"en";begin(l);voiceMode=true;tries=0;$("said").value=r.text;sttLang=l;run()},tapUI)};
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;draw()};
-var idle;function bump(){clearTimeout(idle);idle=setTimeout(function(){if(rec)return bump();reset()},90000)}
-function reset(){stopVoice();$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML=""}
+var idle;function bump(){clearTimeout(idle);idle=setTimeout(function(){if(rec||mr)return bump();reset()},90000)}
+function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML=""}
 ["click","keydown","input"].forEach(function(t){document.addEventListener(t,bump)});
 var T0=0,T1=0,LOG=[],auto=false;
 function begin(k){bump();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
@@ -164,52 +179,59 @@ $("chips").innerHTML=T("ex").map(function(t){return'<button class="chip" dir="au
 $("chips").onclick=function(e){var b=e.target.closest(".chip");if(b)$("said").value=b.textContent};
 
 // Voice out: ElevenLabs clip per language and hospital (audio/<lang>-<A|B|C>.mp3); browser voice if the clip fails.
-var au=null;
-function stopVoice(){if(au){au.pause();au=null}try{speechSynthesis.cancel()}catch(e){}}
-function tts(x){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(x),c=G[cur].c,g=function(v){return/Google|Natural|Enhanced|Premium/.test(v.name)?1:0},v=speechSynthesis.getVoices().filter(function(v){return v.lang.replace("_","-").toLowerCase().indexOf(c.slice(0,2))==0}).sort(function(a,b){return g(b)-g(a)})[0];u.lang=c;if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
-function speak(x,clip){stopVoice();if(!clip)return tts(x);var done=false,fb=function(){if(!done){done=true;tts(x)}};au=new Audio("audio/"+clip+".mp3");au.onerror=fb;au.play().catch(fb)}
+var player=new Audio(),unlocked=false;
+function unlock(){if(unlocked)return;unlocked=true;player.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";player.play().catch(function(){})}
+function stopVoice(){player.onended=player.onerror=null;player.pause();try{speechSynthesis.cancel()}catch(e){}}
+function tts(x,done){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(x),c=G[cur].c,g=function(v){return/Google|Natural|Enhanced|Premium/.test(v.name)?1:0},v=speechSynthesis.getVoices().filter(function(v){return v.lang.replace("_","-").toLowerCase().indexOf(c.slice(0,2))==0}).sort(function(a,b){return g(b)-g(a)})[0];u.lang=c;if(v)u.voice=v;u.rate=.95;u.onend=function(){done&&done()};speechSynthesis.speak(u)}catch(e){done&&done()}}
+function speak(x,clip,then){stopVoice();if(!clip)return tts(x,then);var fired=false,fb=function(){if(!fired){fired=true;tts(x,then)}};player.onerror=fb;player.onended=function(){if(!fired){fired=true;then&&then()}};player.src="audio/"+clip+".mp3";player.play().catch(fb)}
 
 // Voice in: Chrome speech recognition in the chosen language (needs https or localhost). Tap again to stop.
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,hit=null,said="";
 function warn(t){$("out").innerHTML='<div class="warnbox" dir="auto">'+t+'</div>'}
 function micUI(on){$("mic").classList.toggle("on",on);$("micl").textContent=on?T("micOn"):T("mic")}
-// Voice: record and let the server transcribe (ElevenLabs, detects the language, any browser).
+// Voice in: record until the person goes quiet, then the server transcribes it (ElevenLabs, detects the language).
 // Falls back to Chrome's built-in recognition when the server has no key.
-var sttOk=false,mr=null,sttLang=null;Live.api("GET","/api/stt").then(function(r){sttOk=r.ok}).catch(function(){});
-function record(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-var parts=[],cap;mr=new MediaRecorder(st);$("said").value="";
+var sttOk=false,mr=null,sttLang=null,voiceMode=false,tries=0,lid=0;Live.api("GET","/api/stt").then(function(r){sttOk=r.ok}).catch(function(){});
+function cancelListen(){lid++;if(mr)mr.stop()}
+function listen(done,ui){var my=++lid;navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+var parts=[],t0=Date.now(),heard=false,last=t0,floor=1,ac=new(window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser(),buf=new Uint8Array(2048);
+ac.createMediaStreamSource(st).connect(an);mr=new MediaRecorder(st);
+var vad=setInterval(function(){an.getByteTimeDomainData(buf);var q=0;for(var i=0;i<buf.length;i++){var v=(buf[i]-128)/128;q+=v*v}var rms=Math.sqrt(q/buf.length),now=Date.now();
+floor=Math.min(floor,rms);if(rms>Math.max(.02,floor*3)){heard=true;last=now}
+if((heard&&now-last>1300)||(!heard&&now-t0>7000)||now-t0>20000)if(mr&&mr.state!=="inactive")mr.stop()},100);
 mr.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
-mr.onstop=function(){clearTimeout(cap);st.getTracks().forEach(function(t){t.stop()});mr=null;micUI(false);
-var b=new Blob(parts,{type:parts[0]?parts[0].type:"audio/webm"});if(b.size<1000)return;
-$("mic").disabled=true;$("micl").textContent="…";
-Live.upload("/api/stt",b).then(function(r){$("mic").disabled=false;micUI(false);if(!r.text){warn(T("nov"));return}
-$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()}).catch(function(){$("mic").disabled=false;micUI(false);warn(T("nov"))})};
-cap=setTimeout(function(){if(mr)mr.stop()},20000);mr.start();micUI(true)}).catch(function(){warn(T("nov"))})}
+mr.onstop=function(){clearInterval(vad);ac.close();st.getTracks().forEach(function(t){t.stop()});mr=null;ui(false);if(my!==lid)return;
+var b=new Blob(parts,{type:parts[0]?parts[0].type:"audio/webm"});if(b.size<1000)return done(null);
+ui("busy");Live.upload("/api/stt",b).then(function(r){ui(false);if(my===lid)done(r.text?r:null)}).catch(function(){ui(false);if(my===lid)done(null)})};
+mr.start(250);ui(true)}).catch(function(){ui(false);done(null)})}
+function micUI2(st){micUI(st===true);$("mic").disabled=st==="busy";if(st==="busy")$("micl").textContent="…"}
 $("mic").onclick=function(){
-if(mr){mr.stop();return}
+unlock();if(mr){mr.stop();return}
 if(rec){rec.stop();return}
-if(sttOk&&window.MediaRecorder&&navigator.mediaDevices)return record();
+if(sttOk&&window.MediaRecorder&&navigator.mediaDevices){$("said").value="";return listen(function(r){if(!r)return warn(T("nov"));voiceMode=true;tries=0;$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()},micUI2)}
 if(!SR){warn(T("nov"));$("said").focus();return}
 rec=new SR();rec.lang=G[cur].c;rec.interimResults=true;$("said").value="";
 rec.onresult=function(e){$("said").value=Array.prototype.map.call(e.results,function(r){return r[0].transcript}).join(" ")};
 rec.onerror=function(e){if(e.error!=="aborted"&&e.error!=="no-speech")warn(T("nov"))};
 rec.onend=function(){rec=null;micUI(false);if($("said").value.trim())run()};
 try{rec.start();micUI(true)}catch(x){rec=null;warn(T("nov"))}};
-$("go").onclick=run;
+$("go").onclick=function(){voiceMode=false;run()};
 function setLang(l){auto=l!=cur;if(auto){cur=l;draw()}}
 function run(){said=$("said").value.trim();T1=Date.now();auto=false;
 if(!said){warn(T("empty"));return}
 var d=sttLang||det(said);sttLang=null;if(d)setLang(d);
 hit=match(said);
-if(!hit){warn(T("bad"));return}
+if(!hit){warn(T("bad"));if(voiceMode&&tries++<2)speak(T("bad"),cur+"-R",function(){listen(function(r){if(r){$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()}},micUI2)});return}
 ask()}
 function ask(){var h='<section class="card"><h2 style="font-size:20px" dir="auto">'+G[cur].q[0]+'</h2><div class="chips" id="fch">';
 G[cur].ft.forEach(function(t,i){h+='<button class="chip" data-i="'+i+'" dir="auto"><span class="ck">'+I.ok+'</span>'+t+'</button>'});
 $("out").innerHTML=h+'</div><button class="go" id="cont" dir="auto">'+G[cur].q[1]+'</button></section>';
 $("fch").onclick=function(e){var b=e.target.closest(".chip");if(b)b.classList.toggle("on")};
-$("cont").onclick=finish;$("out").scrollIntoView({behavior:"smooth",block:"start"})}
+$("cont").onclick=finish;$("out").scrollIntoView({behavior:"smooth",block:"start"});
+if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){listen(function(r){if(!r)return finish();
+Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});setTimeout(finish,1500)}).catch(finish)},function(st){$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"})})}
 function step(ic,title,body){return'<section class="card st"><div class="ic">'+ic+'</div><div><h3>'+title+'</h3>'+body+'</div></section>'}
-function finish(){var sel=Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i});
+function finish(){if(!$("fch"))return;cancelListen();var sel=Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i});
 var has=function(){return Array.prototype.slice.call(arguments).some(function(i){return sel.indexOf(i)>-1})},lv=hit.u;
 if(hit.esc&&has.apply(null,hit.esc))lv=Math.max(lv,hit.to);
 var needs=[hit.need].filter(Boolean);if(has(5))needs.push("maternity");

@@ -36,7 +36,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check((await kiosk.innerText('#qr')).includes(BASE + '/driver'), 'driver link shown');
 
     // Kiosk sends a Turkish fracture request with blood thinners; words contain markup that must stay text
-    await kiosk.click('.tile[data-k=tr]');
+    await kiosk.click('#pick'); await kiosk.click('.tile[data-k=tr]');
     await kiosk.fill('#said', 'Sanırım kolum kırıldı <b>x</b>');
     await kiosk.click('#go');
     await kiosk.click('#fch .chip[data-i="6"]');
@@ -91,7 +91,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
     // Server down: kiosk shows offline message instead of pretending
     srv.kill(); await wait(300);
-    await kiosk.click('#again'); await kiosk.click('.tile[data-k=en]');
+    await kiosk.click('#again'); if (await kiosk.isHidden('.tile[data-k=en]')) await kiosk.click('#pick'); await kiosk.click('.tile[data-k=en]');
     await kiosk.fill('#said', 'I have a high fever'); await kiosk.click('#go'); await kiosk.click('#cont');
     await kiosk.waitForFunction(() => sendFail, null, { timeout: 5000 }).catch(() => check(false, 'no offline message'));
     check((await kiosk.innerText('#trk')).includes('Could not reach the server'), 'offline text');

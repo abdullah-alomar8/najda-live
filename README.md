@@ -30,6 +30,10 @@ Independent student project. Not affiliated with the Ministry of Health or any h
 
 The kiosk records the pilgrim and the server sends the audio to ElevenLabs Speech-to-Text, which writes it down and detects the language. This works in any browser. To turn it on, set the env var `ELEVENLABS_API_KEY` (Render: dashboard → najda-live → Environment). The key needs the Speech to Text permission. Without the key, the kiosk falls back to Chrome's built-in recognition, which only hears the language selected on screen.
 
+## Translation
+
+The server translates the pilgrim's words to Arabic for the driver and English for the hospital. It uses Google's free endpoint, with MyMemory as a backup; neither needs a key. If both fail, the original words still show.
+
 ## Option B: Laptop backup (no internet needed)
 
 1. Install Node 20+ from nodejs.org.
@@ -47,7 +51,7 @@ The kiosk records the pilgrim and the server sends the audio to ElevenLabs Speec
 
 ## Demo flow
 
-1. Kiosk: pick a language (or just speak; it detects the language), say the problem, then **Send help**.
+1. Kiosk: tap the big circle and speak. It stops listening when you go quiet, detects the language, then asks the health question out loud. Answer by voice (or say no). No reading needed. People who prefer to read can use **Choose language**.
 2. Phone: beep, then Arabic voice. Tap **قبول الطلب** → **تم استلام المريض** → **وصلنا إلى المستشفى**.
 3. Tablet: the card appears with urgency, health factors and alerts. Tap **Mark bed ready**.
 4. Kiosk: the tracker ticks through every step in the pilgrim's language.

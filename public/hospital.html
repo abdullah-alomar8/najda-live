@@ -33,7 +33,7 @@ main{max-width:1100px;margin:0 auto;padding:20px 24px;display:flex;flex-directio
 h2{margin:0;font-size:22px;font-weight:600;line-height:1.3}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font-size:14px}dt{color:var(--mut)}dd{margin:0;font-weight:500}
 .flag{color:var(--red);font-weight:500}
-.words{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px}
+.words{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px;display:flex;flex-direction:column;gap:4px}.words .lbl{font-size:12px;font-weight:500;color:var(--mut)}.words .en{display:flex;flex-direction:column;gap:2px;padding-bottom:4px}.words .en[hidden]{display:none}
 .tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut)}
 .tl div{border-top:4px solid var(--line);padding-top:4px;font-variant-numeric:tabular-nums}.tl div.on{border-color:var(--brand);color:var(--ink);font-weight:500}
 .ready{font:inherit;font-weight:600;font-size:16px;color:#fff;background:var(--brand);border:0;border-radius:10px;padding:12px;min-height:48px;cursor:pointer}
@@ -67,10 +67,11 @@ function card(r){
   d.innerHTML='<div class="top"><span class="badge">'+LV[r.urgency]+' urgency</span><span class="to">'+r.hospital+' · received '+hm(r.created)+'</span></div>'+
   '<h2>'+C2[r.problem].t+'</h2>'+
   '<dl><dt>Language</dt><dd>'+LNAME[r.lang]+(r.lang==="en"?"":" · translator needed")+'</dd><dt>Health factors</dt><dd>'+fac+'</dd>'+(flags.length?'<dt>Alerts</dt><dd class="flag">'+flags.join(" · ")+'</dd>':"")+'<dt>Pickup</dt><dd>Gate 21 · cart ETA to gate '+r.eta+' min</dd></dl>'+
-  '<div class="words"><b style="font-size:12px;color:var(--mut)">Patient’s own words</b><div dir="auto"></div></div>'+
+  '<div class="words"><div class="en"><b class="lbl">English translation</b><div></div></div><b class="lbl">Patient’s own words</b><div class="orig" dir="auto"></div></div>'+
   '<div class="tl">'+ORDER.map(function(s,i){return'<div class="'+(at>=i?"on":"")+'">'+SL[s]+'<br>'+hm(i?r.times[s]:r.created)+'</div>'}).join("")+'</div>'+
   '<button class="ready"'+(r.ready?" disabled":"")+'>'+(r.ready?"Bed ready ✓ (patient told)":"Mark bed ready")+'</button>';
-  d.querySelector(".words div").textContent=r.words;
+  var en=r.lang==="en"?"":r.words_en;d.querySelector(".en").hidden=!en;d.querySelector(".en div").textContent=en||"";
+  d.querySelector(".orig").textContent=r.words;
   return d}
 function draw(){
   var list=REQ.filter(function(r){return mine==="All"||r.hospital===mine}).sort(function(a,b){return b.urgency-a.urgency||b.created-a.created});
