@@ -5,7 +5,7 @@ services:
     plan: free
     buildCommand: "true"
     startCommand: node server.js
-    healthCheckPath: /api/ping
+    healthCheckPath: /
     envVars:
       - key: DEMO_PIN
         sync: false
