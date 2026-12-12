@@ -93,7 +93,7 @@ function nudge(h){tapSay(h||PICK);$("tiles").classList.remove("nudge");void $("t
 // Tap the gateway: listen, detect the language, then carry on by voice. Chrome's own recognition cannot detect, so it needs an arch.
 $("tap").onclick=function(){unlock();clearPicks();if(mr)return mr.stop();var e=engine();if(!e||e==="sr")return nudge();
 hear(function(r,why){if(!r)return nudge(micWhy(why)||'<span lang="ar" dir="rtl">لم أسمعك. حاول مرة أخرى.</span><span>I did not hear you. Try again.</span>');
-if(r.choices)return showPicks(r.choices);go1({text:r.text,lang:r.lang||det(r.text)||"en"})},tapUI,null)};
+if(r.choices)return showPicks(r.choices);if(!r.lang)return nudge();go1(r)},tapUI,null)};
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;draw()};
