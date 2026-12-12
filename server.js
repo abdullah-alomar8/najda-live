@@ -49,8 +49,10 @@ const SPOKEN = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id
   arabic: 'ar', english: 'en', persian: 'fa', urdu: 'ur', indonesian: 'id', malay: 'id', hindi: 'hi', turkish: 'tr', bengali: 'bn' };
 // Languages people here speak that sound close to one of ours -> the closest one
 const NEAR = { pan: 'ur', pnb: 'ur', snd: 'ur', punjabi: 'ur', sindhi: 'ur', aze: 'tr', azerbaijani: 'tr', tgk: 'fa', tajik: 'fa', jav: 'id', javanese: 'id', nep: 'hi', mar: 'hi', nepali: 'hi', marathi: 'hi', asm: 'bn', assamese: 'bn' };
-// The kiosk's own problem matcher: a transcript that makes medical sense is probably in the right language.
-const { match } = vm.runInNewContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8') + ';({ match })', { cur: 'en' });
+// The kiosk's own problem matcher and language check: a transcript that makes medical sense is probably in the right language.
+const { match, det } = vm.runInNewContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8') + ';({ match, det })', { cur: 'en' });
+
+const SCRIPT = { en: /[a-z]/i, id: /[a-z]/i, tr: /[a-z]/i, ar: /[\u0600-\u06ff]/, fa: /[\u0600-\u06ff]/, ur: /[\u0600-\u06ff]/, hi: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/ };
 
 // One call to the speech service. lang null: it detects the language.
 // conf: how sure it is of the words (mean log probability); p: how sure it is of the language, when it says.
@@ -80,12 +82,20 @@ async function detect(audio, type) {
   const first = await transcribe(audio, type, null, 15000);
   if (!first.text) return { text: '', lang: null };
   const twins = first.lang === 'hi' || first.lang === 'ur'; // spoken Hindi and Urdu sound the same: only the person can say which
-  if (!twins && first.lang && first.exact && (first.p >= 0.85 || (first.p >= 0.5 && match(first.text)))) return { text: first.text, lang: first.lang, p: first.p };
+  if (!twins && first.lang && first.exact && (first.p >= 0.85 || (match(first.text) && (first.p >= 0.5 || det(first.text) === first.lang)))) return { text: first.text, lang: first.lang, p: first.p };
   // Hear the same recording again in each language it could be, then rank the results.
   const langs = twins && first.p >= 0.5 ? ['ur', 'hi'] : LANGS;
   const tried = await Promise.all(langs.map(l => (l === first.lang && first.exact ? first : transcribe(audio, type, l, 8000).catch(() => null))));
-  const ranked = tried.filter(t => t && t.text).map(t => ({ lang: t.lang, text: t.text, score: +(t.conf + (match(t.text) ? 1 : 0) + (t.lang === first.lang ? first.p : 0)).toFixed(2) })).sort((a, b) => b.score - a.score);
-  if (!ranked.length) return { text: first.text, lang: first.lang, p: first.p };
+  // Told the wrong language, the service often still writes the real one: drop results in the wrong letters, join equal ones.
+  const seen = new Map();
+  for (const t of tried) {
+    if (!t || !SCRIPT[t.lang].test(t.text)) continue;
+    const key = t.text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), same = seen.get(key);
+    const score = +(t.conf + (match(t.text) ? 1 : 0) + (t.lang === first.lang ? first.p : 0)).toFixed(2);
+    seen.set(key, same ? { lang: det(t.text), text: t.text, score: Math.max(score, same.score) } : { lang: t.lang, text: t.text, score });
+  }
+  const ranked = [...seen.values()].sort((a, b) => b.score - a.score).filter((t, i, all) => all.findIndex(x => x.lang === t.lang) === i);
+  if (!ranked.length || (ranked.length === 1 && !match(ranked[0].text) && first.p < 0.5)) return { text: first.text, lang: null, p: first.p }; // no idea: the kiosk asks for an arch
   let [best, next] = ranked, choices = ranked.slice(0, 3);
   if (best.lang === 'hi' || best.lang === 'ur') choices = ranked.filter(t => t.lang === 'hi' || t.lang === 'ur');
   else if (match(best.text) && (!next || best.score - next.score >= 0.5)) choices = [];
