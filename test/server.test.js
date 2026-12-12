@@ -20,7 +20,7 @@ function stream(pin = PIN) {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const srv = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DEMO_PIN: PIN }, stdio: 'inherit' });
+  const srv = spawn('node', ['-r', path.join(__dirname, 'fake-groq.js'), path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DEMO_PIN: PIN, GROQ_API_KEY: 'test-key', ELEVENLABS_API_KEY: '' }, stdio: 'inherit' });
   try {
     for (let i = 0; i < 50; i++) { try { await fetch(BASE + '/'); break; } catch { await wait(100); } }
     assert.equal((await fetch(BASE + '/')).status, 200, 'kiosk page served');
@@ -62,6 +62,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       ['Saya sakit jantung dan asma', [1, 3]], ['मुझे शुगर है और फेफड़ों की बीमारी', [0, 3]], ['Şeker hastasıyım ve kan sulandırıcı kullanıyorum', [0, 6]], ['আমার ডায়াবেটিস আছে আর রক্ত পাতলা করার ওষুধ খাই', [0, 6]],
       ['عمري ٦٥ سنة', [8]], ['میری عمر ۷۰ سال', [8]], ['मेरी उम्र ६५ साल', [8]], ['আমার বয়স ৬৫', [8]], ['I am 45', []], ['no', []]])
       assert.deepEqual((await (await req('POST', '/api/factors', { text })).json()).factors, want, 'factors: ' + text);
+
+    // Speech to text, with a stand-in for Groq
+    const say = (q, body, type = 'audio/webm;codecs=opus', pin = PIN) => fetch(BASE + '/api/stt' + q, { method: 'POST', headers: { 'content-type': type, 'x-pin': pin }, body });
+    assert.deepEqual(await (await req('GET', '/api/stt')).json(), { ok: true }, 'voice is on');
+    assert.deepEqual(await (await say('?lang=ur', 'hello')).json(), { text: 'hello [speech.webm whisper-large-v3 ur]', lang: 'ur' }, 'chosen language passed on');
+    assert.deepEqual(await (await say('', 'hello', 'audio/mp4')).json(), { text: 'hello [speech.mp4 whisper-large-v3 detect]', lang: 'ar' }, 'language detected');
+    assert.equal((await say('?lang=xx', 'hello')).status, 200, 'unknown language -> detect');
+    assert.equal((await say('', 'fail')).status, 502, 'service error -> 502');
+    assert.equal((await say('', 'hello', 'audio/webm', '0000')).status, 401, 'voice needs the PIN');
 
     const late = stream(); await wait(300);
     assert.equal(late.states[0].requests[0].id, id, 'late joiner gets existing request');
