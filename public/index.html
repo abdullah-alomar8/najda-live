@@ -40,6 +40,8 @@ header{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1
 .bar{max-width:720px;margin:0 auto;padding:8px 16px;min-height:64px;display:flex;align-items:center;gap:12px}
 .gate{display:inline-flex;white-space:nowrap;align-items:center;gap:4px;font-size:14px;color:var(--ink3);background:var(--raised);border-radius:var(--r-ctl);padding:2px 8px;font-variant-numeric:tabular-nums}
 .gate svg{width:14px;height:14px}
+.bar .brand,.bar .brand i{flex:none}@media(max-width:420px){.bar .gate{display:none}}
+#big{flex:none;min-width:40px;min-height:40px;font-size:18px;font-weight:600;background:var(--surface);border:1px solid var(--input);border-radius:var(--r-ctl);color:var(--ink)}#big span{font-size:13px}#big[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}html.big #app main{zoom:1.25}
 #lang{margin-inline-start:auto;font-size:16px;background:var(--surface);border:1px solid var(--input);border-radius:var(--r-ctl);padding:8px 12px;min-height:40px;max-width:45%}
 main{max-width:720px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
 .sos{display:flex;padding:0;overflow:hidden}
@@ -115,12 +117,12 @@ input[type=range]{accent-color:var(--brand)}
 </div>
 </section>
 <div id="app">
-<header><div class="bar"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda</div><span class="gate"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Gate 21</span><select id="lang" aria-label="Language"></select></div></header>
+<header><div class="bar"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda</div><span class="gate"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="gt">Gate 21</span></span><select id="lang" aria-label="Language"></select><button id="big" aria-pressed="false" aria-label="Larger text">A<span>+</span></button></div></header>
 <main>
 <div class="card sos" id="nums"></div>
 <section class="card">
 <h2 id="ask">What happened?</h2>
-<p class="mut" id="sub" style="margin:0">Speak. Ride. Arrive.</p>
+<p class="mut" id="sub" style="margin:0">Say or type what happened. A cart will come to this gate.</p>
 <div class="mic-wrap"><button id="mic" aria-labelledby="micl"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="micl">Tap and speak</span></div>
 <textarea id="said" dir="auto" placeholder="Or type here"></textarea>
 <div class="chips" id="chips"></div>
@@ -168,12 +170,12 @@ hear(function(r){if(!r)return;var l=r.lang&&G[r.lang]?r.lang:"en";begin(l);voice
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;draw()};
 var idle;function bump(){clearTimeout(idle);idle=setTimeout(function(){if(rec||mr)return bump();reset()},90000)}
-function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false}
+function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;setBig(false)}
 ["click","keydown","input"].forEach(function(t){document.addEventListener(t,bump)});
 var T0=0,T1=0,LOG=[],auto=false;
 function begin(k){bump();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
 function draw(){var r=document.documentElement;r.lang=cur;r.dir=RTL[cur]?"rtl":"ltr";$("lang").value=cur;
-["ask","sub","note","go"].forEach(function(k){$(k).textContent=T(k)});$("said").placeholder=T("ph2");$("nums").innerHTML=nums();
+["ask","sub","note","go","gt"].forEach(function(k){$(k).textContent=T(k)});$("said").placeholder=T("ph2");$("nums").innerHTML=nums();
 if(!$("mic").classList.contains("on"))$("micl").textContent=T("mic");
 $("chips").innerHTML=T("ex").map(function(t){return'<button class="chip" dir="auto">'+t+'</button>'}).join("")}
 $("chips").onclick=function(e){var b=e.target.closest(".chip");if(b)$("said").value=b.textContent};
@@ -273,6 +275,14 @@ function drawLog(){$("log").tBodies[0].innerHTML=LOG.map(function(r){return"<tr>
 $("csv").onclick=function(){var csv=["time,language,detected,problem,urgency,hospital,tap_to_help_s,send_to_help_s"].concat(LOG.map(function(r){return r.map(function(v){return'"'+String(v).replace(/"/g,'""')+'"'}).join(",")})).join("\n"),box=$("csvbox");
 var show=function(){box.hidden=false;box.value=csv;box.select();$("csvok").textContent="Copy failed. Select the text below and copy it."};
 if(navigator.clipboard)navigator.clipboard.writeText(csv).then(function(){$("csvok").textContent="Copied "+LOG.length+" rows."},show);else show()};
+
+// Kiosk idle reset: back to the start screen after 2 min untouched (not while listening or speaking).
+var idleT=0;function waiting(){var r=REQ.filter(function(x){return x.id===myId})[0];return myId&&(!r||STEPS.indexOf(r.status)<1)}function poke(){idleT=Date.now()}["pointerdown","keydown","input"].forEach(function(e){document.addEventListener(e,poke,true)});
+setInterval(function(){if($("app").style.display!=="none"&&$("start").style.display==="none"&&!mr&&!(typeof rec!=="undefined"&&rec)&&player.paused&&!waiting()&&Date.now()-idleT>120000)reset()},5000);
+
+// Larger text for older pilgrims; cleared on reset so the next person starts normal.
+function setBig(on){document.documentElement.classList.toggle("big",on);$("big").setAttribute("aria-pressed",on)}
+$("big").onclick=function(){setBig(!document.documentElement.classList.contains("big"))};
 </script>
 </body>
 </html>
