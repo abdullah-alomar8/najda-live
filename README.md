@@ -28,13 +28,16 @@ Independent student project. Not affiliated with the Ministry of Health or any h
 
 ## Voice (speech to text)
 
-The kiosk uses the best option it finds, in this order:
+The kiosk records the pilgrim and sends the recording to the server. The server passes it to a speech service and gets the text back. Nothing is installed on the kiosk. The server needs **one** key:
 
-1. **ElevenLabs**, if the server has a key. Set the env var `ELEVENLABS_API_KEY` (Render: dashboard → najda-live → Environment). The key needs the Speech to Text permission.
-2. **Whisper, free and without a key.** Tap **Set up voice** on the kiosk's start screen once. Chrome downloads the model (up to 1.4 GB) and keeps it; recordings stay on the laptop. It works best with a graphics card. Without one, a smaller and less accurate model is used. The kiosk still needs internet to load it.
-3. **Chrome's own recognition**, where Chrome offers it. It cannot detect the language, so the pilgrim taps a language first.
+| Env var | Service |
+|---|---|
+| `GROQ_API_KEY` | Groq, running Whisper large v3. Get a key at console.groq.com → API Keys. |
+| `ELEVENLABS_API_KEY` | ElevenLabs. The key needs the Speech to Text permission. Used first if both are set. |
 
-With none of these, the pilgrim can type or tap an example.
+To add it: Render dashboard → najda-live → **Environment** → add the variable → save and deploy. Never put a key in the code or in GitHub.
+
+Without a key, the start screen says voice is off, unless Chrome offers its own recognition. Typing and the example sentences always work.
 
 ## Translation
 
@@ -69,7 +72,7 @@ Tip: tap anywhere on the driver phone once at the start so the browser allows th
 ## Notes
 
 - The microphone needs https or localhost.
-- Voice files: `public/stt.js` (starts the speech model) and `public/stt-worker.js` (runs it). Add `?stt=cpu` to the kiosk URL to try the small model.
+- If voice fails, the Render log says why (look for `speech service refused`).
 - The kiosk returns to the start screen after 2 minutes untouched, unless a patient is still waiting for pickup. The A+ button enlarges text until the next reset.
 - Styles: `public/theme.css` holds the shared colors and fonts; `kiosk.css`, `driver.css` and `hospital.css` hold each screen's layout.
 - One theme that follows Madinah time: dark from Maghrib, light from Fajr (Umm al-Qura 18.5°), worked out offline in `public/theme.js`. Add `?theme=dark` or `?theme=light` to a page URL to force one.

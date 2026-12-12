@@ -6,16 +6,18 @@ A plain-English summary. The newest update is first.
 
 ### Why you could not speak to the app
 
-The kiosk had nothing that could turn speech into text. The server has no ElevenLabs key, and the Chrome on the kiosk laptop does not offer its own speech recognition. The button failed without saying why.
+Nothing could turn speech into text. The server has no speech key, and the Chrome on the kiosk laptop does not offer its own speech recognition. The button failed without saying why.
 
-### Voice now works without a key
+### Voice now runs through the server
 
-- The kiosk can run a free speech model (Whisper) on the laptop itself. Recordings stay on the laptop.
-- **Set it up once:** tap **Set up voice** at the bottom of the start screen. It downloads up to 1.4 GB, then loads by itself every time after that.
-- Tap a language arch and speak, or tap the big button and it works out the language.
-- If the microphone is blocked or silent, the kiosk now says so.
+- Nothing to install or download. The kiosk records, and the server gets the text from a speech service.
+- It needs one key in Render: `GROQ_API_KEY` or `ELEVENLABS_API_KEY`. Until then, the start screen says voice is off.
+- Tap a language arch and speak, or tap the big button to have the language detected.
+- If the microphone is blocked or silent, the kiosk says so.
 - Spoken health answers ("I have diabetes") are understood directly in all 8 languages, without a translation service.
 - Ticked health answers stay on screen for 3.5 seconds. Touch one to correct it.
+
+An earlier version ran a speech model inside the browser. It needed a 1.4 GB download, so it was removed.
 
 ### New kiosk design, based on المسجد النبوي
 
@@ -23,22 +25,8 @@ The start screen shows the Green Dome, minarets, courtyard umbrellas and striped
 
 ### What was tested
 
-Spoken test sentences were played into the kiosk's microphone code, on a laptop with an NVIDIA RTX 3050:
-
-| | Result |
-|---|---|
-| English, Arabic, Urdu, Indonesian, Hindi, Turkish, Bengali | All 3 problems and the health answer understood, both ways of starting |
-| Persian | Existing Persian clips were written down correctly, but no spoken problem was tested |
-| Waiting time | About 5 to 10 seconds from tap to answer, including the speaking |
-
-Also passed: the server tests, the full trip between the three screens, 168 typed sentences, and accessibility checks in light and dark.
-
-### Good to know
-
-- The test voices were computer voices in a quiet setting. Real people and crowd noise will be harder.
-- **Urdu and Hindi sound alike.** With the big button, Urdu may show up in Hindi. Tapping the اردو arch avoids this.
-- **Bengali** is understood, but its spelling on screen is rough.
-- **Laptops without a suitable graphics card** use a smaller model. It did well in English, but made mistakes in Arabic and other languages. Use ElevenLabs there.
+- Recording, sending, language choice, health answers and error messages, in 7 languages, with a stand-in for the speech service.
+- The server tests, the full trip between the three screens, 168 typed sentences, and accessibility checks in light and dark.
 
 ## Update 1: fixes and first restyle
 
@@ -53,12 +41,12 @@ Also passed: the server tests, the full trip between the three screens, 168 type
 ## Not tested yet
 
 - A real person speaking into the real microphone.
-- The ElevenLabs voice.
+- The real Groq and ElevenLabs services, because there is no key yet.
 - Real phones and tablets, including their sounds.
 
 ## Before judging
 
-1. On the kiosk laptop, tap **Set up voice** the day before, on good Wi-Fi. Use the same Chrome profile and web address on the day.
+1. Add `GROQ_API_KEY` in Render so voice works.
 2. Say one sentence in each language you plan to show.
 3. Set your own `DEMO_PIN` in Render. If it is not set, the PIN is `1234`, which anyone can read in the README.
 4. Open the site 2 to 3 minutes early so it can wake up.

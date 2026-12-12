@@ -40,23 +40,36 @@ function clean(b) {
     factors: b.factors, hospital: b.hospital, eta: b.eta, status: 'new', ready: false, times: {} };
 }
 
-// Speech to text through ElevenLabs (detects the language too). Key stays on the server: env ELEVENLABS_API_KEY.
-const XI = process.env.ELEVENLABS_API_KEY || '';
-const ISO = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id', msa: 'id', hin: 'hi', tur: 'tr', ben: 'bn' };
-async function stt(req, res) {
-  if (req.method === 'GET') return send(res, 200, { ok: !!XI });
-  if (!XI) return send(res, 503, { error: 'no ELEVENLABS_API_KEY' });
+// Speech to text: the kiosk sends the recording here and the server passes it to a speech service.
+// Needs one key, kept on the server: GROQ_API_KEY (Whisper large v3) or ELEVENLABS_API_KEY (used first if both are set).
+const XI = process.env.ELEVENLABS_API_KEY || '', GROQ = process.env.GROQ_API_KEY || '';
+// Language names and codes the two services answer with -> ours
+const SPOKEN = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id', msa: 'id', hin: 'hi', tur: 'tr', ben: 'bn',
+  arabic: 'ar', english: 'en', persian: 'fa', urdu: 'ur', indonesian: 'id', malay: 'id', hindi: 'hi', turkish: 'tr', bengali: 'bn' };
+async function stt(req, res, lang) {
+  if (req.method === 'GET') return send(res, 200, { ok: !!(XI || GROQ) });
+  if (!XI && !GROQ) return send(res, 503, { error: 'no speech key' });
+  if (!LANGS.includes(lang)) lang = null; // null: detect it
   const chunks = []; let size = 0;
   try {
     for await (const c of req) { size += c.length; if (size > 4e6) return send(res, 413, { error: 'too long' }); chunks.push(c); }
-    const form = new FormData();
-    form.append('model_id', 'scribe_v1');
-    form.append('file', new Blob([Buffer.concat(chunks)], { type: req.headers['content-type'] || 'audio/webm' }), 'speech');
-    const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': XI }, body: form });
-    const d = await r.json();
-    if (!r.ok) return send(res, 502, { error: 'stt failed' });
-    send(res, 200, { text: (d.text || '').trim(), lang: ISO[d.language_code] || null });
-  } catch { send(res, 502, { error: 'stt failed' }); }
+    const type = req.headers['content-type'] || 'audio/webm', form = new FormData();
+    form.append('file', new Blob([Buffer.concat(chunks)], { type }), 'speech.' + (type.includes('mp4') ? 'mp4' : type.includes('ogg') ? 'ogg' : 'webm'));
+    let url, headers;
+    if (XI) {
+      url = 'https://api.elevenlabs.io/v1/speech-to-text'; headers = { 'xi-api-key': XI };
+      form.append('model_id', 'scribe_v1');
+      if (lang) form.append('language_code', lang);
+    } else {
+      url = 'https://api.groq.com/openai/v1/audio/transcriptions'; headers = { authorization: 'Bearer ' + GROQ };
+      form.append('model', 'whisper-large-v3'); form.append('response_format', 'verbose_json'); form.append('temperature', '0');
+      if (lang) form.append('language', lang);
+    }
+    const r = await fetch(url, { method: 'POST', headers, body: form, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) { console.log('speech service refused:', r.status, (await r.text()).slice(0, 200)); return send(res, 502, { error: 'stt failed' }); }
+    const d = await r.json(), l = String(d.language_code || d.language || '').toLowerCase();
+    send(res, 200, { text: (d.text || '').trim(), lang: lang || SPOKEN[l] || (LANGS.includes(l) ? l : null) });
+  } catch (e) { console.log('speech to text failed:', e.message); send(res, 502, { error: 'stt failed' }); }
 }
 
 // Translation without a key: Google's free endpoint first, MyMemory as a backup (it needs the source language).
@@ -119,7 +132,7 @@ http.createServer(async (req, res) => {
     return;
   }
   if (p === '/api/ping' && req.method === 'GET') return send(res, 200, { ok: true });
-  if (p === '/api/stt') return stt(req, res);
+  if (p === '/api/stt') return stt(req, res, url.searchParams.get('lang'));
 
   let body;
   try { body = await readBody(req); } catch { return send(res, 400, { error: 'bad body' }); }
