@@ -77,20 +77,27 @@ function nums(){return["997","911","937"].map(function(n,i){return'<a href="tel:
 var sttOk=false,mr=null,sttLang=null,voiceMode=false,tries=0,lid=0;
 // Start screen: one arch per language (tap it and speak), and the gateway button that listens for any language.
 $("tiles").insertAdjacentHTML("beforeend",LANGS.map(function(k,i){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" style="--o:'+(i%2?10+i:4-i/2)+'"><span class="arch"><b>'+G[k].n+'</b><span>'+G[k].ph+'</span></span></button>'}).join(""));
-$("tiles").onclick=function(e){var b=e.target.closest(".tile");if(!b)return;unlock();cancelListen();begin(b.dataset.k);if(engine())talk()};
+$("tiles").onclick=function(e){var b=e.target.closest(".tile");if(!b)return;unlock();cancelListen();var p=PICKS&&PICKS.filter(function(x){return x.lang===b.dataset.k})[0];clearPicks();if(p)return go1(p);begin(b.dataset.k);if(engine())talk()};
+// Not sure of the language: light up the likely arches and ask for one tap. The words are kept, so nobody repeats them.
+var PICKS=null,pickT=0;
+function go1(r){begin(r.lang);voiceMode=true;tries=0;$("said").value=r.text;sttLang=r.lang;run()}
+function clearPicks(){clearTimeout(pickT);PICKS=null;$("tiles").classList.remove("picking");document.querySelectorAll(".tile.pick").forEach(function(b){b.classList.remove("pick")})}
+function showPicks(c){PICKS=c;$("tiles").classList.add("picking");c.forEach(function(x){document.querySelector('.tile[data-k="'+x.lang+'"]').classList.add("pick")});
+tapSay(c.map(function(x){return'<span lang="'+x.lang+'" dir="auto">'+G[x.lang].n+(RTL[x.lang]?"؟":"?")+'</span>'}).join(""));
+pickT=setTimeout(function(){clearPicks();go1(c[0])},10000)} // nobody taps: carry on with the best guess
 var TAP='<span lang="ar" dir="rtl">اضغط وتحدث</span><span>Tap and speak</span>',PICK='<span lang="ar" dir="rtl">اختر لغتك</span><span>Choose your language</span>';
 function tapSay(h){$("tapmsg").innerHTML=h}
 function tapUI(st){$("tap").className=st===true?"on":st==="busy"?"busy":"";$("tap").disabled=st==="busy";
 if(st===true)tapSay('<span lang="ar" dir="rtl">'+G.ar.micOn+'</span><span>'+G.en.micOn+'</span>');else if(st==="busy")tapSay('<span>…</span>');else tapSay(engine()&&engine()!=="sr"?TAP:PICK)}
 function nudge(h){tapSay(h||PICK);$("tiles").classList.remove("nudge");void $("tiles").offsetWidth;$("tiles").classList.add("nudge")}
 // Tap the gateway: listen, detect the language, then carry on by voice. Chrome's own recognition cannot detect, so it needs an arch.
-$("tap").onclick=function(){unlock();if(mr)return mr.stop();var e=engine();if(!e||e==="sr")return nudge();
+$("tap").onclick=function(){unlock();clearPicks();if(mr)return mr.stop();var e=engine();if(!e||e==="sr")return nudge();
 hear(function(r,why){if(!r)return nudge(micWhy(why)||'<span lang="ar" dir="rtl">لم أسمعك. حاول مرة أخرى.</span><span>I did not hear you. Try again.</span>');
-var l=r.lang||det(r.text)||"en";begin(l);voiceMode=true;tries=0;$("said").value=r.text;sttLang=l;run()},tapUI,null)};
+if(r.choices)return showPicks(r.choices);go1({text:r.text,lang:r.lang||det(r.text)||"en"})},tapUI,null)};
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;draw()};
-function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
+function reset(){clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
 function begin(k){poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
 function draw(){var r=document.documentElement;r.lang=cur;r.dir=RTL[cur]?"rtl":"ltr";$("lang").value=cur;
@@ -155,7 +162,7 @@ $("cont").onclick=finish;$("out").scrollIntoView({behavior:"smooth",block:"start
 if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){hear(function(r){if(!r)return finish();
 Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});
 // Time to read the ticked answers; touching one means "let me fix it", so wait for Continue.
-var go=setTimeout(finish,3500);$("fch").addEventListener("pointerdown",function(){clearTimeout(go)})}).catch(finish)},function(st){$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"},cur)})}
+var go=setTimeout(finish,3500);$("fch").addEventListener("pointerdown",function(){clearTimeout(go)})}).catch(finish)},function(st){if(!$("cont"))return;$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"},cur)})}
 function step(ic,title,body,cls){return'<section class="card st '+cls+'"><div class="ic">'+ic+'</div><div><h3>'+title+'</h3>'+body+'</div></section>'}
 function finish(){if(!$("fch"))return;cancelListen();var sel=Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i});
 var has=function(){return Array.prototype.slice.call(arguments).some(function(i){return sel.indexOf(i)>-1})},lv=hit.u;
