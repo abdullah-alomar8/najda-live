@@ -87,3 +87,6 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .new{animation:enter .4s var(--ease)}@keyframes enter{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:600px){.topbar .in{padding:8px 16px}.card{padding:16px}}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.quote .lbl,.brief b{color:var(--ink3)}

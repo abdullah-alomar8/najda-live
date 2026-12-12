@@ -47,7 +47,7 @@ main{max-width:720px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-dire
 .sos{display:flex;padding:0;overflow:hidden}
 .sos a{flex:1;display:flex;flex-direction:column;align-items:center;padding:12px 8px;text-decoration:none;color:var(--ink3);font-size:12px;line-height:18px;text-align:center;transition:background-color .15s var(--ease)}
 .sos a+a{border-inline-start:1px solid var(--line)}.sos a:hover{background:var(--err-soft)}
-.sos b{color:var(--err);font-size:20px;line-height:30px;font-variant-numeric:tabular-nums}
+.sos b{color:var(--err-ink);font-size:20px;line-height:30px;font-variant-numeric:tabular-nums}
 h2{font-size:24px;line-height:32px;margin:0 0 4px}
 .mut{color:var(--muted)}.sm{font-size:14px;line-height:20px;color:var(--muted)}
 .mic-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:24px 0}
@@ -86,7 +86,7 @@ textarea:hover{border-color:var(--ink3)}
 .hrow .meter i{display:block;height:100%;border-radius:4px}
 .win{color:var(--brand-ink);font-weight:600}.x{color:var(--err-ink);font-size:12px}
 .brief{margin-top:16px;background:var(--raised);border-radius:var(--r-card);padding:12px 16px;font-size:14px;line-height:20px}
-.brief b{display:block;font-size:12px;line-height:18px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.brief b{display:block;font-size:12px;line-height:18px;color:var(--ink3);margin-bottom:4px;font-weight:500}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .indep{text-align:center;font-size:12px;color:var(--muted);margin:0}
 details summary{cursor:pointer}
@@ -106,7 +106,7 @@ input[type=range]{accent-color:var(--brand)}
 </style>
 </head>
 <body>
-<section id="start">
+<section id="start" role="main" aria-label="Najda">
 <div class="strip">Simulation · Independent student project, not a government service · محاكاة · مشروع طلابي مستقل وليس خدمة حكومية</div>
 <div class="wrap">
 <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda · نجدة</div>
@@ -119,6 +119,7 @@ input[type=range]{accent-color:var(--brand)}
 <div id="app">
 <header><div class="bar"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda</div><span class="gate"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="gt">Gate 21</span></span><select id="lang" aria-label="Language"></select><button id="big" aria-pressed="false" aria-label="Larger text">A<span>+</span></button></div></header>
 <main>
+<h1 class="sr">Najda</h1>
 <div class="card sos" id="nums"></div>
 <section class="card" id="desc">
 <h2 id="ask">What happened?</h2>
@@ -248,7 +249,7 @@ var best=sc[0].h,eta=2+Math.floor(Math.random()*4),u=LV[lv];
 var rows=sc.map(function(x,i){var col=x.h.load>75?"var(--red)":x.h.load>50?"var(--amber)":"var(--acc)";return'<div class="hrow"><span class="'+(i?"":"win")+'">'+x.h.n+(i?"":" "+T("chosen"))+(x.ok?"":' <span class="x" dir="auto">✕ '+needs.filter(function(n){return!x.h[n]}).map(function(n){return NEED[n]?NEED[n][LANGS.indexOf(cur)]:n}).join(", ")+'</span>')+'</span><span>'+T("er")(x.h.load)+'</span><div class="meter"><i style="width:'+x.h.load+'%;background:'+col+'"></i></div></div>'}).join("");
 var fac=sel.length?sel.map(function(i){return FK[i]}).join(", "):"none reported",fl="";
 if(has(6))fl+=" Blood thinners: bleeding risk.";if(has(7))fl+=" Ask about medicine allergy before giving drugs.";
-$("desc").hidden=true;$("out").innerHTML='<section class="card st" id="trk"></section>'+
+$("desc").hidden=true;$("out").innerHTML='<section class="card st" id="trk" aria-live="polite"></section>'+
 step(I.ok,"1 · "+T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[cur].n+(auto?" ✓":"")+'</span></div>'+(lv==2?'<p class="warnbox" style="margin:10px 0 0">'+T("call")+'</p>':""))+
 step(I.cart,"2 · "+T("s2"),'<p class="eta" style="margin:4px 0"><bdi dir="ltr">'+eta+' min</bdi></p><p class="mut" style="margin:0" dir="auto">'+T("cart")(eta)+'</p>')+
 step(I.hosp,"3 · "+T("s3"),'<p class="big" dir="auto">'+T("best")(best.n)+'</p>'+rows+

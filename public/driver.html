@@ -20,7 +20,7 @@ main{max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:colu
 .rq h2{font-size:24px;line-height:1.4}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:16px;margin:0}
 .row dt{color:var(--muted)}.row dd{margin:0;font-weight:500}
-.quote{font-size:17px}.quote .ol{margin-top:4px}.quote [hidden]{display:none}.quote .sub{font-size:14px;color:var(--muted)}
+.quote{font-size:17px}.quote .ol{margin-top:4px}.quote [hidden]{display:none}.quote .sub{font-size:14px;color:var(--ink3)}
 /* Trip stepper: accept, pick up, arrive */
 .stp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;color:var(--muted);text-align:center}
 .stp li{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
@@ -35,9 +35,9 @@ details{color:var(--ink3)}summary{cursor:pointer;padding:8px 0}
 </style>
 </head>
 <body>
-<div class="strip">محاكاة · مشروع طلابي مستقل وليس خدمة حكومية</div>
+<aside class="strip" aria-label="Notice">محاكاة · مشروع طلابي مستقل وليس خدمة حكومية</aside>
 <header class="topbar"><div class="in"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>نجدة <small>السائق</small></div><span class="gate">البوابة 21</span><span id="conn" class="live">غير متصل</span></div></header>
-<main><div id="list"><p class="empty"><b>لا توجد طلبات الآن</b>سيظهر الطلب الجديد هنا مع تنبيه صوتي.</p></div>
+<main><h1 class="sr">نجدة — طلبات السائق</h1><div id="list"><p class="empty"><b>لا توجد طلبات الآن</b>سيظهر الطلب الجديد هنا مع تنبيه صوتي.</p></div>
 <details><summary>الرحلات المنتهية</summary><div id="old"></div></details></main>
 <script src="data.js"></script>
 <script src="live.js"></script>
