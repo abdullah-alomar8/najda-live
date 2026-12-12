@@ -63,6 +63,23 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       ['عمري ٦٥ سنة', [8]], ['میری عمر ۷۰ سال', [8]], ['मेरी उम्र ६५ साल', [8]], ['আমার বয়স ৬৫', [8]], ['I am 45', []], ['no', []]])
       assert.deepEqual((await (await req('POST', '/api/factors', { text })).json()).factors, want, 'factors: ' + text);
 
+    // Everyday ways to say it, without medical words
+    const { match } = require('vm').runInNewContext(require('fs').readFileSync(path.join(__dirname, '..', 'public', 'data.js'), 'utf8') + ';({ match })', { cur: 'en' });
+    const SAY = { headache: ['رأسي يؤلمني بشدة', 'راسي يوجعني', 'my head hurts badly', 'سرم خیلی درد می‌کند', 'میرے سر میں بہت درد ہے', 'kepala saya sakit sekali', 'मेरे सिर में बहुत दर्द है', 'Başım çok ağrıyor', 'আমার মাথা খুব ব্যথা করছে', 'عندي صداع'],
+      pain: ['ظهري يؤلمني', 'ركبتي توجعني', 'my back hurts', 'I twisted my ankle', 'کمرم درد می‌کند', 'میری کمر میں درد ہے', 'punggung saya sakit', 'मेरी पीठ में दर्द है', 'Sırtım ağrıyor', 'আমার কোমরে ব্যথা'],
+      other: ['أسناني تؤلمني', 'حلقي يؤلمني', 'my tooth hurts', 'دندانم درد می‌کند', 'میرے گلے میں درد ہے', 'gigi saya sakit', 'मेरे गले में दर्द है', 'Dişim ağrıyor', 'আমার কানে ব্যথা', 'لدغتني عقرب', 'a dog bit me'],
+      choking: ['मेरे गले में कुछ फँस गया', 'میرے گلے میں کچھ پھنس گیا', 'something is stuck in my throat and I am choking'], stomach: ['my tummy hurts', 'دلم درد می‌کند', 'بطني يوجعني'],
+      none: ['I want pizza', 'Yedi tölemene', 'where is the bathroom', 'this is interesting', 'I am at the hotel', 'أين المستشفى', 'kursi'] };
+    for (const k in SAY) for (const t of SAY[k]) { const m = match(t); assert.equal(m ? m.k : 'none', k, 'match: ' + t); }
+
+    // Words it does not know are looked up
+    const look = async b => (await req('POST', '/api/lookup', b)).json();
+    assert.equal((await look({ text: '???', en: 'My head is aching like crazy.', lang: 'tr' })).problem, 'headache', 'translated words are matched');
+    const itch = await look({ text: 'I am so itchy and it aches', lang: 'en' });
+    assert.deepEqual([itch.problem, itch.topic], ['other', 'Itching'], 'searched: names what was said, never cancer');
+    assert.equal((await look({ text: 'where is the bathroom', lang: 'en' })).problem, null, 'unrelated result ignored');
+    assert.equal((await look({ text: 'blorp', lang: 'en' })).problem, null, 'nothing found: ask again');
+
     // Speech to text, with a stand-in for Groq
     const say = (q, body, type = 'audio/webm;codecs=opus', pin = PIN) => fetch(BASE + '/api/stt' + q, { method: 'POST', headers: { 'content-type': type, 'x-pin': pin }, body });
     assert.deepEqual(await (await req('GET', '/api/stt')).json(), { ok: true }, 'voice is on');
