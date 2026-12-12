@@ -57,6 +57,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(last.status, 'arrived'); assert.equal(last.ready, true);
     assert.ok(last.times.accepted && last.times.picked_up && last.times.arrived && last.times.ready, 'times stamped');
 
+    // Spoken health answers, understood in every language without a translation service
+    for (const [text, want] of [['I have diabetes and I take blood thinners', [0, 6]], ['عندي السكري وآخذ مميعات الدم', [0, 6]], ['دیابت دارم و باردار هستم', [0, 5]], ['مجھے شوگر ہے اور میں خون پتلا کرنے کی دوا لیتا ہوں', [0, 6]],
+      ['Saya sakit jantung dan asma', [1, 3]], ['मुझे शुगर है और फेफड़ों की बीमारी', [0, 3]], ['Şeker hastasıyım ve kan sulandırıcı kullanıyorum', [0, 6]], ['আমার ডায়াবেটিস আছে আর রক্ত পাতলা করার ওষুধ খাই', [0, 6]],
+      ['عمري ٦٥ سنة', [8]], ['میری عمر ۷۰ سال', [8]], ['मेरी उम्र ६५ साल', [8]], ['আমার বয়স ৬৫', [8]], ['I am 45', []], ['no', []]])
+      assert.deepEqual((await (await req('POST', '/api/factors', { text })).json()).factors, want, 'factors: ' + text);
+
     const late = stream(); await wait(300);
     assert.equal(late.states[0].requests[0].id, id, 'late joiner gets existing request');
     assert.equal((await new Promise(res => http.get(`${BASE}/events?pin=0000`, r => { r.resume(); res(r); }))).statusCode, 401, 'stream wrong PIN -> 401');
