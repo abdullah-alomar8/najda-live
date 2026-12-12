@@ -31,7 +31,7 @@
 <div class="portal"><div class="arch"><button id="tap" aria-label="Tap to talk"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <p id="tapmsg" aria-live="polite"></p></div></div>
 </div>
-<div class="floor"><button id="vset" hidden></button></div>
+<div class="floor"><p id="vnote" hidden>Voice is off: the server has no speech key · <span lang="ar">الصوت متوقف</span></p></div>
 </section>
 <div id="app">
 <header><div class="bar"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda</div><span class="gate"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="gt">Gate 21</span></span><select id="lang" aria-label="Language"></select><button id="big" aria-pressed="false" aria-label="Larger text">A<span>+</span></button></div></header>
@@ -63,7 +63,6 @@
 <script src="data.js"></script>
 <script src="qrcode.js"></script>
 <script src="live.js"></script>
-<script src="stt.js"></script>
 <script>
 var I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',cart:'<svg viewBox="0 0 24 24"><path d="M3 16h15l2-6H6M6 10 5 6H2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',hosp:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/></svg>',aid:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/></svg>',globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>'};
 // Missing specialist unit, in the patient's language (order = LANGS).
@@ -87,16 +86,11 @@ function nudge(h){tapSay(h||PICK);$("tiles").classList.remove("nudge");void $("t
 // Tap the gateway: listen, detect the language, then carry on by voice. Chrome's own recognition cannot detect, so it needs an arch.
 $("tap").onclick=function(){unlock();if(mr)return mr.stop();var e=engine();if(!e||e==="sr")return nudge();
 hear(function(r,why){if(!r)return nudge(micWhy(why)||'<span lang="ar" dir="rtl">لم أسمعك. حاول مرة أخرى.</span><span>I did not hear you. Try again.</span>');
-var l=r.lang&&G[r.lang]?r.lang:"en";begin(l);voiceMode=true;tries=0;$("said").value=r.text;sttLang=l;run()},tapUI,null)};
-// Voice setup for staff: download the free speech model once. Hidden when the server has an ElevenLabs key.
-function drawVoice(){var b=$("vset"),w=Whisper.state;b.hidden=sttOk||w==="ready";b.disabled=w==="loading";
-b.textContent=w==="loading"?(Whisper.pct?"Setting up voice "+Whisper.pct+"% · جارٍ إعداد الصوت":"Setting up voice… · جارٍ إعداد الصوت"):w==="error"?"Voice setup failed. Tap to retry · فشل إعداد الصوت":"Set up voice (one-time download, up to 1.4 GB) · إعداد الصوت";
-if(!mr&&!$("tap").classList.contains("busy"))tapUI(false)}
-Whisper.onchange=drawVoice;$("vset").onclick=Whisper.enable;$("vset").hidden=true;
+var l=r.lang||det(r.text)||"en";begin(l);voiceMode=true;tries=0;$("said").value=r.text;sttLang=l;run()},tapUI,null)};
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;draw()};
-function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";drawVoice();$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
+function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
 function begin(k){poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
 function draw(){var r=document.documentElement;r.lang=cur;r.dir=RTL[cur]?"rtl":"ltr";$("lang").value=cur;
@@ -116,15 +110,12 @@ function speak(x,clip,then){stopVoice();if(!clip)return tts(x,then);var fired=fa
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,hit=null,said="";
 function warn(t){$("out").innerHTML='<div class="warnbox" dir="auto">'+t+'</div>'}
 function micUI(on){$("mic").classList.toggle("on",on);$("micl").textContent=on?T("micOn"):T("mic")}
-// Voice in, best available first: ElevenLabs (server has a key), Whisper (on this laptop), Chrome's own recognition.
+// Voice in: record here, the server turns it into text. Without a speech key there, Chrome's own recognition if it has one.
 var MICOFF='<span lang="ar" dir="rtl">الميكروفون مغلق. اسمح به من شريط العنوان.</span> <span>The microphone is blocked. Allow it in the address bar.</span>';
 var DEAD='<span lang="ar" dir="rtl">لا يصل صوت من الميكروفون. تحقق من اختيار الميكروفون الصحيح.</span> <span>No sound from the microphone. Check that Chrome uses the right one.</span>';
 function micWhy(why){return why==="denied"?MICOFF:why==="dead"?DEAD:""}
-function engine(){return window.MediaRecorder&&navigator.mediaDevices&&(sttOk?"xi":Whisper.state==="ready"&&"wh")||(SR?"sr":null)}
+function engine(){return window.MediaRecorder&&navigator.mediaDevices&&sttOk?"server":SR?"sr":null}
 function cancelListen(){lid++;if(mr)mr.stop();if(rec){try{rec.abort()}catch(e){}rec=null}}
-// Recording -> {text, lang}. Bengali can be heard as Hindi, so if the Hindi text means nothing, try Bengali before giving up.
-function toText(b,lang){if(sttOk)return Live.upload("/api/stt",b);
-return Whisper.run(b,lang).then(function(r){if(!r||lang||r.lang!=="hi"||match(r.text))return r;var x=Whisper.toBengali(r.text);return match(x)?{text:x,lang:"bn"}:r})}
 // Record until the person goes quiet. done(result) or done(null, "denied" | "silent" | "failed").
 function listen(done,ui,lang){var my=++lid;navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
 var off=function(){st.getTracks().forEach(function(t){t.stop()})};if(my!==lid)return off();
@@ -137,7 +128,7 @@ if((heard&&now-last>1500)||(!heard&&now-t0>8000)||now-t0>20000)if(mr&&mr.state!=
 mr.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
 mr.onstop=function(){clearInterval(vad);ac.close();off();mr=null;ui(false);if(my!==lid)return;
 var b=new Blob(parts,{type:parts[0]?parts[0].type:"audio/webm"});if(peak<.001)return done(null,"dead");if(b.size<1000||peak<.004)return done(null,"silent");
-ui("busy");toText(b,lang).then(function(r){ui(false);if(my===lid)r&&r.text?done(r):done(null,"silent")}).catch(function(){ui(false);if(my===lid)done(null,"failed")})};
+ui("busy");Live.upload("/api/stt"+(lang?"?lang="+lang:""),b).then(function(r){ui(false);if(my===lid)r&&r.text?done(r):done(null,"silent")}).catch(function(){ui(false);if(my===lid)done(null,"failed")})};
 mr.start(250);ui(true)}).catch(function(e){if(my!==lid)return;ui(false);done(null,e&&e.name==="NotAllowedError"?"denied":"failed")})}
 // Chrome's own recognition hears one language at a time.
 function srListen(done,ui,lang){var my=++lid,r=new SR(),txt="",why="silent";r.lang=G[lang].c;r.onresult=function(e){txt=Array.prototype.map.call(e.results,function(x){return x[0].transcript}).join(" ")};
@@ -213,8 +204,8 @@ setInterval(function(){if($("app").style.display!=="none"&&$("start").style.disp
 function setBig(on){document.documentElement.classList.toggle("big",on);$("big").setAttribute("aria-pressed",on)}
 $("big").onclick=function(){setBig(!document.documentElement.classList.contains("big"))};
 tapUI(false);
-// Which voice engine is there? An ElevenLabs key on the server, else the free model if this laptop has set it up before.
-Live.api("GET","/api/stt").then(function(r){sttOk=r.ok}).catch(function(){}).then(function(){if(!sttOk&&Whisper.wanted())Whisper.enable();drawVoice()});
+// Does the server have a speech key?
+Live.api("GET","/api/stt").then(function(r){sttOk=r.ok}).catch(function(){}).then(function(){$("vnote").hidden=!!engine();if(!mr)tapUI(false)});
 </script>
 </body>
 </html>

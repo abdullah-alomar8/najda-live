@@ -29,7 +29,7 @@ path.rib{fill:none;stroke:#000;stroke-opacity:.16;stroke-width:2}
 .tile .arch{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px clamp(11px,1vw,22px) 0}
 .tile b{font-size:clamp(15px,1.25vw,23px);line-height:1.35;font-weight:600}.tile .arch span{font-size:clamp(13px,1.05vw,16px);line-height:1.5}
 .tile:hover{transform:translateY(-6px)}.tile:active{transform:scale(.98)}
-.tile:focus-visible,#vset:focus-visible{outline:3px solid #0B3A28;outline-offset:2px}.night .tile:focus-visible,.night #vset:focus-visible{outline-color:#fff}
+.tile:focus-visible{outline:3px solid #0B3A28;outline-offset:2px}.night .tile:focus-visible{outline-color:#fff}
 .portal{order:9;flex:0 0 clamp(260px,25vw,360px);margin-inline:clamp(0px,.6vw,12px);padding:16px 16px 0;border-radius:10px 10px 0 0;background:linear-gradient(90deg,var(--stone2),var(--stone) 10%,var(--stone) 90%,var(--stone3));box-shadow:inset 0 5px 0 #D9A441,0 -2px 24px rgba(0,0,0,.18)}
 .portal .arch{height:clamp(310px,51vh,470px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding-top:26px}
 #tap{--r:min(8.500vw,11.500vh,92px);position:relative;width:calc(var(--r)*2);min-width:132px;aspect-ratio:1;border-radius:50%;border:0;background:#fff;color:#074D31;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(255,255,255,.16),0 18px 44px rgba(0,0,0,.4);transition:transform .18s var(--ease)}
@@ -40,7 +40,7 @@ path.rib{fill:none;stroke:#000;stroke-opacity:.16;stroke-width:2}
 #tapmsg{margin:0;min-height:60px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16%;font-size:17px;font-weight:600;line-height:1.5}
 .nudge .tile{animation:nudge .7s var(--ease) 2}@keyframes nudge{40%{transform:translateY(-14px)}}
 .floor{flex:none;min-height:56px;display:grid;place-items:center;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:repeating-linear-gradient(90deg,#F8F2E5 0 34px,var(--dark) 34px 68px) 0 0/100% 8px no-repeat,var(--stone2)}
-#vset{border:0;border-radius:999px;background:#063D28;color:#fff;font-size:15px;font-weight:500;padding:8px 20px;min-height:40px}#vset[hidden]{display:none}#vset:hover{background:#0B633F}#vset:disabled{cursor:progress}
+#vnote{margin:0;color:#2A1F0A;font-size:15px;font-weight:500}
 @media(max-width:900px){
   .arcade{flex-wrap:wrap;gap:10px;padding:0 12px 12px}
   .portal{order:0;flex:0 0 min(300px,80vw);margin:0 calc(50% - min(150px,40vw)) 6px}.portal .arch{height:300px}
