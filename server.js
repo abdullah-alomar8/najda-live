@@ -77,9 +77,22 @@ async function translate(text, to, from) {
   } catch (e) { console.log('mymemory failed:', e.message); }
   return null;
 }
-// Spoken answer (translated to English) -> health factor indexes, same order as the kiosk's list.
-const FACTOR_WORDS = [/diabet|sugar/, /heart/, /pressure|hypertens/, /asthma|lung|breath/, /kidney/, /pregnan/, /thinner|warfarin|aspirin|anticoag|blood thin/, /allerg/, /elderly|old age|\b(6\d|[7-9]\d|1[01]\d) ?(years|yrs)?\b/];
-const factorsOf = t => (t ? FACTOR_WORDS.map((re, i) => (re.test(t.toLowerCase()) ? i : -1)).filter(i => i >= 0) : []);
+// Spoken answer -> health factor indexes, same order as the kiosk's list. Understands all 8 languages directly.
+const FACTOR_WORDS = [
+  /diabet|sugar|سكر|دیابت|قند|شوگر|شگر|شوگار|ذیابیطس|kencing manis|gula darah|penyakit gula|मधुमेह|शुगर|डायबि|डायाबि|diyabet|şeker|ডায়াবে|সুগার|ডাযাবে|ডাযবে|শুগার/,
+  /heart|قلب|دل ک[يیا]|jantung|हृदय|दिल|हार्ट|kalp|kalb|হৃদ|হার্ট/,
+  /pressure|hypertens|ضغط|فشار|پریشر|بی پی|tekanan darah|darah tinggi|hipertensi|रक्तचाप|प्रेशर|बीपी|tansiyon|রক্তচাপ|প্রেসার|প্রেশার/,
+  /asthma|lung|breath|ربو|رئة|الرئ|آسم|ریه|تنگی نفس|دمہ|دمے|پھیپھڑ|asma|paru|दमा|अस्थमा|फेफड़|astım|akciğer|হাঁপানি|ফুসফুস|অ্যাজমা/,
+  /kidney|كلى|كلية|کلیه|کلیوی|گردے|گردوں|گردہ|ginjal|गुर्द|किडनी|böbre[kğ]|কিডনি/,
+  /pregnan|حامل|باردار|حمل|hamil|गर्भ|प्रेग|গর্ভ|প্রেগ/,
+  /thinner|warfarin|aspirin|anticoag|blood thin|مميع|ميعات|سيولة|أسبرين|وارفارين|رقیق|پتلا|پتلی|pengen ?cer|पतला|sulandır|পাতলা/,
+  /allerg|حساسي|حساسیت|آلرژی|الرجی|alergi|एलर्जी|alerji|অ্যালার্জি|এলার্জি/,
+  /elderly|old age|\b(6\d|[7-9]\d|1[01]\d)\b|ستين|سبعين|ثمانين|شصت|هفتاد|هشتاد|ساٹھ|enam puluh|tujuh puluh|साठ|सत्तर|altmış|yetmiş|ষাট|সত্তর/];
+// Arabic, Persian, Hindi and Bengali digits -> 0-9; split letters (dot below) -> joined, so spellings match.
+const NFC = re => new RegExp(re.source.normalize('NFC').replace(/\u09af\u09bc/g, '\u09df').replace(/\u0921\u093c/g, '\u095c'));
+const FACTORS = FACTOR_WORDS.map(NFC);
+const plain = t => t.normalize('NFC').toLowerCase().replace(/[٠-٩۰-۹०-९০-৯]/g, c => { const n = c.charCodeAt(0); return n - [0x9e6, 0x966, 0x6f0, 0x660].find(z => n >= z); }).replace(/\u09af\u09bc/g, '\u09df').replace(/\u0921\u093c/g, '\u095c');
+const factorsOf = t => FACTORS.map((re, i) => (re.test(plain(t)) ? i : -1)).filter(i => i >= 0);
 
 function serveFile(res, pathname) {
   const file = path.join(PUB, PAGES[pathname] || path.normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, ''));
@@ -124,7 +137,7 @@ http.createServer(async (req, res) => {
     broadcast();
     return;
   }
-  if (p === '/api/factors' && req.method === 'POST') return send(res, 200, { factors: factorsOf(LANGS.includes(body.lang) && body.lang !== 'en' ? await translate(String(body.text || '').slice(0, 500), 'en', body.lang) : String(body.text || '')) });
+  if (p === '/api/factors' && req.method === 'POST') return send(res, 200, { factors: factorsOf(String(body.text || '').slice(0, 500)) });
   const m = p.match(/^\/api\/requests\/([\w-]+)$/);
   if (m && req.method === 'POST') {
     const r = requests.find(x => x.id === m[1]);

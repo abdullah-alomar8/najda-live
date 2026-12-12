@@ -28,13 +28,19 @@ Independent student project. Not affiliated with the Ministry of Health or any h
 
 ## Voice (speech to text)
 
-The kiosk records the pilgrim and the server sends the audio to ElevenLabs Speech-to-Text, which writes it down and detects the language. This works in any browser. To turn it on, set the env var `ELEVENLABS_API_KEY` (Render: dashboard → najda-live → Environment). The key needs the Speech to Text permission. Without the key, the kiosk falls back to Chrome's built-in recognition, which only hears the language selected on screen.
+The kiosk uses the best option it finds, in this order:
+
+1. **ElevenLabs**, if the server has a key. Set the env var `ELEVENLABS_API_KEY` (Render: dashboard → najda-live → Environment). The key needs the Speech to Text permission.
+2. **Whisper, free and without a key.** Tap **Set up voice** on the kiosk's start screen once. Chrome downloads the model (up to 1.4 GB) and keeps it; recordings stay on the laptop. It works best with a graphics card. Without one, a smaller and less accurate model is used. The kiosk still needs internet to load it.
+3. **Chrome's own recognition**, where Chrome offers it. It cannot detect the language, so the pilgrim taps a language first.
+
+With none of these, the pilgrim can type or tap an example.
 
 ## Translation
 
 The server translates the pilgrim's words to Arabic for the driver and English for the hospital. It uses Google's free endpoint, with MyMemory as a backup; neither needs a key. These services can refuse Render's shared address, so if the server gets no answer, the driver phone and hospital tablet each ask the same services themselves. If that fails too, the original words still show.
 
-## Option B: Laptop backup (no internet needed)
+## Option B: Laptop backup (no internet needed, except for voice and translation)
 
 1. Install Node 20+ from nodejs.org.
 2. In this folder run:
@@ -53,7 +59,7 @@ The server translates the pilgrim's words to Arabic for the driver and English f
 
 Before you start, set the hospital tablet to **All**. If it is set to one hospital, a notice tells you when a patient is going to another one.
 
-1. Kiosk: tap the big circle and speak. It stops listening when you go quiet, detects the language, then asks the health question out loud. Answer by voice (or say no). No reading needed. People who prefer to read can use **Choose language**.
+1. Kiosk: tap a language arch and speak, or tap the big button to have the language detected. It stops listening when you go quiet, then asks the health question out loud. Answer by voice (or say no).
 2. Phone: beep, then Arabic voice. Tap **قبول الطلب** → **تم استلام المريض** → **وصلنا إلى المستشفى**.
 3. Tablet: the card appears with urgency, health factors and alerts. Tap **Mark bed ready**.
 4. Kiosk: the tracker ticks through every step in the pilgrim's language.
@@ -63,7 +69,7 @@ Tip: tap anywhere on the driver phone once at the start so the browser allows th
 ## Notes
 
 - The microphone needs https or localhost.
-- Without `ELEVENLABS_API_KEY` the kiosk falls back to Chrome's built-in speech recognition (it listens in the browser's language).
+- Voice files: `public/stt.js` (starts the speech model) and `public/stt-worker.js` (runs it). Add `?stt=cpu` to the kiosk URL to try the small model.
 - The kiosk returns to the start screen after 2 minutes untouched, unless a patient is still waiting for pickup. The A+ button enlarges text until the next reset.
 - Styles: `public/theme.css` holds the shared colors and fonts; `kiosk.css`, `driver.css` and `hospital.css` hold each screen's layout.
 - One theme that follows Madinah time: dark from Maghrib, light from Fajr (Umm al-Qura 18.5°), worked out offline in `public/theme.js`. Add `?theme=dark` or `?theme=light` to a page URL to force one.

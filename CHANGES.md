@@ -1,51 +1,65 @@
 # What changed (12 December 2026)
 
-A plain-English summary of this update.
+A plain-English summary. The newest update is first.
 
-## Problems fixed
+## Update 2: voice and the new kiosk
 
-1. **The driver now gets the patient's words in Arabic.**
-   On the live site, the words stayed in English. The free translation services work from a normal computer, so they are probably refusing Render's shared address. Now, if the server gets no translation, the driver's phone and the hospital's tablet ask for it themselves. If that fails too, the driver sees the original words and a short note in Arabic.
+### Why you could not speak to the app
 
-2. **The kiosk no longer resets while a patient is waiting.**
-   An old 90-second timer sent the kiosk back to the start screen even if nobody had picked the patient up. It is gone. The kiosk now waits for pickup, then resets after 2 minutes without a touch.
+The kiosk had nothing that could turn speech into text. The server has no ElevenLabs key, and the Chrome on the kiosk laptop does not offer its own speech recognition. The button failed without saying why.
 
-3. **The hospital screen warns you about hidden patients.**
-   If the tablet is set to Hospital A and a patient is going to Hospital C, a notice says so. Tap it to show everyone.
+### Voice now works without a key
 
-4. **"Please have a translator ready" no longer appears for English speakers.**
+- The kiosk can run a free speech model (Whisper) on the laptop itself. Recordings stay on the laptop.
+- **Set it up once:** tap **Set up voice** at the bottom of the start screen. It downloads up to 1.4 GB, then loads by itself every time after that.
+- Tap a language arch and speak, or tap the big button and it works out the language.
+- If the microphone is blocked or silent, the kiosk now says so.
+- Spoken health answers ("I have diabetes") are understood directly in all 8 languages, without a translation service.
+- Ticked health answers stay on screen for 3.5 seconds. Touch one to correct it.
 
-5. **The hospital sentence now reads in the right direction** in Arabic, Persian and Urdu.
+### New kiosk design, based on المسجد النبوي
 
-6. **The server test no longer crashes at the end on Windows.**
+The start screen shows the Green Dome, minarets, courtyard umbrellas and striped arches. Each language has its own arch. It is a daytime scene by day and lit at night. The speaking panel inside is an arch too.
 
-## New look
+### What was tested
 
-- **All screens:** deep green, a pattern of eight-pointed stars, and gold for what happens next. Headings use a bolder font that suits both Arabic and English. Light and dark modes are both updated.
-- **Kiosk:** bigger start button and larger text. Speaking and typing sit side by side. The trip status runs across the top, with the result in two columns below it.
-- **Driver phone:** pickup and destination stand out, and the main button stays on screen while you scroll.
-- **Hospital tablet:** larger numbers, and the "very high urgency" box turns red when someone needs it.
+Spoken test sentences were played into the kiosk's microphone code, on a laptop with an NVIDIA RTX 3050:
 
-## What was tested
+| | Result |
+|---|---|
+| English, Arabic, Urdu, Indonesian, Hindi, Turkish, Bengali | All 3 problems and the health answer understood, both ways of starting |
+| Persian | Existing Persian clips were written down correctly, but no spoken problem was tested |
+| Waiting time | About 5 to 10 seconds from tap to answer, including the speaking |
 
-Tested on a computer running the project locally, in Chrome:
+Also passed: the server tests, the full trip between the three screens, 168 typed sentences, and accessibility checks in light and dark.
 
-- The full trip from kiosk to driver to hospital.
-- 168 example sentences across the 8 languages.
-- Translation with the server's own access blocked on purpose.
-- Automatic accessibility checks (WCAG A and AA) in light and dark.
-- Phone, tablet and laptop screen sizes.
+### Good to know
+
+- The test voices were computer voices in a quiet setting. Real people and crowd noise will be harder.
+- **Urdu and Hindi sound alike.** With the big button, Urdu may show up in Hindi. Tapping the اردو arch avoids this.
+- **Bengali** is understood, but its spelling on screen is rough.
+- **Laptops without a suitable graphics card** use a smaller model. It did well in English, but made mistakes in Arabic and other languages. Use ElevenLabs there.
+
+## Update 1: fixes and first restyle
+
+1. The driver gets the patient's words in Arabic, even when the translation services refuse the server.
+2. The kiosk no longer resets while a patient is waiting.
+3. The hospital screen warns you when its filter hides a patient.
+4. "Please have a translator ready" no longer appears for English speakers.
+5. The hospital sentence reads in the right direction in Arabic, Persian and Urdu.
+6. The server test no longer crashes on Windows.
+7. New look on all three screens, with light and dark modes.
 
 ## Not tested yet
 
-- This version on the live Render site.
-- A real microphone and the ElevenLabs voice.
+- A real person speaking into the real microphone.
+- The ElevenLabs voice.
 - Real phones and tablets, including their sounds.
 
 ## Before judging
 
-1. Set your own `DEMO_PIN` in Render. If it is not set, the PIN is `1234`, which anyone can read in the README.
-2. Add `ELEVENLABS_API_KEY` in Render for the full voice feature.
-3. Open the site 2 to 3 minutes early so it can wake up.
-4. Set the hospital tablet to **All**.
-5. Send one request in another language and check that the driver sees Arabic.
+1. On the kiosk laptop, tap **Set up voice** the day before, on good Wi-Fi. Use the same Chrome profile and web address on the day.
+2. Say one sentence in each language you plan to show.
+3. Set your own `DEMO_PIN` in Render. If it is not set, the PIN is `1234`, which anyone can read in the README.
+4. Open the site 2 to 3 minutes early so it can wake up.
+5. Set the hospital tablet to **All**.
