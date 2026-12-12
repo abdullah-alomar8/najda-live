@@ -128,7 +128,9 @@ http.createServer(async (req, res) => {
     const r = requests.find(x => x.id === m[1]);
     if (!r) return send(res, 404, { error: 'unknown request' });
     if (body.ready === true) { r.ready = true; r.times.ready = Date.now(); }
-    else if (STATUS.includes(body.status)) { r.status = body.status; r.times[body.status] = Date.now(); }
+    else if (STATUS.includes(body.status)) {
+      if (STATUS.indexOf(body.status) !== STATUS.indexOf(r.status) + 1) return send(res, 409, { error: 'out of order' }); // one step forward only
+      r.status = body.status; r.times[body.status] = Date.now(); }
     else return send(res, 400, { error: 'bad status' });
     broadcast();
     return send(res, 200, { ok: true });

@@ -45,8 +45,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     let last = s.states.at(-1).requests[0];
     assert.equal(last.id, id); assert.equal(last.status, 'new'); assert.equal(last.words, '<b>x</b>');
 
+    assert.equal((await req('POST', `/api/requests/${id}`, { status: 'arrived' })).status, 409, 'cannot skip steps');
     for (const st of ['accepted', 'picked_up', 'arrived']) assert.equal((await req('POST', `/api/requests/${id}`, { status: st })).status, 200, st);
     assert.equal((await req('POST', `/api/requests/${id}`, { ready: true })).status, 200, 'ready');
+    assert.equal((await req('POST', `/api/requests/${id}`, { status: 'accepted' })).status, 409, 'cannot go back');
     assert.equal((await req('POST', `/api/requests/${id}`, { status: 'flying' })).status, 400, 'bad status -> 400');
     assert.equal((await req('POST', '/api/requests/nope', { status: 'accepted' })).status, 404, 'unknown id -> 404');
     await wait(300);

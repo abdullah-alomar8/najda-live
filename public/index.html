@@ -63,7 +63,7 @@ textarea:hover{border-color:var(--ink3)}
 .chip:hover{background:var(--raised)}
 .chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink);font-weight:500}
 .chip svg{width:16px;height:16px}.chip .ck{display:none}.chip.on .ck{display:inline-flex}
-.go[hidden]{display:none}.go{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;font-size:18px;font-weight:500;color:#fff;background:var(--brand);border:0;border-radius:var(--r-ctl);padding:12px 24px;min-height:56px;transition:background-color .15s var(--ease)}
+.go[hidden],#desc[hidden]{display:none}.go{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;font-size:18px;font-weight:500;color:#fff;background:var(--brand);border:0;border-radius:var(--r-ctl);padding:12px 24px;min-height:56px;transition:background-color .15s var(--ease)}
 .go:hover{background:var(--brand-hover)}.go:active{background:var(--brand-active)}.go:disabled{opacity:.6}
 .go.on{outline:2px solid var(--brand);outline-offset:3px}
 .ghost{display:inline-flex;align-items:center;gap:8px;font-weight:500;background:var(--surface);border:1px solid var(--input);border-radius:var(--r-ctl);padding:8px 16px;min-height:44px;transition:background-color .15s var(--ease)}
@@ -120,7 +120,7 @@ input[type=range]{accent-color:var(--brand)}
 <header><div class="bar"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda</div><span class="gate"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="gt">Gate 21</span></span><select id="lang" aria-label="Language"></select><button id="big" aria-pressed="false" aria-label="Larger text">A<span>+</span></button></div></header>
 <main>
 <div class="card sos" id="nums"></div>
-<section class="card">
+<section class="card" id="desc">
 <h2 id="ask">What happened?</h2>
 <p class="mut" id="sub" style="margin:0">Say or type what happened. A cart will come to this gate.</p>
 <div class="mic-wrap"><button id="mic" aria-labelledby="micl"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="micl">Tap and speak</span></div>
@@ -170,7 +170,7 @@ hear(function(r){if(!r)return;var l=r.lang&&G[r.lang]?r.lang:"en";begin(l);voice
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;draw()};
 var idle;function bump(){clearTimeout(idle);idle=setTimeout(function(){if(rec||mr)return bump();reset()},90000)}
-function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;setBig(false)}
+function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 ["click","keydown","input"].forEach(function(t){document.addEventListener(t,bump)});
 var T0=0,T1=0,LOG=[],auto=false;
 function begin(k){bump();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
@@ -246,11 +246,11 @@ var best=sc[0].h,eta=2+Math.floor(Math.random()*4),u=LV[lv];
 var rows=sc.map(function(x,i){var col=x.h.load>75?"var(--red)":x.h.load>50?"var(--amber)":"var(--acc)";return'<div class="hrow"><span class="'+(i?"":"win")+'">'+x.h.n+(i?"":" "+T("chosen"))+(x.ok?"":' <span class="x">✕ '+needs.filter(function(n){return!x.h[n]}).join(", ")+'</span>')+'</span><span>'+T("er")(x.h.load)+'</span><div class="meter"><i style="width:'+x.h.load+'%;background:'+col+'"></i></div></div>'}).join("");
 var fac=sel.length?sel.map(function(i){return FK[i]}).join(", "):"none reported",fl="";
 if(has(6))fl+=" Blood thinners: bleeding risk.";if(has(7))fl+=" Ask about medicine allergy before giving drugs.";
-$("out").innerHTML='<section class="card st" id="trk"></section>'+
+$("desc").hidden=true;$("out").innerHTML='<section class="card st" id="trk"></section>'+
 step(I.ok,"1 · "+T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[cur].n+(auto?" ✓":"")+'</span></div>'+(lv==2?'<p class="warnbox" style="margin:10px 0 0">'+T("call")+'</p>':""))+
 step(I.cart,"2 · "+T("s2"),'<p class="eta" style="margin:4px 0"><bdi dir="ltr">'+eta+' min</bdi></p><p class="mut" style="margin:0" dir="auto">'+T("cart")(eta)+'</p>')+
 step(I.hosp,"3 · "+T("s3"),'<p class="big" dir="auto">'+T("best")(best.n)+'</p>'+rows+
-'<div class="brief"><b dir="auto">'+T("sent")(best.n)+'</b><p dir="ltr" style="margin:0">Patient speaks '+G[cur].n+". Reported: "+hit.t.toLowerCase()+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”. Please have a translator ready.</p></div>")+
+'<div class="brief"><b dir="auto">'+T("sent")(best.n)+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[cur]+". Reported: "+hit.t.toLowerCase()+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”. Please have a translator ready.</p></div>")+
 step(I.aid,T("s4"),'<p dir="auto" style="margin:4px 0 8px;font-size:16px">'+tp(hit)+'</p><p class="sm" dir="auto" style="margin:0">'+T("src")+'</p>')+
 '<div class="acts"><button class="ghost" id="rep">'+I.play+T("rep")+'</button><button class="ghost" id="again">'+I.back+T("again")+'</button></div>';
 var now=Date.now();LOG.push([new Date(now).toLocaleTimeString(),cur,auto?"yes":"no",hit.k,u,best.n+" ("+best.load+"%)",((now-T0)/1000).toFixed(1),((now-T1)/1000).toFixed(1)]);drawLog();
