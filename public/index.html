@@ -147,6 +147,8 @@ input[type=range]{accent-color:var(--brand)}
 <script src="live.js"></script>
 <script>
 var I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',cart:'<svg viewBox="0 0 24 24"><path d="M3 16h15l2-6H6M6 10 5 6H2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',hosp:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/></svg>',aid:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/></svg>',globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>'};
+// Missing specialist unit, in the patient's language (order = LANGS).
+var NEED={cardiac:["heart","قلب","قلب","دل","jantung","हृदय","kalp","হৃদরোগ"],stroke:["stroke","جلطة دماغية","سکته مغزی","فالج","stroke","स्ट्रोक","inme","স্ট্রোক"],trauma:["trauma","إصابات","تروما","چوٹ","trauma","ट्रॉमा","travma","ট্রমা"]};
 var $=function(i){return document.getElementById(i)},cur="en";
 function T(k){return G[cur][k]}
 function tl(c){return cur=="en"?c.t:X[cur][c.k][0]}
@@ -243,7 +245,7 @@ if(hit.esc&&has.apply(null,hit.esc))lv=Math.max(lv,hit.to);
 var needs=[hit.need].filter(Boolean);if(has(5))needs.push("maternity");
 var sc=H.map(function(h){var ok=needs.every(function(n){return h[n]});return{h:h,s:ok?100-h.load:-1,ok:ok}}).sort(function(a,b){return b.s-a.s});
 var best=sc[0].h,eta=2+Math.floor(Math.random()*4),u=LV[lv];
-var rows=sc.map(function(x,i){var col=x.h.load>75?"var(--red)":x.h.load>50?"var(--amber)":"var(--acc)";return'<div class="hrow"><span class="'+(i?"":"win")+'">'+x.h.n+(i?"":" "+T("chosen"))+(x.ok?"":' <span class="x">✕ '+needs.filter(function(n){return!x.h[n]}).join(", ")+'</span>')+'</span><span>'+T("er")(x.h.load)+'</span><div class="meter"><i style="width:'+x.h.load+'%;background:'+col+'"></i></div></div>'}).join("");
+var rows=sc.map(function(x,i){var col=x.h.load>75?"var(--red)":x.h.load>50?"var(--amber)":"var(--acc)";return'<div class="hrow"><span class="'+(i?"":"win")+'">'+x.h.n+(i?"":" "+T("chosen"))+(x.ok?"":' <span class="x" dir="auto">✕ '+needs.filter(function(n){return!x.h[n]}).map(function(n){return NEED[n]?NEED[n][LANGS.indexOf(cur)]:n}).join(", ")+'</span>')+'</span><span>'+T("er")(x.h.load)+'</span><div class="meter"><i style="width:'+x.h.load+'%;background:'+col+'"></i></div></div>'}).join("");
 var fac=sel.length?sel.map(function(i){return FK[i]}).join(", "):"none reported",fl="";
 if(has(6))fl+=" Blood thinners: bleeding risk.";if(has(7))fl+=" Ask about medicine allergy before giving drugs.";
 $("desc").hidden=true;$("out").innerHTML='<section class="card st" id="trk"></section>'+
