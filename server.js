@@ -82,7 +82,7 @@ async function detect(audio, type) {
   const first = await transcribe(audio, type, null, 15000);
   if (!first.text) return { text: '', lang: null };
   const twins = first.lang === 'hi' || first.lang === 'ur'; // spoken Hindi and Urdu sound the same: only the person can say which
-  if (!twins && first.lang && first.exact && (first.p >= 0.85 || (match(first.text) && (first.p >= 0.5 || det(first.text) === first.lang)))) return { text: first.text, lang: first.lang, p: first.p };
+  if (!twins && first.lang && first.exact && (first.p >= 0.95 || (match(first.text) && (first.p >= 0.5 || det(first.text) === first.lang)))) return { text: first.text, lang: first.lang, p: first.p };
   // Hear the same recording again in each language it could be, then rank the results.
   const langs = twins && first.p >= 0.5 ? ['ur', 'hi'] : LANGS;
   const tried = await Promise.all(langs.map(l => (l === first.lang && first.exact ? first : transcribe(audio, type, l, 8000).catch(() => null))));
