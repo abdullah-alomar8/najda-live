@@ -58,7 +58,7 @@ async function stt(req, res, lang) {
     let url, headers;
     if (XI) {
       url = 'https://api.elevenlabs.io/v1/speech-to-text'; headers = { 'xi-api-key': XI };
-      form.append('model_id', 'scribe_v1');
+      form.append('model_id', 'scribe_v2'); form.append('tag_audio_events', 'false'); form.append('no_verbatim', 'true'); // speech only, no "(laughter)" or "um"
       if (lang) form.append('language_code', lang);
     } else {
       url = 'https://api.groq.com/openai/v1/audio/transcriptions'; headers = { authorization: 'Bearer ' + GROQ };

@@ -11,7 +11,7 @@ Nothing could turn speech into text. The server has no speech key, and the Chrom
 ### Voice now runs through the server
 
 - Nothing to install or download. The kiosk records, and the server gets the text from a speech service.
-- It needs one key in Render: `GROQ_API_KEY` or `ELEVENLABS_API_KEY`. Until then, the start screen says voice is off.
+- It needs one key in Render: `ELEVENLABS_API_KEY` (set on 12 December) or `GROQ_API_KEY`. Without one, the start screen says voice is off.
 - Tap a language arch and speak, or tap the big button to have the language detected.
 - If the microphone is blocked or silent, the kiosk says so.
 - Spoken health answers ("I have diabetes") are understood directly in all 8 languages, without a translation service.
@@ -41,12 +41,12 @@ The start screen shows the Green Dome, minarets, courtyard umbrellas and striped
 ## Not tested yet
 
 - A real person speaking into the real microphone.
-- The real Groq and ElevenLabs services, because there is no key yet.
+- The Groq option.
 - Real phones and tablets, including their sounds.
 
 ## Before judging
 
-1. Add `GROQ_API_KEY` in Render so voice works.
+1. Check that your ElevenLabs account still has credits. Voice stops without them.
 2. Say one sentence in each language you plan to show.
 3. Set your own `DEMO_PIN` in Render. If it is not set, the PIN is `1234`, which anyone can read in the README.
 4. Open the site 2 to 3 minutes early so it can wake up.
