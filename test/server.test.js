@@ -71,6 +71,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const twins = await (await say('', 'twins')).json();
     assert.deepEqual(twins.choices.map(c => c.lang).sort(), ['hi', 'ur'], 'Hindi or Urdu: the person picks');
     assert.match(twins.choices.find(c => c.lang === 'ur').text, /سینے/, 'Urdu choice in Urdu letters');
+    assert.match((await (await say('?lang=ur', 'hindi')).json()).text, /سینے/, 'Urdu chosen: never Hindi letters');
+    assert.deepEqual((await (await say('', 'hindi')).json()).choices.map(c => c.lang), ['hi', 'ur'], 'both still offered');
     const tr = await (await say('', 'unsure')).json();
     assert.deepEqual([tr.lang, tr.text, tr.choices], ['tr', 'Göğsüm ağrıyor', undefined], 'unsure: the language that makes sense wins');
     const lost = await (await say('', 'lost')).json();
