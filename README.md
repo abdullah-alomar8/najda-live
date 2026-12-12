@@ -32,7 +32,7 @@ The kiosk records the pilgrim and the server sends the audio to ElevenLabs Speec
 
 ## Translation
 
-The server translates the pilgrim's words to Arabic for the driver and English for the hospital. It uses Google's free endpoint, with MyMemory as a backup; neither needs a key. If both fail, the original words still show.
+The server translates the pilgrim's words to Arabic for the driver and English for the hospital. It uses Google's free endpoint, with MyMemory as a backup; neither needs a key. These services can refuse Render's shared address, so if the server gets no answer, the driver phone and hospital tablet each ask the same services themselves. If that fails too, the original words still show.
 
 ## Option B: Laptop backup (no internet needed)
 
@@ -51,6 +51,8 @@ The server translates the pilgrim's words to Arabic for the driver and English f
 
 ## Demo flow
 
+Before you start, set the hospital tablet to **All**. If it is set to one hospital, a notice tells you when a patient is going to another one.
+
 1. Kiosk: tap the big circle and speak. It stops listening when you go quiet, detects the language, then asks the health question out loud. Answer by voice (or say no). No reading needed. People who prefer to read can use **Choose language**.
 2. Phone: beep, then Arabic voice. Tap **قبول الطلب** → **تم استلام المريض** → **وصلنا إلى المستشفى**.
 3. Tablet: the card appears with urgency, health factors and alerts. Tap **Mark bed ready**.
@@ -63,6 +65,7 @@ Tip: tap anywhere on the driver phone once at the start so the browser allows th
 - The microphone needs https or localhost.
 - Without `ELEVENLABS_API_KEY` the kiosk falls back to Chrome's built-in speech recognition (it listens in the browser's language).
 - The kiosk returns to the start screen after 2 minutes untouched, unless a patient is still waiting for pickup. The A+ button enlarges text until the next reset.
+- Styles: `public/theme.css` holds the shared colors and fonts; `kiosk.css`, `driver.css` and `hospital.css` hold each screen's layout.
 - One theme that follows Madinah time: dark from Maghrib, light from Fajr (Umm al-Qura 18.5°), worked out offline in `public/theme.js`. Add `?theme=dark` or `?theme=light` to a page URL to force one.
 - Trip status only moves one step forward (accepted, picked up, arrived); anything else gets 409.
 - Requests live in memory: a restart or Render's free-plan sleep clears them.

@@ -64,12 +64,13 @@ async function stt(req, res) {
 async function translate(text, to, from) {
   if (!text || from === to) return null;
   try {
-    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=' + to + '&q=' + encodeURIComponent(text), { signal: AbortSignal.timeout(6000) });
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl=' + to + '&q=' + encodeURIComponent(text), { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const t = (await r.json())[0].map(x => x[0]).join('').trim();
     if (t) return t;
   } catch (e) { console.log('google translate failed:', e.message); }
   try {
-    const r = await fetch('https://api.mymemory.translated.net/get?langpair=' + from + '|' + to + '&q=' + encodeURIComponent(text), { signal: AbortSignal.timeout(8000) });
+    const r = await fetch('https://api.mymemory.translated.net/get?langpair=' + from + '|' + to + '&q=' + encodeURIComponent(text), { signal: AbortSignal.timeout(4000) });
     const d = await r.json();
     if (d.responseStatus == 200 && d.responseData && d.responseData.translatedText) return d.responseData.translatedText.trim();
     console.log('mymemory failed:', d.responseStatus);
@@ -117,9 +118,10 @@ http.createServer(async (req, res) => {
     broadcast();
     send(res, 200, { id: r.id });
     // Translate the pilgrim's words for the driver (Arabic) and the hospital (English), then update everyone.
-    const ar = await translate(r.words, 'ar', r.lang);
-    const en = await translate(r.words, 'en', r.lang);
-    if (ar || en) { r.words_ar = ar; r.words_en = en; broadcast(); }
+    // "translated" means the server has finished trying; a screen still missing its text then translates it itself (live.js).
+    [r.words_ar, r.words_en] = await Promise.all([translate(r.words, 'ar', r.lang), translate(r.words, 'en', r.lang)]);
+    r.translated = true;
+    broadcast();
     return;
   }
   if (p === '/api/factors' && req.method === 'POST') return send(res, 200, { factors: factorsOf(LANGS.includes(body.lang) && body.lang !== 'en' ? await translate(String(body.text || '').slice(0, 500), 'en', body.lang) : String(body.text || '')) });
