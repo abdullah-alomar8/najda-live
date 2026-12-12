@@ -1,0 +1,32 @@
+/* Driver phone, Arabic and right to left, on top of theme.css */
+body{font-size:17px;line-height:1.7;padding-bottom:env(safe-area-inset-bottom,0)}
+.topbar .in{min-height:60px;gap:12px}
+.gate{font-size:14px;font-weight:500;color:var(--gold-ink);background:var(--gold-soft);border-radius:999px;padding:2px 12px;white-space:nowrap}
+main{max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+#list{display:flex;flex-direction:column;gap:16px}
+.rq{display:flex;flex-direction:column;gap:16px;padding:20px}
+.rq.u2{border-color:var(--err)}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.age{margin-inline-start:auto;color:var(--muted);font-size:14px}
+.rq h2{font-size:28px;line-height:1.4}
+
+/* Where from, where to */
+.route{margin:0;display:grid;grid-template-columns:1fr 1fr;border-radius:var(--r-card);overflow:hidden;color:#fff;background:var(--star),linear-gradient(120deg,#0E6543,#052F1F)}
+.route div{padding:12px 18px}.route div+div{border-inline-start:1px solid rgba(255,255,255,.25)}
+.route dt{font-size:13px;color:rgba(255,255,255,.85)}.route dd{margin:0;font-family:var(--display);font-size:20px;font-weight:600}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:16px;margin:0}
+.row dt{color:var(--muted)}.row dd{margin:0;font-weight:500}
+.quote{font-size:18px}.quote .ol{margin-top:4px}.quote [hidden]{display:none}.quote .sub{font-size:14px;color:var(--ink3)}
+
+/* Trip stepper: accept, pick up, arrive */
+.stp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:14px;color:var(--muted);text-align:center}
+.stp li{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.stp li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--input);background:var(--surface);position:relative;z-index:1}
+.stp li:not(:last-child)::after{content:"";position:absolute;top:7px;inset-inline-start:calc(50% + 12px);width:calc(100% - 16px);height:2px;background:var(--line)}
+.stp li.on{color:var(--ink);font-weight:600}.stp li.on::before{background:var(--brand);border-color:var(--brand)}
+.stp li.on:has(+li.on)::after{background:var(--brand)}
+/* The next action stays in reach while the card scrolls */
+.go{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 0 0 6px var(--surface);font-size:22px;font-weight:600;min-height:72px;width:100%}
+.done{color:var(--ok-ink);font-weight:600;text-align:center;margin:0}
+details{color:var(--ink3)}summary{cursor:pointer;padding:8px 0}
+#old{display:flex;flex-direction:column;gap:12px}

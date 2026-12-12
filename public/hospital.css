@@ -1,0 +1,46 @@
+/* Hospital tablet dashboard on top of theme.css */
+.topbar .in{flex-wrap:wrap}
+/* Hospital filter */
+.seg{display:inline-flex;background:var(--raised);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;color:var(--ink3);font-size:14px;font-weight:500;padding:6px 18px;border-radius:999px;min-height:40px;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--brand);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:20px}
+.head h1{font-size:34px;line-height:1.3}
+.head p{margin:4px 0 0;color:var(--muted)}
+
+/* Counts: one band, not three boxes */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:var(--r-card);overflow:hidden;color:#fff;background:var(--star),linear-gradient(120deg,#0E6543,#052F1F)}
+.stat{padding:18px 24px;background:none;border:0;border-radius:0;box-shadow:none}
+.stat+.stat{border-inline-start:1px solid rgba(255,255,255,.2)}
+.stat span{display:block;font-size:14px;color:rgba(255,255,255,.88)}
+.stat b{display:block;font-family:var(--display);font-size:44px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat.hot{background:var(--err)}
+
+/* Shown when the filter hides someone */
+.others{width:100%;min-height:52px;padding:10px 20px;border-radius:var(--r-ctl);border:1px solid var(--warn-line);background:var(--warn-soft);color:var(--warn-ink);font-weight:600;text-align:start}
+.others[hidden]{display:none}
+
+#list,.arrived #done{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:20px}
+.rq{display:flex;flex-direction:column;gap:16px}
+.rq.u2{border-color:var(--err)}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.to{font-size:14px;color:var(--muted);margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.rq h2{font-size:26px;line-height:1.35}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0;font-size:15px;line-height:22px}dt{color:var(--muted)}dd{margin:0;font-weight:500}
+.alert{font-size:15px;line-height:22px;border-color:var(--warn-line);background:var(--warn-soft);color:var(--warn-ink)}
+.quote{font-size:17px}
+.quote .en[hidden]{display:none}.quote .en{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+/* Trip progress */
+.tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px;line-height:18px;color:var(--muted)}
+.tl li{position:relative;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}
+.tl li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--input);background:var(--surface);position:relative;z-index:1}
+.tl li:not(:last-child)::after{content:"";position:absolute;top:7px;inset-inline-start:20px;inset-inline-end:-4px;height:2px;background:var(--line)}
+.tl li.on{color:var(--ink)}.tl li.on b{font-weight:600}.tl li.on::before{background:var(--brand);border-color:var(--brand)}
+.tl li.on:has(+li.on)::after{background:var(--brand)}
+.tl b{font-weight:400}
+.ready{width:100%;min-height:56px;font-size:18px;font-weight:600}
+.ready:disabled{background:var(--ok-soft);color:var(--ok-ink)}
+.arrived summary{cursor:pointer;color:var(--ink3);font-weight:500;padding:8px 0}
+.arrived #done{margin-top:8px}
+@media (max-width:600px){main{padding:16px}.stat{padding:12px 14px}.stat b{font-size:30px}.seg button{padding:6px 11px}}
