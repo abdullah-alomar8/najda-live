@@ -74,7 +74,9 @@ async function transcribe(audio, type, lang, ms) {
   const d = await r.json(), l = String(d.language_code || d.language || '').toLowerCase();
   const probs = (d.words || []).filter(w => w.type === 'word').map(w => w.logprob).concat((d.segments || []).map(s => s.avg_logprob)).filter(Number.isFinite);
   const conf = probs.length ? probs.reduce((a, b) => a + b, 0) / probs.length : 0;
-  return { text: (d.text || '').trim(), lang: lang || SPOKEN[l] || NEAR[l] || (LANGS.includes(l) ? l : null), exact: !!(SPOKEN[l] || LANGS.includes(l)), conf, p: d.language_probability ?? Math.exp(conf) };
+  let text = (d.text || '').trim();
+  if (lang === 'ur' && SCRIPT.hi.test(text)) text = await translate(text, 'ur', 'hi') || text; // told Urdu, it sometimes still writes Hindi letters
+  return { text, lang: lang || SPOKEN[l] || NEAR[l] || (LANGS.includes(l) ? l : null), exact: !!(SPOKEN[l] || LANGS.includes(l)), conf, p: d.language_probability ?? Math.exp(conf) };
 }
 
 // Work out the language. Sure: { text, lang }. Not sure: also "choices", best first, and the kiosk asks with one tap.
@@ -97,7 +99,7 @@ async function detect(audio, type) {
   const ranked = [...seen.values()].sort((a, b) => b.score - a.score).filter((t, i, all) => all.findIndex(x => x.lang === t.lang) === i);
   if (!ranked.length || (ranked.length === 1 && !match(ranked[0].text) && first.p < 0.5)) return { text: first.text, lang: null, p: first.p }; // no idea: the kiosk asks for an arch
   let [best, next] = ranked, choices = ranked.slice(0, 3);
-  if (best.lang === 'hi' || best.lang === 'ur') choices = ranked.filter(t => t.lang === 'hi' || t.lang === 'ur');
+  if (best.lang === 'hi' || best.lang === 'ur') choices = [best, ranked.find(t => t !== best && (t.lang === 'hi' || t.lang === 'ur')) || { lang: best.lang === 'hi' ? 'ur' : 'hi', text: best.text }]; // always offer both
   else if (match(best.text) && (!next || best.score - next.score >= 0.5)) choices = [];
   return { text: best.text, lang: best.lang, p: first.p, ...(choices.length > 1 && { choices }) };
 }
