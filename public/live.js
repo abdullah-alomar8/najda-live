@@ -106,5 +106,5 @@ var Live = (function () {
     });
   }
 
-  return { api: api, connect: connect, beep: beep, upload: upload, fillWords: fillWords };
+  return { api: api, connect: connect, beep: beep, upload: upload, fillWords: fillWords, translate: translate };
 })();
