@@ -97,7 +97,7 @@ if(r.choices)return showPicks(r.choices);if(!r.lang)return nudge();go1(r)},tapUI
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;draw()};
-function reset(){clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
+function reset(){topic="";clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
 function begin(k){poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
 function draw(){var r=document.documentElement;r.lang=cur;r.dir=RTL[cur]?"rtl":"ltr";$("lang").value=cur;
@@ -153,13 +153,20 @@ if(!said){warn(T("empty"));return}
 var d=sttLang||det(said);sttLang=null;if(d)setLang(d);
 // The speech service sometimes writes Urdu in Hindi letters: swap in Urdu letters while the health question plays.
 if(cur==="ur"&&/[ऀ-ॿ]/.test(said)){var hw=said;Live.translate(hw,"ur","hi").then(function(t){if(t&&said===hw){said=t;$("said").value=t}})}
-hit=match(said);
+topic="";hit=match(said);if(hit)return ask();lookup()}
+// Words it does not know: translate them on this device, then the server checks them again and searches MedlinePlus.
+var topic="";
+function lookup(){var my=++lid,w=said;warn('<span role="status">'+T("und")+'</span>');
+var slow=new Promise(function(r){setTimeout(r,12000)}),find=(cur==="en"?Promise.resolve(w):Live.translate(w,"en",cur)).then(function(en){return Live.api("POST","/api/lookup",{text:w,en:en||"",lang:cur})});
+Promise.race([find,slow]).catch(function(){}).then(function(r){if(my!==lid)return;hit=r&&r.problem?kind(r.problem):null;topic=r&&r.topic||"";unsure()})}
+function unsure(){
 if(!hit){warn(T("bad"));if(voiceMode&&tries++<2)speak(T("bad"),cur+"-R",function(){hear(function(r){if(r){$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()}},micUI2,cur)});return}
 ask()}
-function ask(){$("go").hidden=true;var h='<section class="card askq"><h2 dir="auto">'+G[cur].q[0]+'</h2><div class="chips" id="fch">';
+function ask(){$("go").hidden=true;var h='<section class="card askq"><p class="mut" id="got" dir="auto">'+T("s1")+': <b>'+tl(hit)+'</b><span id="topic"></span></p><h2 dir="auto">'+G[cur].q[0]+'</h2><div class="chips" id="fch">';
 G[cur].ft.forEach(function(t,i){h+='<button class="chip" data-i="'+i+'" dir="auto"><span class="ck">'+I.ok+'</span>'+t+'</button>'});
 $("out").innerHTML=h+'</div><button class="go" id="cont" dir="auto">'+G[cur].q[1]+'</button></section>';
 $("fch").onclick=function(e){var b=e.target.closest(".chip");if(b)b.classList.toggle("on")};
+if(topic){var tp0=topic,put=function(t){if($("topic")&&topic===tp0)$("topic").textContent=" ("+t+")"};put(topic);if(cur!=="en")Live.translate(topic,cur,"en").then(function(t){if(t)put(t)})}
 $("cont").onclick=finish;$("out").scrollIntoView({behavior:"smooth",block:"start"});
 if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){hear(function(r){if(!r)return finish();
 Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});
@@ -179,12 +186,12 @@ $("desc").hidden=true;$("out").innerHTML='<section class="card st" id="trk" aria
 step(I.ok,"1 · "+T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[cur].n+(auto?" ✓":"")+'</span></div>'+(lv==2?'<p class="warnbox" style="margin:10px 0 0">'+T("call")+'</p>':""),"s1 lv"+lv)+
 step(I.cart,"2 · "+T("s2"),'<p class="eta" style="margin:4px 0"><bdi dir="ltr">'+eta+' min</bdi></p><p class="mut" style="margin:0" dir="auto">'+T("cart")(eta)+'</p>',"s2")+
 step(I.hosp,"3 · "+T("s3"),'<p class="big">'+T("best")(best.n)+'</p>'+rows+
-'<div class="brief"><b>'+T("sent")(best.n)+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[cur]+". Reported: "+hit.t.toLowerCase()+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”."+(cur==="en"?"":" Please have a translator ready.")+"</p></div>","s3")+
+'<div class="brief"><b>'+T("sent")(best.n)+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[cur]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”."+(cur==="en"?"":" Please have a translator ready.")+"</p></div>","s3")+
 step(I.aid,T("s4"),'<p dir="auto" style="margin:4px 0 8px;font-size:16px">'+tp(hit)+'</p><p class="sm" dir="auto" style="margin:0">'+T("src")+'</p>',"s4")+
 '<div class="acts"><button class="ghost" id="rep">'+I.play+T("rep")+'</button><button class="ghost" id="again">'+I.back+T("again")+'</button></div>';
 var now=Date.now();LOG.push([new Date(now).toLocaleTimeString(),cur,auto?"yes":"no",hit.k,u,best.n+" ("+best.load+"%)",((now-T0)/1000).toFixed(1),((now-T1)/1000).toFixed(1)]);drawLog();
 myId=null;sendFail=false;drawTrk();
-Live.api("POST","/api/requests",{lang:cur,words:said,problem:hit.k,urgency:lv,factors:sel,hospital:best.n,eta:eta}).then(function(r){myId=r.id;drawTrk()}).catch(function(){sendFail=true;drawTrk()});
+Live.api("POST","/api/requests",{lang:cur,words:said,problem:hit.k,topic:topic,urgency:lv,factors:sel,hospital:best.n,eta:eta}).then(function(r){myId=r.id;drawTrk()}).catch(function(){sendFail=true;drawTrk()});
 var msg=G[cur].reply(best.n),clip=cur+"-"+best.n.slice(-1);speak(msg,clip);$("rep").onclick=function(){speak(msg,clip)};$("again").onclick=reset;
 $("out").scrollIntoView({behavior:"smooth",block:"start"})}
 // Live tracker: this kiosk's request as the driver and hospital update it.
