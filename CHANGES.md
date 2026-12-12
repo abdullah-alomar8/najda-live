@@ -14,6 +14,8 @@ Nothing could turn speech into text. The server has no speech key, and the Chrom
 - It needs one key in Render: `ELEVENLABS_API_KEY` (set on 12 December) or `GROQ_API_KEY`. Without one, the start screen says voice is off.
 - Tap a language arch and speak, or tap the big button to have the language detected.
 - When the big button is unsure of the language, the server listens to the recording again in the likely languages and compares the results. If it is still unsure, the likely arches light up and one tap picks; the words are kept. With no tap, it continues with its best guess after 10 seconds.
+- It knows everyday ways to say something hurts ("my head hurts", "رأسي يؤلمني") in all 8 languages. Headache, body pain and "other health problem" are new problem types. A headache alone is no longer called a possible stroke.
+- Words it still does not know are translated to English and checked again, then searched in MedlinePlus, the free health site of the US National Library of Medicine. The kiosk shows what it understood, and the hospital sees the topic marked as not a diagnosis. Unrelated results and cancer topics are ignored.
 - Spoken Hindi and Urdu sound almost the same, so it always asks between those two.
 - If the microphone is blocked or silent, the kiosk says so.
 - Spoken health answers ("I have diabetes") are understood directly in all 8 languages, without a translation service.

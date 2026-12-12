@@ -62,7 +62,7 @@ The server translates the pilgrim's words to Arabic for the driver and English f
 
 Before you start, set the hospital tablet to **All**. If it is set to one hospital, a notice tells you when a patient is going to another one.
 
-1. Kiosk: tap a language arch and speak, or tap the big button to have the language detected. It stops listening when you go quiet, then asks the health question out loud. Answer by voice (or say no).
+1. Kiosk: tap a language arch and speak, or tap the big button to have the language detected. If it does not know the words, it translates them and searches MedlinePlus. It stops listening when you go quiet, then asks the health question out loud. Answer by voice (or say no).
 2. Phone: beep, then Arabic voice. Tap **قبول الطلب** → **تم استلام المريض** → **وصلنا إلى المستشفى**.
 3. Tablet: the card appears with urgency, health factors and alerts. Tap **Mark bed ready**.
 4. Kiosk: the tracker ticks through every step in the pilgrim's language.

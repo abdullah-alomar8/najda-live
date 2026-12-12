@@ -38,7 +38,7 @@ function clean(b) {
     !int(b.urgency, 0, 2) || !Array.isArray(b.factors) || b.factors.length > 9 || !b.factors.every(f => int(f, 0, 8)) ||
     !HOSPITALS.includes(b.hospital) || !int(b.eta, 1, 60)) return null;
   return { id: crypto.randomUUID().slice(0, 8), created: Date.now(), lang: b.lang, words: b.words, problem: b.problem, urgency: b.urgency,
-    factors: b.factors, hospital: b.hospital, eta: b.eta, status: 'new', ready: false, times: {} };
+    topic: typeof b.topic === 'string' ? b.topic.slice(0, 80) : '', factors: b.factors, hospital: b.hospital, eta: b.eta, status: 'new', ready: false, times: {} };
 }
 
 // Speech to text: the kiosk sends the recording here and the server passes it to a speech service.
@@ -152,6 +152,37 @@ const FACTORS = FACTOR_WORDS.map(NFC);
 const plain = t => t.normalize('NFC').toLowerCase().replace(/[٠-٩۰-۹०-९০-৯]/g, c => { const n = c.charCodeAt(0); return n - [0x9e6, 0x966, 0x6f0, 0x660].find(z => n >= z); }).replace(/\u09af\u09bc/g, '\u09df').replace(/\u0921\u093c/g, '\u095c');
 const factorsOf = t => FACTORS.map((re, i) => (re.test(plain(t)) ? i : -1)).filter(i => i >= 0);
 
+// Words the kiosk does not know: read them in English, and if that is not enough, search MedlinePlus
+// (US National Library of Medicine, free, no key) for the health topic they are about. Only the key words are sent.
+const FILLER = new Set('i im my me mine we our you your he she his her it its is am are was were be been being a an the and or but of in on at to for from with so very much really bad badly severe severely lot have has had having feel feels feeling felt get got gets getting some something someone there here this that do does not no cant cannot can dont help please need want think since day days today yesterday now hour hours ago been just like all too also husband wife son daughter mother father friend child baby man woman crazy able lost medicine where what how who when'.split(' '));
+const SAME = { hurts: 'pain', hurt: 'pain', hurting: 'pain', aches: 'pain', ache: 'pain', aching: 'pain', painful: 'pain', stung: 'sting', stings: 'sting', bit: 'bite', bitten: 'bite', bites: 'bite', feet: 'foot', teeth: 'tooth', itchy: 'itching', itches: 'itching', swollen: 'swelling', coughing: 'cough', pee: 'urine', peeing: 'urine', urinate: 'urine', poop: 'bowel' };
+const VAGUE = /^(pain|sore|swelling|left|right|side|big|small|skin|health|disease|sick|ill|problem|hospital|doctor|water|food)$/;
+async function searchHealth(en) {
+  const words = en.toLowerCase().replace(/['’]/g, '').replace(/([a-z]+)ache\b/g, '$1 pain').split(/[^a-z]+/).filter(w => w.length > 2 && !FILLER.has(w)).map(w => SAME[w] || w).slice(0, 5);
+  const key = words.filter(w => !VAGUE.test(w));
+  if (!key.length) return null;
+  return await searchTopic(words, key) || (await Promise.all((words.length > 1 ? key.slice(0, 3) : []).map(w => searchTopic([w], [w])))).find(Boolean) || null;
+}
+async function searchTopic(words, key) {
+  const r = await fetch('https://wsearch.nlm.nih.gov/ws/query?db=healthTopics&retmax=8&term=' + encodeURIComponent(words.join(' ')), { signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const strip = s => s.replace(/&lt;.*?&gt;/g, '').replace(/&amp;(#39;|apos;)?/g, m => (m === '&amp;' ? '&' : "'")).trim();
+  const topics = [...(await r.text()).matchAll(/<document [\s\S]*?<\/document>/g)].map(([d]) => [...d.matchAll(/name="(?:title|altTitle)">([\s\S]*?)<\/content>/g)].map(m => strip(m[1])));
+  // Keep only a topic that names what the person said, and never guess at cancers, operations or children's topics.
+  const names = t => key.some(w => t.some(n => new RegExp('\\b' + w.slice(0, 7), 'i').test(n)));
+  const hit = topics.find(t => t[0] && !/cancer|tumor|leukemia|surgery|replacement|child|infant|pregnan|sexual|pet health/i.test(t[0]) && names(t));
+  return hit ? hit[0].slice(0, 80) : null;
+}
+async function lookup(b) {
+  const text = String(b.text || '').slice(0, 300), lang = LANGS.includes(b.lang) ? b.lang : 'en';
+  const en = lang === 'en' ? text : String(b.en || '').slice(0, 300) || await translate(text, 'en', lang);
+  if (!en) return { problem: null };
+  const m = match(en);
+  if (m) return { problem: m.k, en };
+  try { const topic = await searchHealth(en); return topic ? { problem: 'other', topic, en } : { problem: null, en }; }
+  catch (e) { console.log('health search failed:', e.message); return { problem: null, en }; }
+}
+
 function serveFile(res, pathname) {
   const file = path.join(PUB, PAGES[pathname] || path.normalize(decodeURIComponent(pathname)).replace(/^([/\\])+/, ''));
   if (!file.startsWith(PUB + path.sep)) return send(res, 404, { error: 'not found' });
@@ -195,6 +226,7 @@ http.createServer(async (req, res) => {
     broadcast();
     return;
   }
+  if (p === '/api/lookup' && req.method === 'POST') return send(res, 200, await lookup(body));
   if (p === '/api/factors' && req.method === 'POST') return send(res, 200, { factors: factorsOf(String(body.text || '').slice(0, 500)) });
   const m = p.match(/^\/api\/requests\/([\w-]+)$/);
   if (m && req.method === 'POST') {
