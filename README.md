@@ -61,5 +61,9 @@ Tip: tap anywhere on the driver phone once at the start so the browser allows th
 ## Notes
 
 - The microphone needs https or localhost.
+- Without `ELEVENLABS_API_KEY` the kiosk falls back to Chrome's built-in speech recognition (it listens in the browser's language).
+- The kiosk returns to the start screen after 2 minutes untouched, unless a patient is still waiting for pickup. The A+ button enlarges text until the next reset.
+- Trip status only moves one step forward (accepted, picked up, arrived); anything else gets 409.
+- Requests live in memory: a restart or Render's free-plan sleep clears them.
 - Spoken replies are ElevenLabs clips in `public/audio/`. If one fails to play, the browser's own voice is used instead.
 - Tests: `node test/server.test.js` (API). `node test/e2e.test.js` needs Playwright.

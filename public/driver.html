@@ -44,7 +44,7 @@ details{color:var(--ink3)}summary{cursor:pointer;padding:8px 0}
 <script>
 var $=function(i){return document.getElementById(i)},seen=null,REQ=[];
 var BTN={new:"قبول الطلب",accepted:"تم استلام المريض",picked_up:"وصلنا إلى المستشفى"},NEXT={new:"accepted",accepted:"picked_up",picked_up:"arrived"};
-function title(k){return X.ar[k][0]}
+function title(k){return X.ar[k]?X.ar[k][0]:"أخرى"}
 function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?"الآن":"منذ "+m+" د"}
 // Card text from shared data; the pilgrim's own words go in with textContent.
 function card(r){
