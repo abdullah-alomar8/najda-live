@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const vm = require('vm');
 
 const PORT = process.env.PORT || 3000;
 const PIN = String(process.env.DEMO_PIN || '1234');
@@ -46,29 +47,61 @@ const XI = process.env.ELEVENLABS_API_KEY || '', GROQ = process.env.GROQ_API_KEY
 // Language names and codes the two services answer with -> ours
 const SPOKEN = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id', msa: 'id', hin: 'hi', tur: 'tr', ben: 'bn',
   arabic: 'ar', english: 'en', persian: 'fa', urdu: 'ur', indonesian: 'id', malay: 'id', hindi: 'hi', turkish: 'tr', bengali: 'bn' };
+// Languages people here speak that sound close to one of ours -> the closest one
+const NEAR = { pan: 'ur', pnb: 'ur', snd: 'ur', punjabi: 'ur', sindhi: 'ur', aze: 'tr', azerbaijani: 'tr', tgk: 'fa', tajik: 'fa', jav: 'id', javanese: 'id', nep: 'hi', mar: 'hi', nepali: 'hi', marathi: 'hi', asm: 'bn', assamese: 'bn' };
+// The kiosk's own problem matcher: a transcript that makes medical sense is probably in the right language.
+const { match } = vm.runInNewContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8') + ';({ match })', { cur: 'en' });
+
+// One call to the speech service. lang null: it detects the language.
+// conf: how sure it is of the words (mean log probability); p: how sure it is of the language, when it says.
+async function transcribe(audio, type, lang, ms) {
+  const form = new FormData();
+  form.append('file', new Blob([audio], { type }), 'speech.' + (type.includes('mp4') ? 'mp4' : type.includes('ogg') ? 'ogg' : 'webm'));
+  let url, headers;
+  if (XI) {
+    url = 'https://api.elevenlabs.io/v1/speech-to-text'; headers = { 'xi-api-key': XI };
+    form.append('model_id', 'scribe_v2'); form.append('tag_audio_events', 'false'); form.append('no_verbatim', 'true'); // speech only, no "(laughter)" or "um"
+    if (lang) form.append('language_code', lang);
+  } else {
+    url = 'https://api.groq.com/openai/v1/audio/transcriptions'; headers = { authorization: 'Bearer ' + GROQ };
+    form.append('model', 'whisper-large-v3'); form.append('response_format', 'verbose_json'); form.append('temperature', '0');
+    if (lang) form.append('language', lang);
+  }
+  const r = await fetch(url, { method: 'POST', headers, body: form, signal: AbortSignal.timeout(ms) });
+  if (!r.ok) { console.log('speech service refused:', r.status, (await r.text()).slice(0, 200)); throw new Error('HTTP ' + r.status); }
+  const d = await r.json(), l = String(d.language_code || d.language || '').toLowerCase();
+  const probs = (d.words || []).filter(w => w.type === 'word').map(w => w.logprob).concat((d.segments || []).map(s => s.avg_logprob)).filter(Number.isFinite);
+  const conf = probs.length ? probs.reduce((a, b) => a + b, 0) / probs.length : 0;
+  return { text: (d.text || '').trim(), lang: lang || SPOKEN[l] || NEAR[l] || (LANGS.includes(l) ? l : null), exact: !!(SPOKEN[l] || LANGS.includes(l)), conf, p: d.language_probability ?? Math.exp(conf) };
+}
+
+// Work out the language. Sure: { text, lang }. Not sure: also "choices", best first, and the kiosk asks with one tap.
+async function detect(audio, type) {
+  const first = await transcribe(audio, type, null, 15000);
+  if (!first.text) return { text: '', lang: null };
+  const twins = first.lang === 'hi' || first.lang === 'ur'; // spoken Hindi and Urdu sound the same: only the person can say which
+  if (!twins && first.lang && first.exact && (first.p >= 0.85 || (first.p >= 0.5 && match(first.text)))) return { text: first.text, lang: first.lang, p: first.p };
+  // Hear the same recording again in each language it could be, then rank the results.
+  const langs = twins && first.p >= 0.5 ? ['ur', 'hi'] : LANGS;
+  const tried = await Promise.all(langs.map(l => (l === first.lang && first.exact ? first : transcribe(audio, type, l, 8000).catch(() => null))));
+  const ranked = tried.filter(t => t && t.text).map(t => ({ lang: t.lang, text: t.text, score: +(t.conf + (match(t.text) ? 1 : 0) + (t.lang === first.lang ? first.p : 0)).toFixed(2) })).sort((a, b) => b.score - a.score);
+  if (!ranked.length) return { text: first.text, lang: first.lang, p: first.p };
+  let [best, next] = ranked, choices = ranked.slice(0, 3);
+  if (best.lang === 'hi' || best.lang === 'ur') choices = ranked.filter(t => t.lang === 'hi' || t.lang === 'ur');
+  else if (match(best.text) && (!next || best.score - next.score >= 0.5)) choices = [];
+  return { text: best.text, lang: best.lang, p: first.p, ...(choices.length > 1 && { choices }) };
+}
+
 async function stt(req, res, lang) {
   if (req.method === 'GET') return send(res, 200, { ok: !!(XI || GROQ) });
   if (!XI && !GROQ) return send(res, 503, { error: 'no speech key' });
-  if (!LANGS.includes(lang)) lang = null; // null: detect it
   const chunks = []; let size = 0;
   try {
     for await (const c of req) { size += c.length; if (size > 4e6) return send(res, 413, { error: 'too long' }); chunks.push(c); }
-    const type = req.headers['content-type'] || 'audio/webm', form = new FormData();
-    form.append('file', new Blob([Buffer.concat(chunks)], { type }), 'speech.' + (type.includes('mp4') ? 'mp4' : type.includes('ogg') ? 'ogg' : 'webm'));
-    let url, headers;
-    if (XI) {
-      url = 'https://api.elevenlabs.io/v1/speech-to-text'; headers = { 'xi-api-key': XI };
-      form.append('model_id', 'scribe_v2'); form.append('tag_audio_events', 'false'); form.append('no_verbatim', 'true'); // speech only, no "(laughter)" or "um"
-      if (lang) form.append('language_code', lang);
-    } else {
-      url = 'https://api.groq.com/openai/v1/audio/transcriptions'; headers = { authorization: 'Bearer ' + GROQ };
-      form.append('model', 'whisper-large-v3'); form.append('response_format', 'verbose_json'); form.append('temperature', '0');
-      if (lang) form.append('language', lang);
-    }
-    const r = await fetch(url, { method: 'POST', headers, body: form, signal: AbortSignal.timeout(20000) });
-    if (!r.ok) { console.log('speech service refused:', r.status, (await r.text()).slice(0, 200)); return send(res, 502, { error: 'stt failed' }); }
-    const d = await r.json(), l = String(d.language_code || d.language || '').toLowerCase();
-    send(res, 200, { text: (d.text || '').trim(), lang: lang || SPOKEN[l] || (LANGS.includes(l) ? l : null) });
+    const audio = Buffer.concat(chunks), type = req.headers['content-type'] || 'audio/webm';
+    if (!LANGS.includes(lang)) return send(res, 200, await detect(audio, type));
+    const { text } = await transcribe(audio, type, lang, 20000);
+    send(res, 200, { text, lang });
   } catch (e) { console.log('speech to text failed:', e.message); send(res, 502, { error: 'stt failed' }); }
 }
 

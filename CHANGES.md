@@ -13,6 +13,8 @@ Nothing could turn speech into text. The server has no speech key, and the Chrom
 - Nothing to install or download. The kiosk records, and the server gets the text from a speech service.
 - It needs one key in Render: `ELEVENLABS_API_KEY` (set on 12 December) or `GROQ_API_KEY`. Without one, the start screen says voice is off.
 - Tap a language arch and speak, or tap the big button to have the language detected.
+- When the big button is unsure of the language, the server listens to the recording again in the likely languages and compares the results. If it is still unsure, the likely arches light up and one tap picks; the words are kept. With no tap, it continues with its best guess after 10 seconds.
+- Spoken Hindi and Urdu sound almost the same, so it always asks between those two.
 - If the microphone is blocked or silent, the kiosk says so.
 - Spoken health answers ("I have diabetes") are understood directly in all 8 languages, without a translation service.
 - Ticked health answers stay on screen for 3.5 seconds. Touch one to correct it.
