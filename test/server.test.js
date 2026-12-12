@@ -14,6 +14,7 @@ function stream(pin = PIN) {
     let buf = '';
     res.on('data', c => { buf += c; let i; while ((i = buf.indexOf('\n\n')) > -1) { const msg = buf.slice(0, i); buf = buf.slice(i + 2); const d = msg.split('\n').find(l => l.startsWith('data: ')); if (d) states.push(JSON.parse(d.slice(6))); } });
   });
+  r.on('error', () => {}); // the stream is cut when the server stops
   return { states, close: () => r.destroy() };
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -58,7 +59,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
     const late = stream(); await wait(300);
     assert.equal(late.states[0].requests[0].id, id, 'late joiner gets existing request');
-    assert.equal((await new Promise(res => http.get(`${BASE}/events?pin=0000`, res))).statusCode, 401, 'stream wrong PIN -> 401');
+    assert.equal((await new Promise(res => http.get(`${BASE}/events?pin=0000`, r => { r.resume(); res(r); }))).statusCode, 401, 'stream wrong PIN -> 401');
     s.close(); late.close();
     console.log('SERVER TESTS PASS');
   } catch (e) { console.error('FAIL', e.message); process.exitCode = 1; }

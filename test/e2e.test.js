@@ -64,6 +64,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check(ht.includes('Blood thinners: bleeding risk'), 'hospital: alert');
     check(ht.includes('<b>x</b>'), 'hospital: words shown as text');
 
+    // A filter that hides a waiting patient says so, and one tap brings them back
+    const away = await hosp.evaluate(() => ['Hospital A', 'Hospital B', 'Hospital C'].find(h => h !== REQ[0].hospital));
+    await hosp.click(`#seg button[data-h="${away}"]`);
+    check((await hosp.innerText('#oth')).startsWith('1 patient is'), 'filter notice shown');
+    await hosp.click('#oth');
+    check(await hosp.isVisible('#list .rq'), 'show all brings the patient back');
+
     // Driver steps -> hospital timeline + kiosk tracker
     for (const [btn, kioskText] of [['قبول الطلب', 'Sürücü kabul etti'], ['تم استلام المريض', 'Alındınız'], ['وصلنا إلى المستشفى', 'Hastaneye varıldı']]) {
       await drv.click(`.go:has-text("${btn}")`);
@@ -81,6 +88,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const other = ['A', 'B', 'C'].find(h => 'Hospital ' + h !== chosen);
     await hosp.click(`#seg button[data-h="Hospital ${other}"]`);
     check((await hosp.innerText('#list')).includes('No incoming patients'), 'hospital filter hides other hospitals');
+    check(await hosp.isHidden('#oth'), 'finished patients do not trigger the filter notice');
 
     // Wrong PIN: asks for it
     const bad = await (await ctx({}, '0000')).newPage();
