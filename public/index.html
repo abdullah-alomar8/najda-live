@@ -12,13 +12,26 @@
 <body>
 <section id="start" role="main" aria-label="Najda">
 <div class="strip">Simulation · Independent student project, not a government service · محاكاة · مشروع طلابي مستقل وليس خدمة حكومية</div>
-<div class="wrap">
 <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b lang="ar">نجدة</b><em>Najda</em></span></div>
-<div class="tapzone"><div id="fw"></div>
-<button id="tap" aria-label="Tap to talk"><svg class="hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-<button id="pick" class="pick">Choose language · اختر اللغة</button>
-<div class="tiles" id="tiles" hidden></div>
+<svg class="sky" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs>
+<g id="moon"><path d="M0-9a9 9 0 1 0 8 13A7.500 7.500 0 1 1 0-9z"/></g>
+<g id="minaret"><path class="s1" d="M-19 420V262h38v158zM-14 250V152h28v98zM-11 142V74h22v68zM-7 66V44H7v22z"/><path class="s2" d="M4 420V262h15v158zM4 250V152h10v98zM3 142V74h8v68zM2 66V44h5v22z"/><path class="s3" d="M-25 250h50l-6 12h-38zM-20 142h40l-6 10h-28zM-15 66h30l-4 8h-22z"/><path class="s1" d="M-8 44C-10 30-2 26 0 16 2 26 10 30 8 44z"/><path class="win" d="M-5 300a5 6 0 0 1 10 0v24H-5zM-4 182a4 5 0 0 1 8 0v30h-8zM-3 94a3 4 0 0 1 6 0v22h-6z"/><path class="gold" d="M-1 18h2V6h-2z"/><use href="#moon" class="gold" transform="translate(0-2) scale(.75)"/></g>
+<g id="shade"><path class="s3" d="M-3 52h6v112h-6z"/><path class="can" d="M-92 0Q0 16 92 0 26 22 5 62H-5Q-26 22-92 0z"/><path class="rib" d="M-92 0Q-20 24-3 62M92 0Q20 24 3 62M-46 5Q-12 26-1 62M46 5Q12 26 1 62"/></g>
+<pattern id="teeth" width="26" height="22" patternUnits="userSpaceOnUse" y="326"><path class="s1" d="M0 22V14h4V8h4V2h10v6h4v6h4v8z"/></pattern>
+</defs>
+<use href="#shade" x="120" y="236"/><use href="#shade" x="424" y="236"/><use href="#shade" x="1176" y="236"/><use href="#shade" x="1480" y="236"/>
+<use href="#minaret" x="275"/><use href="#minaret" x="570"/><use href="#minaret" x="1030"/><use href="#minaret" x="1325"/>
+<path class="s1" d="M686 232h228v130H686z"/><path class="s3" d="M678 226h244v9H678z"/><path class="win" d="M704 284v-18a10 11 0 0 1 20 0v18zM744 284v-18a10 11 0 0 1 20 0v18zM790 284v-18a10 11 0 0 1 20 0v18zM836 284v-18a10 11 0 0 1 20 0v18zM876 284v-18a10 11 0 0 1 20 0v18z"/>
+<g class="green"><path d="M694 226C676 148 730 98 800 72 870 98 924 148 906 226z"/><path class="rib" d="M800 72V226M800 72C752 100 732 152 742 226M800 72C848 100 868 152 858 226M800 72C712 100 690 150 702 226M800 72C888 100 910 150 898 226"/></g>
+<path class="gold" d="M798 74h4V44h-4z"/><circle class="gold" cx="800" cy="58" r="5"/><use href="#moon" class="gold" x="800" y="34"/>
+<path fill="url(#teeth)" d="M-2600 326h6800v22h-6800z"/><path class="s1" d="M-2600 347h6800v75h-6800z"/><path class="s3" d="M-2600 356h6800v5h-6800z"/>
+</svg>
+<div class="arcade" id="tiles" dir="ltr">
+<div class="portal"><div class="arch"><button id="tap" aria-label="Tap to talk"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<p id="tapmsg" aria-live="polite"></p></div></div>
 </div>
+<div class="floor"><button id="vset" hidden></button></div>
 </section>
 <div id="app">
 <header><div class="bar"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda</div><span class="gate"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="gt">Gate 21</span></span><select id="lang" aria-label="Language"></select><button id="big" aria-pressed="false" aria-label="Larger text">A<span>+</span></button></div></header>
@@ -28,7 +41,7 @@
 <section class="card" id="desc">
 <h2 id="ask">What happened?</h2>
 <p class="mut" id="sub" style="margin:0">Say or type what happened. A cart will come to this gate.</p>
-<div class="say"><div class="mic-wrap"><button id="mic" aria-labelledby="micl"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="micl">Tap and speak</span></div>
+<div class="say"><div class="mic-wrap arch"><button id="mic" aria-labelledby="micl"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="micl">Tap and speak</span></div>
 <div class="type"><textarea id="said" dir="auto" placeholder="Or type here"></textarea>
 <div class="chips" id="chips"></div>
 <button class="go" id="go">Send help</button></div></div>
@@ -50,6 +63,7 @@
 <script src="data.js"></script>
 <script src="qrcode.js"></script>
 <script src="live.js"></script>
+<script src="stt.js"></script>
 <script>
 var I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',cart:'<svg viewBox="0 0 24 24"><path d="M3 16h15l2-6H6M6 10 5 6H2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',hosp:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/></svg>',aid:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/></svg>',globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>'};
 // Missing specialist unit, in the patient's language (order = LANGS).
@@ -61,29 +75,35 @@ function tp(c){return cur=="en"?c.tip:X[cur][c.k][1]}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function nums(){return["997","911","937"].map(function(n,i){return'<a href="tel:'+n+'"><b>'+n+'</b>'+T("nums")[i]+'</a>'}).join("")}
 
-// Start screen: big tap-to-talk circle; language tiles behind "Choose language".
-$("tiles").innerHTML=LANGS.map(function(k){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'"><b>'+G[k].n+'</b><span>'+G[k].ph+'</span></button>'}).join("");
-$("tiles").onclick=function(e){var b=e.target.closest(".tile");if(b)begin(b.dataset.k)};
-// Floating "tap to start" in every language, around the big circle.
-$("fw").innerHTML=LANGS.map(function(k,i){var p=[[0,-1,"c"],[-1,-.5,"l"],[1,-.5,"r"],[-1,.05,"l"],[1,.05,"r"],[-1,.6,"l"],[1,.6,"r"],[0,1,"c"]][i];
-return'<span class="'+p[2]+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" style="left:calc(50% + '+p[0]+' * (var(--r) + 20px));top:calc(50% + '+p[1]+' * (var(--r) + 56px));animation-delay:-'+(i*.5)+'s">'+G[k].ph+'</span>'}).join("");
-$("pick").onclick=function(){$("tiles").hidden=!$("tiles").hidden};
-function tapUI(st){$("tap").className=st===true?"on":st==="busy"?"busy":"";$("fw").style.visibility=st?"hidden":""}
-// Tap the circle: listen, detect the language, then carry on by voice.
-$("tap").onclick=function(){unlock();if(mr)return mr.stop();if(rec)return rec.stop();
-if(!(sttOk&&window.MediaRecorder)&&!SR){$("tiles").hidden=false;return}
-hear(function(r){if(!r)return;var l=r.lang&&G[r.lang]?r.lang:"en";begin(l);voiceMode=true;tries=0;$("said").value=r.text;sttLang=l;run()},tapUI,navigator.language||"en-US")};
+var sttOk=false,mr=null,sttLang=null,voiceMode=false,tries=0,lid=0;
+// Start screen: one arch per language (tap it and speak), and the gateway button that listens for any language.
+$("tiles").insertAdjacentHTML("beforeend",LANGS.map(function(k,i){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" style="--o:'+(i%2?10+i:4-i/2)+'"><span class="arch"><b>'+G[k].n+'</b><span>'+G[k].ph+'</span></span></button>'}).join(""));
+$("tiles").onclick=function(e){var b=e.target.closest(".tile");if(!b)return;unlock();cancelListen();begin(b.dataset.k);if(engine())talk()};
+var TAP='<span lang="ar" dir="rtl">اضغط وتحدث</span><span>Tap and speak</span>',PICK='<span lang="ar" dir="rtl">اختر لغتك</span><span>Choose your language</span>';
+function tapSay(h){$("tapmsg").innerHTML=h}
+function tapUI(st){$("tap").className=st===true?"on":st==="busy"?"busy":"";$("tap").disabled=st==="busy";
+if(st===true)tapSay('<span lang="ar" dir="rtl">'+G.ar.micOn+'</span><span>'+G.en.micOn+'</span>');else if(st==="busy")tapSay('<span>…</span>');else tapSay(engine()&&engine()!=="sr"?TAP:PICK)}
+function nudge(h){tapSay(h||PICK);$("tiles").classList.remove("nudge");void $("tiles").offsetWidth;$("tiles").classList.add("nudge")}
+// Tap the gateway: listen, detect the language, then carry on by voice. Chrome's own recognition cannot detect, so it needs an arch.
+$("tap").onclick=function(){unlock();if(mr)return mr.stop();var e=engine();if(!e||e==="sr")return nudge();
+hear(function(r,why){if(!r)return nudge(micWhy(why)||'<span lang="ar" dir="rtl">لم أسمعك. حاول مرة أخرى.</span><span>I did not hear you. Try again.</span>');
+var l=r.lang&&G[r.lang]?r.lang:"en";begin(l);voiceMode=true;tries=0;$("said").value=r.text;sttLang=l;run()},tapUI,null)};
+// Voice setup for staff: download the free speech model once. Hidden when the server has an ElevenLabs key.
+function drawVoice(){var b=$("vset"),w=Whisper.state;b.hidden=sttOk||w==="ready";b.disabled=w==="loading";
+b.textContent=w==="loading"?(Whisper.pct?"Setting up voice "+Whisper.pct+"% · جارٍ إعداد الصوت":"Setting up voice… · جارٍ إعداد الصوت"):w==="error"?"Voice setup failed. Tap to retry · فشل إعداد الصوت":"Set up voice (one-time download, up to 1.4 GB) · إعداد الصوت";
+if(!mr&&!$("tap").classList.contains("busy"))tapUI(false)}
+Whisper.onchange=drawVoice;$("vset").onclick=Whisper.enable;$("vset").hidden=true;
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;draw()};
-function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
+function reset(){stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";drawVoice();$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
 function begin(k){poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
 function draw(){var r=document.documentElement;r.lang=cur;r.dir=RTL[cur]?"rtl":"ltr";$("lang").value=cur;
 ["ask","sub","note","go","gt"].forEach(function(k){$(k).textContent=T(k)});$("said").placeholder=T("ph2");$("nums").innerHTML=nums();
 if(!$("mic").classList.contains("on"))$("micl").textContent=T("mic");
 $("chips").innerHTML=T("ex").map(function(t){return'<button class="chip" dir="auto">'+t+'</button>'}).join("")}
-$("chips").onclick=function(e){var b=e.target.closest(".chip");if(b)$("said").value=b.textContent};
+$("chips").onclick=function(e){var b=e.target.closest(".chip");if(b&&(mr||rec)){cancelListen();micUI(false)}if(b)$("said").value=b.textContent};
 
 // Voice out: ElevenLabs clip per language and hospital (audio/<lang>-<A|B|C>.mp3); browser voice if the clip fails.
 var player=new Audio(),unlocked=false;
@@ -96,43 +116,45 @@ function speak(x,clip,then){stopVoice();if(!clip)return tts(x,then);var fired=fa
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,hit=null,said="";
 function warn(t){$("out").innerHTML='<div class="warnbox" dir="auto">'+t+'</div>'}
 function micUI(on){$("mic").classList.toggle("on",on);$("micl").textContent=on?T("micOn"):T("mic")}
-// Voice in: record until the person goes quiet, then the server transcribes it (ElevenLabs, detects the language).
-// Falls back to Chrome's built-in recognition when the server has no key.
-var sttOk=false,mr=null,sttLang=null,voiceMode=false,tries=0,lid=0;Live.api("GET","/api/stt").then(function(r){sttOk=r.ok}).catch(function(){});
-function cancelListen(){lid++;if(mr)mr.stop()}
-function listen(done,ui){var my=++lid;navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-var parts=[],t0=Date.now(),heard=false,last=t0,floor=1,ac=new(window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser(),buf=new Uint8Array(2048);
-ac.createMediaStreamSource(st).connect(an);mr=new MediaRecorder(st);
-var vad=setInterval(function(){an.getByteTimeDomainData(buf);var q=0;for(var i=0;i<buf.length;i++){var v=(buf[i]-128)/128;q+=v*v}var rms=Math.sqrt(q/buf.length),now=Date.now();
-floor=Math.min(floor,rms);if(rms>Math.max(.02,floor*3)){heard=true;last=now}
-if((heard&&now-last>1300)||(!heard&&now-t0>7000)||now-t0>20000)if(mr&&mr.state!=="inactive")mr.stop()},100);
+// Voice in, best available first: ElevenLabs (server has a key), Whisper (on this laptop), Chrome's own recognition.
+var MICOFF='<span lang="ar" dir="rtl">الميكروفون مغلق. اسمح به من شريط العنوان.</span> <span>The microphone is blocked. Allow it in the address bar.</span>';
+var DEAD='<span lang="ar" dir="rtl">لا يصل صوت من الميكروفون. تحقق من اختيار الميكروفون الصحيح.</span> <span>No sound from the microphone. Check that Chrome uses the right one.</span>';
+function micWhy(why){return why==="denied"?MICOFF:why==="dead"?DEAD:""}
+function engine(){return window.MediaRecorder&&navigator.mediaDevices&&(sttOk?"xi":Whisper.state==="ready"&&"wh")||(SR?"sr":null)}
+function cancelListen(){lid++;if(mr)mr.stop();if(rec){try{rec.abort()}catch(e){}rec=null}}
+// Recording -> {text, lang}. Bengali can be heard as Hindi, so if the Hindi text means nothing, try Bengali before giving up.
+function toText(b,lang){if(sttOk)return Live.upload("/api/stt",b);
+return Whisper.run(b,lang).then(function(r){if(!r||lang||r.lang!=="hi"||match(r.text))return r;var x=Whisper.toBengali(r.text);return match(x)?{text:x,lang:"bn"}:r})}
+// Record until the person goes quiet. done(result) or done(null, "denied" | "silent" | "failed").
+function listen(done,ui,lang){var my=++lid;navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+var off=function(){st.getTracks().forEach(function(t){t.stop()})};if(my!==lid)return off();
+var parts=[],t0=Date.now(),heard=false,last=t0,floor=1,peak=0,ac=new(window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser(),buf=new Float32Array(2048);
+ac.resume();ac.createMediaStreamSource(st).connect(an);mr=new MediaRecorder(st);
+var vad=setInterval(function(){an.getFloatTimeDomainData(buf);var q=0;for(var i=0;i<buf.length;i++)q+=buf[i]*buf[i];var rms=Math.sqrt(q/buf.length),now=Date.now();
+peak=Math.max(peak,rms);document.documentElement.style.setProperty("--lvl",Math.min(1,rms*9).toFixed(2)); // the ring moves with the voice
+floor=Math.min(floor,Math.max(rms,.002));if(rms>Math.max(.012,floor*3)){heard=true;last=now}
+if((heard&&now-last>1500)||(!heard&&now-t0>8000)||now-t0>20000)if(mr&&mr.state!=="inactive")mr.stop()},80);
 mr.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
-mr.onstop=function(){clearInterval(vad);ac.close();st.getTracks().forEach(function(t){t.stop()});mr=null;ui(false);if(my!==lid)return;
-var b=new Blob(parts,{type:parts[0]?parts[0].type:"audio/webm"});if(b.size<1000)return done(null);
-ui("busy");Live.upload("/api/stt",b).then(function(r){ui(false);if(my===lid)done(r.text?r:null)}).catch(function(){ui(false);if(my===lid)done(null)})};
-mr.start(250);ui(true)}).catch(function(){ui(false);done(null)})}
-// Chrome's own recognition, used when the server has no speech-to-text key. Hears one language: the screen's, or the browser's on the start screen.
-function srListen(done,ui,lang){var r=new SR(),txt="";r.lang=lang;r.onresult=function(e){txt=Array.prototype.map.call(e.results,function(x){return x[0].transcript}).join(" ")};
-r.onend=function(){rec=null;ui(false);done(txt?{text:txt,lang:det(txt)}:null)};rec=r;try{r.start();ui(true)}catch(e){rec=null;ui(false);done(null)}}
-function hear(done,ui,lang){if(sttOk&&window.MediaRecorder&&navigator.mediaDevices)return listen(done,ui);if(SR)return srListen(done,ui,lang||G[cur].c);done(null)}
-function micUI2(st){micUI(st===true);$("mic").disabled=st==="busy";if(st==="busy")$("micl").textContent="…"}
-$("mic").onclick=function(){
-unlock();if(mr){mr.stop();return}
-if(rec){rec.stop();return}
-if(sttOk&&window.MediaRecorder&&navigator.mediaDevices){$("said").value="";return listen(function(r){if(!r)return warn(T("nov"));voiceMode=true;tries=0;$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()},micUI2)}
-if(!SR){warn(T("nov"));$("said").focus();return}
-rec=new SR();rec.lang=G[cur].c;rec.interimResults=true;$("said").value="";
-rec.onresult=function(e){$("said").value=Array.prototype.map.call(e.results,function(r){return r[0].transcript}).join(" ")};
-rec.onerror=function(e){if(e.error!=="aborted"&&e.error!=="no-speech")warn(T("nov"))};
-rec.onend=function(){rec=null;micUI(false);if($("said").value.trim())run()};
-try{rec.start();micUI(true)}catch(x){rec=null;warn(T("nov"))}};
-$("go").onclick=function(){voiceMode=false;run()};$("said").addEventListener("input",function(){$("go").hidden=false});
+mr.onstop=function(){clearInterval(vad);ac.close();off();mr=null;ui(false);if(my!==lid)return;
+var b=new Blob(parts,{type:parts[0]?parts[0].type:"audio/webm"});if(peak<.001)return done(null,"dead");if(b.size<1000||peak<.004)return done(null,"silent");
+ui("busy");toText(b,lang).then(function(r){ui(false);if(my===lid)r&&r.text?done(r):done(null,"silent")}).catch(function(){ui(false);if(my===lid)done(null,"failed")})};
+mr.start(250);ui(true)}).catch(function(e){if(my!==lid)return;ui(false);done(null,e&&e.name==="NotAllowedError"?"denied":"failed")})}
+// Chrome's own recognition hears one language at a time.
+function srListen(done,ui,lang){var my=++lid,r=new SR(),txt="",why="silent";r.lang=G[lang].c;r.onresult=function(e){txt=Array.prototype.map.call(e.results,function(x){return x[0].transcript}).join(" ")};
+r.onerror=function(e){why=e.error==="not-allowed"?"denied":e.error==="no-speech"?"silent":"failed"};
+r.onend=function(){if(my!==lid)return;rec=null;ui(false);txt?done({text:txt,lang:lang}):done(null,why)};rec=r;try{r.start();ui(true)}catch(e){rec=null;ui(false);done(null,"failed")}}
+function hear(done,ui,lang){var e=engine();if(!e)return done(null,"failed");if(e==="sr")return srListen(done,ui,lang||cur);listen(done,ui,lang)}
+function micUI2(st){micUI(st===true);$("mic").disabled=st==="busy";if(st==="busy")$("micl").textContent=T("und")}
+function heardNothing(why){warn(micWhy(why)||(why==="silent"?T("bad"):T("nov")))}
+function talk(){stopVoice();$("out").innerHTML="";$("said").value="";hear(function(r,why){if(!r)return heardNothing(why);voiceMode=true;tries=0;$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()},micUI2,cur)}
+$("mic").onclick=function(){unlock();if(mr)return mr.stop();if(rec)return rec.stop();if(!engine()){warn(T("nov"));$("said").focus();return}talk()};
+$("go").onclick=function(){cancelListen();voiceMode=false;run()};$("said").addEventListener("input",function(){if(mr||rec){cancelListen();micUI(false)}$("go").hidden=false});
 function setLang(l){auto=l!=cur;if(auto){cur=l;draw()}}
 function run(){said=$("said").value.trim();T1=Date.now();auto=false;
 if(!said){warn(T("empty"));return}
 var d=sttLang||det(said);sttLang=null;if(d)setLang(d);
 hit=match(said);
-if(!hit){warn(T("bad"));if(voiceMode&&tries++<2)speak(T("bad"),cur+"-R",function(){hear(function(r){if(r){$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()}},micUI2)});return}
+if(!hit){warn(T("bad"));if(voiceMode&&tries++<2)speak(T("bad"),cur+"-R",function(){hear(function(r){if(r){$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()}},micUI2,cur)});return}
 ask()}
 function ask(){$("go").hidden=true;var h='<section class="card askq"><h2 dir="auto">'+G[cur].q[0]+'</h2><div class="chips" id="fch">';
 G[cur].ft.forEach(function(t,i){h+='<button class="chip" data-i="'+i+'" dir="auto"><span class="ck">'+I.ok+'</span>'+t+'</button>'});
@@ -140,7 +162,9 @@ $("out").innerHTML=h+'</div><button class="go" id="cont" dir="auto">'+G[cur].q[1
 $("fch").onclick=function(e){var b=e.target.closest(".chip");if(b)b.classList.toggle("on")};
 $("cont").onclick=finish;$("out").scrollIntoView({behavior:"smooth",block:"start"});
 if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){hear(function(r){if(!r)return finish();
-Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});setTimeout(finish,1500)}).catch(finish)},function(st){$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"})})}
+Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});
+// Time to read the ticked answers; touching one means "let me fix it", so wait for Continue.
+var go=setTimeout(finish,3500);$("fch").addEventListener("pointerdown",function(){clearTimeout(go)})}).catch(finish)},function(st){$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"},cur)})}
 function step(ic,title,body,cls){return'<section class="card st '+cls+'"><div class="ic">'+ic+'</div><div><h3>'+title+'</h3>'+body+'</div></section>'}
 function finish(){if(!$("fch"))return;cancelListen();var sel=Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i});
 var has=function(){return Array.prototype.slice.call(arguments).some(function(i){return sel.indexOf(i)>-1})},lv=hit.u;
@@ -188,6 +212,9 @@ setInterval(function(){if($("app").style.display!=="none"&&$("start").style.disp
 // Larger text for older pilgrims; cleared on reset so the next person starts normal.
 function setBig(on){document.documentElement.classList.toggle("big",on);$("big").setAttribute("aria-pressed",on)}
 $("big").onclick=function(){setBig(!document.documentElement.classList.contains("big"))};
+tapUI(false);
+// Which voice engine is there? An ElevenLabs key on the server, else the free model if this laptop has set it up before.
+Live.api("GET","/api/stt").then(function(r){sttOk=r.ok}).catch(function(){}).then(function(){if(!sttOk&&Whisper.wanted())Whisper.enable();drawVoice()});
 </script>
 </body>
 </html>

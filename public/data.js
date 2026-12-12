@@ -106,7 +106,9 @@ if(/ (ve|bir|beri|var|yok|oldu|cok|lutfen) /.test(w))return"tr";
 if(/ (i|my|me|is|the|and|hurts?|help|can't|cannot|feel|have|am|he|she) /.test(w))return"en";
 return/^(en|id|tr)$/.test(cur)?cur:"en"}
 // Fold letter variants (Arabic/Persian/Urdu, Turkish, Hindi, Bengali) so one keyword matches all spellings.
-function nz(s){return s.normalize("NFD").toLowerCase().replace(/[̀-ًͯ-ٰٟـ‌़়ঁ]/g,"").replace(/ँ/g,"ं").replace(/ı/g,"i").replace(/ك/g,"ک").replace(/[يى]/g,"ی").replace(/[ةۀۃہ]/g,"ه").replace(/’/g,"'")}
+function nz(s){return s.normalize("NFD").toLowerCase().replace(/[̀-ًͯ-ٰٟـ‌़়ঁ]/g,"").replace(/ँ/g,"ं").replace(/ı/g,"i").replace(/ك/g,"ک").replace(/[يى]/g,"ی").replace(/[ةۀۃہ]/g,"ه").replace(/’/g,"'").replace(/[ঀ-৿]+/g,bnSound)}
+// Bengali letters that sound alike count as the same, so a slightly misheard spelling still matches.
+function bnSound(w){return w.replace(/ো|[ো্যৈ]/g,"").replace(/ূ/g,"ু").replace(/ী/g,"ি").replace(/[ষস]/g,"শ").replace(/[ডঢ]/g,"র").replace(/ণ/g,"ন").replace(/[ৎট]/g,"ত").replace(/ঠ/g,"থ")}
 // Longest matching keyword wins; ties go to the earlier category.
 function match(s){var x=" "+nz(s)+" ",best=null,n=0;C.forEach(function(c){c.w.forEach(function(w){w=nz(w);if(w.length>n&&x.indexOf(w)>-1){n=w.length;best=c}})});return best}
 
