@@ -17,7 +17,8 @@
   --ease:cubic-bezier(.22,1,.36,1);
   --font:"IBM Plex Sans Arabic","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Arabic",system-ui,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root{
+/* Night palette: theme.js adds .night from Maghrib to Fajr (Madinah time). */
+:root.night{
   color-scheme:dark;
   --bg:#0D121C;--surface:#111927;--raised:#1F2A37;--line:#1F2A37;--input:#384250;
   --ink:#F3F4F6;--ink2:#D2D6DB;--ink3:#9DA4AE;--muted:#9DA4AE;
@@ -26,7 +27,7 @@
   --warn-ink:#FDB022;--warn-soft:#4E1D09;--warn-line:#7A2E0E;
   --ok-ink:#47CD89;--ok-soft:#053321;--info-ink:#53B1FD;--info-soft:#102A56;
   --sh-xs:none;--sh-md:none;
-}}
+}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
