@@ -7,5 +7,11 @@ globalThis.fetch = async (url, o) => {
   const f = o.body.get('file');
   const text = await f.text();
   if (text.startsWith('fail')) return Response.json({ error: { message: 'busy' } }, { status: 429 });
+  const lang = o.body.get('language');
+  if (text === 'twins') return Response.json({ text: lang === 'ur' ? 'میرے سینے میں درد ہے' : 'मेरे सीने में दर्द है', language: 'Hindi', segments: [{ avg_logprob: -0.1 }] });
+  if (text === 'unsure' || text === 'lost') { // heard as Welsh; "unsure" only makes medical sense in Turkish
+    if (text === 'unsure' && lang === 'tr') return Response.json({ text: 'Göğsüm ağrıyor', language: 'Turkish', segments: [{ avg_logprob: -0.2 }] });
+    return Response.json({ text: 'blah', language: lang || 'Welsh', segments: [{ avg_logprob: lang === 'id' ? -0.4 : -0.9 }] });
+  }
   return Response.json({ text: ` ${text} [${f.name} ${o.body.get('model')} ${o.body.get('language') || 'detect'}] `, language: o.body.get('language') ? 'Urdu' : 'Arabic' });
 };
