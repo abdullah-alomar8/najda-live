@@ -4,42 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>نجدة · السائق</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
 <style>
-:root{color-scheme:light dark;--bg:#F3F6F4;--ink:#13221B;--mut:#5A6B63;--card:#fff;--line:#E1E9E4;--soft:#EAF3EE;--btn:#0F7A52;--btn2:#0A4F36;--red:#C62828;--orange:#D9480F;--amber:#B07100}
-@media (prefers-color-scheme:dark){:root{--bg:#0C1411;--ink:#E7F0EB;--mut:#9DB1A7;--card:#141F1A;--line:#24332C;--soft:#1A2A23;--red:#FF6B61;--orange:#FF9254;--amber:#FFC266}}
-*{box-sizing:border-box;min-width:0}
-b,strong,th,summary{font-weight:600}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-header{position:sticky;top:0;z-index:2;background:var(--btn);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
-header b{font-size:20px;font-weight:600}
-#conn{margin-inline-start:auto;font-size:14px;display:flex;align-items:center;gap:6px}
-#conn::before{content:"";width:10px;height:10px;border-radius:50%;background:#FFB4A9}
-#conn.on::before{background:#7CF2B8}
-main{max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.empty{text-align:center;color:var(--mut);padding:48px 16px}
-.empty b{display:block;font-size:20px;font-weight:500;color:var(--ink)}
-.card{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
-.u0{--c:var(--amber)}.u1{--c:var(--orange)}.u2{--c:var(--red)}
+/* Driver phone, Arabic and right to left, on top of theme.css */
+body{font-size:17px;line-height:1.7;padding-bottom:env(safe-area-inset-bottom,0)}
+.topbar .in{min-height:56px;gap:12px}
+.gate{font-size:14px;color:var(--ink3);background:var(--raised);border-radius:var(--r-ctl);padding:2px 8px}
+main{max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+#list{display:flex;flex-direction:column;gap:16px}
+.rq{display:flex;flex-direction:column;gap:12px;padding:20px}
+.rq.u2{border-color:var(--err-line)}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{font-weight:600;font-size:15px;color:#fff;background:var(--c);border-radius:6px;padding:2px 8px}
-.u0 .badge{color:#1B1300}
-.age{margin-inline-start:auto;color:var(--mut);font-size:14px}
-h2{margin:4px 0;font-size:26px;font-weight:600;line-height:1.4}
-.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:16px}.row b{font-weight:500}
-.row span{color:var(--mut)}
-.words{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:17px;display:flex;flex-direction:column;gap:4px}.words .sub{font-size:14px;color:var(--mut)}
-.go{font:inherit;font-size:20px;font-weight:600;color:#fff;background:var(--btn);border:0;border-radius:10px;padding:16px;min-height:60px;cursor:pointer;transition:background-color .15s cubic-bezier(.22,1,.36,1),transform .15s cubic-bezier(.22,1,.36,1)}
-.go:active{background:var(--btn2);transform:scale(.98)}
-.done{color:var(--mut);font-weight:500;text-align:center}
-.steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--btn)}
-details{color:var(--mut)}summary{cursor:pointer;padding:6px 0}
-.new{animation:enter .4s cubic-bezier(.22,1,.36,1)}@keyframes enter{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){.new{animation:none}}
+.age{margin-inline-start:auto;color:var(--muted);font-size:14px}
+.rq h2{font-size:24px;line-height:1.4}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:16px;margin:0}
+.row dt{color:var(--muted)}.row dd{margin:0;font-weight:500}
+.quote{font-size:17px}.quote .ol{margin-top:4px}.quote [hidden]{display:none}.quote .sub{font-size:14px;color:var(--muted)}
+/* Trip stepper: accept, pick up, arrive */
+.stp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:13px;color:var(--muted);text-align:center}
+.stp li{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.stp li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--input);background:var(--surface);position:relative;z-index:1}
+.stp li:not(:last-child)::after{content:"";position:absolute;top:6px;inset-inline-start:calc(50% + 10px);width:calc(100% - 12px);height:2px;background:var(--line)}
+.stp li.on{color:var(--ink);font-weight:500}.stp li.on::before{background:var(--brand);border-color:var(--brand)}
+.stp li.on:has(+li.on)::after{background:var(--brand)}
+.go{font-size:20px;min-height:60px;width:100%}
+.done{color:var(--ok-ink);font-weight:500;text-align:center;margin:0}
+details{color:var(--ink3)}summary{cursor:pointer;padding:8px 0}
+#old{display:flex;flex-direction:column;gap:12px}
 </style>
 </head>
 <body>
-<header><b>نجدة · السائق</b><span>البوابة 21</span><span id="conn">غير متصل</span></header>
+<div class="strip">محاكاة · مشروع طلابي مستقل وليس خدمة حكومية</div>
+<header class="topbar"><div class="in"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>نجدة <small>السائق</small></div><span class="gate">البوابة 21</span><span id="conn" class="live">غير متصل</span></div></header>
 <main><div id="list"><p class="empty"><b>لا توجد طلبات الآن</b>سيظهر الطلب الجديد هنا مع تنبيه صوتي.</p></div>
 <details><summary>الرحلات المنتهية</summary><div id="old"></div></details></main>
 <script src="data.js"></script>
@@ -51,16 +48,16 @@ function title(k){return X.ar[k][0]}
 function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?"الآن":"منذ "+m+" د"}
 // Card text from shared data; the pilgrim's own words go in with textContent.
 function card(r){
-  var d=document.createElement("section");d.className="card u"+r.urgency;d.dataset.id=r.id;
+  var d=document.createElement("section");d.className="card rq u"+r.urgency;d.dataset.id=r.id;
   var f=r.factors.map(function(i){return G.ar.ft[i]}).join("، ")||"لا يوجد";
-  d.innerHTML='<div class="top"><span class="badge">الأولوية: '+G.ar.lv[r.urgency]+'</span><span class="age">'+ago(r.created)+'</span></div>'+
+  d.innerHTML='<div class="top"><span class="tag u'+r.urgency+'">الأولوية: '+G.ar.lv[r.urgency]+'</span><span class="age">'+ago(r.created)+'</span></div>'+
   '<h2>'+title(r.problem)+'</h2>'+
-  '<div class="row"><span>الاستلام</span><b>البوابة 21</b><span>الوجهة</span><b dir="ltr" style="text-align:right">'+r.hospital+'</b><span>لغة المريض</span><b>'+G[r.lang].n+'</b><span>حالات صحية</span><b>'+f+'</b></div>'+
-  '<div class="words"><div class="tr"></div><div class="orig" dir="auto"></div></div>'+
-  '<div class="steps">'+STEPS.map(function(s,i){return'<i class="'+(STEPS.indexOf(r.status)>=i?"on":"")+'"></i>'}).join("")+'</div>'+
-  (r.status==="arrived"?'<p class="done">تم التسليم ✓</p>':'<button class="go" data-next="'+NEXT[r.status]+'">'+BTN[r.status]+'</button>');
+  '<dl class="row"><dt>الاستلام</dt><dd>البوابة 21</dd><dt>الوجهة</dt><dd><bdi>'+r.hospital+'</bdi></dd><dt>لغة المريض</dt><dd><bdi>'+G[r.lang].n+'</bdi></dd><dt>حالات صحية</dt><dd>'+f+'</dd></dl>'+
+  '<div class="quote"><span class="lbl">كلام المريض</span><div class="tr"></div><span class="lbl ol">النص الأصلي</span><div class="orig" dir="auto"></div></div>'+
+  '<ol class="stp">'+["قبول","استلام المريض","الوصول"].map(function(t,i){return'<li class="'+(STEPS.indexOf(r.status)>=i?"on":"")+'">'+t+'</li>'}).join("")+'</ol>'+
+  (r.status==="arrived"?'<p class="done">تم التسليم ✓</p>':'<button class="btn btn-primary go" data-next="'+NEXT[r.status]+'">'+BTN[r.status]+'</button>');
   var tr=r.lang==="ar"?"":r.words_ar;d.querySelector(".tr").textContent=tr?"«"+tr+"»":"";d.querySelector(".tr").hidden=!tr;
-  d.querySelector(".orig").textContent=(tr?"الأصل: ":"")+"«"+r.words+"»";d.querySelector(".orig").classList.toggle("sub",!!tr);
+  d.querySelector(".orig").textContent=r.words;d.querySelector(".orig").classList.toggle("sub",!!tr);d.querySelector(".ol").hidden=!tr;
   return d}
 function draw(){
   var act=REQ.filter(function(r){return r.status!=="arrived"}),old=REQ.filter(function(r){return r.status==="arrived"});
@@ -75,7 +72,7 @@ $("list").onclick=function(e){var b=e.target.closest(".go");if(!b)return;b.disab
 Live.connect(function(s){
   if(seen)s.requests.filter(function(r){return seen.indexOf(r.id)<0&&r.status==="new"}).forEach(announce);
   REQ=s.requests;draw();seen=REQ.map(function(r){return r.id})},
-  function(on){$("conn").className=on?"on":"";$("conn").textContent=on?"متصل":"غير متصل"});
+  function(on){$("conn").className="live"+(on?" on":"");$("conn").textContent=on?"متصل":"غير متصل"});
 setInterval(function(){if(REQ.length)draw()},30000);
 </script>
 </body>

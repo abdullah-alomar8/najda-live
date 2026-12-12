@@ -1,0 +1,89 @@
+/* Najda shared theme for the kiosk, driver and hospital apps.
+   Visual language follows the Saudi government Platforms Code (DGA) design system:
+   SA green brand, cool gray neutrals, IBM Plex Sans Arabic, 4px controls, 8px cards, flat surfaces.
+   Najda is an independent student project and does not claim to be a government service. */
+:root{
+  color-scheme:light;
+  --sa-25:#F7FDF9;--sa-50:#F3FCF6;--sa-100:#DFF6E7;--sa-200:#B8EACB;--sa-400:#54C08A;--sa-600:#1B8354;--sa-700:#166A45;--sa-800:#14573A;--sa-900:#104631;--sa-flag:#074D31;
+  --bg:#F9FAFB;--surface:#FFFFFF;--raised:#F3F4F6;--line:#E5E7EB;--input:#D2D6DB;
+  --ink:#161616;--ink2:#384250;--ink3:#4D5761;--muted:#6C737F;
+  --brand:#1B8354;--brand-hover:#166A45;--brand-active:#104631;--brand-ink:#166A45;--brand-soft:#F3FCF6;--brand-line:#B8EACB;
+  --err:#D92D20;--err-ink:#B42318;--err-soft:#FEF3F2;--err-line:#FECDCA;
+  --warn:#DC6803;--warn-ink:#B54708;--warn-soft:#FFFAEB;--warn-line:#FEDF89;
+  --ok:#079455;--ok-ink:#067647;--ok-soft:#ECFDF3;
+  --info:#1570EF;--info-ink:#175CD3;--info-soft:#EFF8FF;
+  --r-ctl:4px;--r-card:8px;--r-panel:16px;
+  --sh-xs:0 1px 2px 0 rgb(16 24 40 / .05);--sh-md:0 2px 4px -2px rgb(16 24 40 / .06),0 4px 8px -2px rgb(16 24 40 / .1);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --font:"IBM Plex Sans Arabic","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Arabic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#0D121C;--surface:#111927;--raised:#1F2A37;--line:#1F2A37;--input:#384250;
+  --ink:#F3F4F6;--ink2:#D2D6DB;--ink3:#9DA4AE;--muted:#9DA4AE;
+  --brand-ink:#54C08A;--brand-soft:#092A1E;--brand-line:#14573A;
+  --err-ink:#F97066;--err-soft:#55160C;--err-line:#7A271A;
+  --warn-ink:#FDB022;--warn-soft:#4E1D09;--warn-line:#7A2E0E;
+  --ok-ink:#47CD89;--ok-soft:#053321;--info-ink:#53B1FD;--info-soft:#102A56;
+  --sh-xs:none;--sh-md:none;
+}}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+:lang(ar),:lang(fa),:lang(ur){line-height:1.7}
+b,strong,th,summary{font-weight:600}
+h1,h2,h3{margin:0;font-weight:600}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* Honest notice strip, in the place official platforms put theirs */
+.strip{background:var(--raised);color:var(--ink3);font-size:12px;line-height:18px;padding:6px 16px;text-align:center;border-bottom:1px solid var(--line)}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1280px;margin:0 auto;min-height:64px;padding:8px 24px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;color:var(--ink);white-space:nowrap}
+.brand i{width:32px;height:32px;border-radius:var(--r-ctl);background:var(--brand);color:#fff;display:grid;place-items:center}
+.brand i svg{width:18px;height:18px;stroke-width:2.25}
+.brand small{font-size:14px;font-weight:400;color:var(--muted)}
+.live{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink3)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--err)}
+.live.on::before{background:var(--ok)}
+
+/* Surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:24px;box-shadow:var(--sh-xs)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:var(--r-ctl);border:1px solid transparent;font-size:16px;font-weight:500;line-height:24px;text-decoration:none;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-hover)}.btn-primary:active{background:var(--brand-active)}
+.btn-primary:disabled{background:var(--raised);color:var(--muted);cursor:default;transform:none}
+.btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--input)}
+.btn-secondary:hover{background:var(--raised)}
+.btn-lg{min-height:56px;padding:12px 24px;font-size:18px;width:100%}
+
+/* Tags */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;font-weight:500;padding:2px 8px;border-radius:var(--r-ctl);background:var(--raised);color:var(--ink2);white-space:nowrap}
+.tag svg{width:14px;height:14px}
+.u0{--c:var(--warn)}.u1{--c:#E04F16}.u2{--c:var(--err)}
+.tag.u0{background:var(--warn-soft);color:var(--warn-ink)}
+.tag.u1{background:var(--err-soft);color:var(--err-ink)}
+.tag.u2{background:var(--err);color:#fff}
+
+/* Alerts */
+.alert{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--err-line);background:var(--err-soft);color:var(--err-ink);border-radius:var(--r-card);padding:12px 16px;font-weight:500}
+.alert svg{margin-top:2px}
+
+/* Patient words box */
+.quote{background:var(--raised);border-radius:var(--r-card);padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.lbl{font-size:12px;line-height:18px;font-weight:500;color:var(--muted)}
+
+.empty{color:var(--muted);text-align:center;padding:48px 16px}
+.empty b{display:block;font-size:18px;color:var(--ink);margin-bottom:4px}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0}
+.new{animation:enter .4s var(--ease)}@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:600px){.topbar .in{padding:8px 16px}.card{padding:16px}}

@@ -4,51 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Najda · Hospital</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
 <style>
-:root{color-scheme:light dark;--bg:#F1F4F7;--ink:#14202B;--mut:#5B6875;--card:#fff;--line:#DFE6EC;--soft:#EEF3F7;--brand:#0F7A52;--red:#C62828;--orange:#C2410C;--amber:#9A5B00;--amberbg:#FFF3DC;--orbg:#FFE4D1}
-@media (prefers-color-scheme:dark){:root{--bg:#0D1218;--ink:#E6EDF3;--mut:#9AA8B5;--card:#151C24;--line:#26313C;--soft:#1B242E;--red:#FF6B61;--orange:#FF9254;--amber:#FFC266;--amberbg:#33270F;--orbg:#3A2416}}
-*{box-sizing:border-box;min-width:0}
-b,strong,th,summary{font-weight:600}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans","IBM Plex Sans Arabic","Noto Sans Devanagari","Noto Sans Bengali",system-ui,sans-serif}
-header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-header b{font-size:20px;font-weight:600}
-.seg{display:flex;background:var(--soft);border-radius:10px;padding:4px}
-.seg button{font:inherit;font-weight:500;font-size:14px;border:0;background:none;color:var(--mut);padding:8px 16px;border-radius:6px;min-height:40px;cursor:pointer}
-.seg button.on{background:var(--brand);color:#fff}
-#conn{margin-inline-start:auto;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
-#conn::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
-#conn.on::before{background:#22C55E}
-main{max-width:1100px;margin:0 auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
-.stats{display:flex;gap:12px;flex-wrap:wrap}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:140px}
-.stat b{display:block;font-size:28px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}.stat span{color:var(--mut);font-size:13px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
-.u0{--c:var(--amber)}.u1{--c:var(--orange)}.u2{--c:var(--red)}
+/* Hospital tablet dashboard on top of theme.css */
+.topbar .in{flex-wrap:wrap}
+/* Content switcher: hospital filter */
+.seg{display:inline-flex;background:var(--raised);border-radius:var(--r-card);padding:4px;gap:4px}
+.seg button{border:0;background:none;color:var(--ink3);font-size:14px;font-weight:500;padding:6px 16px;border-radius:var(--r-ctl);min-height:36px;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-xs)}
+main{max-width:1280px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:24px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.head h1{font-size:30px;line-height:38px}
+.head p{margin:4px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.stat{padding:16px 20px}
+.stat span{display:block;font-size:14px;color:var(--muted)}
+.stat b{display:block;font-size:30px;line-height:38px;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat.hot b{color:var(--err)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px}
+.rq{display:flex;flex-direction:column;gap:16px}
+.rq.u2{border-color:var(--err-line)}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.badge{font-weight:500;font-size:13px;border-radius:6px;padding:2px 8px}
-.u0 .badge{background:var(--amberbg);color:var(--amber)}.u1 .badge{background:var(--orbg);color:var(--orange)}.u2 .badge{background:var(--red);color:#fff}
-.to{font-size:13px;color:var(--mut);margin-inline-start:auto;font-variant-numeric:tabular-nums}
-h2{margin:0;font-size:22px;font-weight:600;line-height:1.3}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font-size:14px}dt{color:var(--mut)}dd{margin:0;font-weight:500}
-.flag{color:var(--red);font-weight:500}
-.words{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px;display:flex;flex-direction:column;gap:4px}.words .lbl{font-size:12px;font-weight:500;color:var(--mut)}.words .en{display:flex;flex-direction:column;gap:2px;padding-bottom:4px}.words .en[hidden]{display:none}
-.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut)}
-.tl div{border-top:4px solid var(--line);padding-top:4px;font-variant-numeric:tabular-nums}.tl div.on{border-color:var(--brand);color:var(--ink);font-weight:500}
-.ready{font:inherit;font-weight:600;font-size:16px;color:#fff;background:var(--brand);border:0;border-radius:10px;padding:12px;min-height:48px;cursor:pointer}
-.ready:disabled{background:var(--soft);color:var(--brand);cursor:default}
-.empty{color:var(--mut);text-align:center;padding:48px;grid-column:1/-1}
-.new{animation:enter .4s cubic-bezier(.22,1,.36,1)}@keyframes enter{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){.new{animation:none}}
+.to{font-size:14px;color:var(--muted);margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.rq h2{font-size:20px;line-height:30px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;font-size:14px;line-height:20px}dt{color:var(--muted)}dd{margin:0;font-weight:500}
+.alert{font-size:14px;line-height:20px;padding:8px 12px;border-color:var(--warn-line);background:var(--warn-soft);color:var(--warn-ink)}
+.alert svg{width:16px;height:16px}
+.quote .en[hidden]{display:none}.quote .en{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+/* Horizontal stepper */
+.tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:12px;line-height:18px;color:var(--muted)}
+.tl li{position:relative;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}
+.tl li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--input);background:var(--surface);position:relative;z-index:1}
+.tl li:not(:last-child)::after{content:"";position:absolute;top:6px;inset-inline-start:16px;inset-inline-end:-4px;height:2px;background:var(--line)}
+.tl li.on{color:var(--ink)}.tl li.on b{font-weight:500}.tl li.on::before{background:var(--brand);border-color:var(--brand)}
+.tl li.on:has(+li.on)::after{background:var(--brand)}
+.tl b{font-weight:400}
+.ready{width:100%;min-height:48px}
+.ready:disabled{background:var(--ok-soft);color:var(--ok-ink)}
+.arrived summary{cursor:pointer;color:var(--ink3);font-weight:500;padding:8px 0}
+.arrived #done{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px;margin-top:8px}
+@media (max-width:600px){main{padding:16px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:24px;line-height:32px}}
 </style>
 </head>
 <body>
-<header><b>Najda · Hospital</b><div class="seg" id="seg"></div><span id="conn">Offline</span></header>
+<div class="strip">Simulation with sample data · Independent student project, not a government or Ministry of Health service</div>
+<header class="topbar"><div class="in"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda <small>Hospital</small></div><div class="seg" id="seg" role="group" aria-label="Hospital"></div><span id="conn" class="live">Offline</span></div></header>
 <main>
-<div class="stats"><div class="stat"><b id="nIn">0</b><span>Incoming</span></div><div class="stat"><b id="nHi">0</b><span>Very high urgency</span></div><div class="stat"><b id="nRd">0</b><span>Bed ready</span></div></div>
+<div class="head"><div><h1>Incoming patients</h1><p>Briefings from the Gate 21 kiosk, sorted by urgency</p></div></div>
+<div class="stats"><div class="card stat"><span>Incoming</span><b id="nIn">0</b></div><div class="card stat" id="sHi"><span>Very high urgency</span><b id="nHi">0</b></div><div class="card stat"><span>Bed ready</span><b id="nRd">0</b></div></div>
 <div id="list"></div>
-<p style="font-size:12px;color:var(--mut);text-align:center">Simulation with sample data. Independent student project, not affiliated with the Ministry of Health.</p>
+<details class="arrived" id="arr" hidden><summary id="arrS">Arrived</summary><div id="done"></div></details>
 </main>
 <script src="data.js"></script>
 <script src="live.js"></script>
@@ -56,20 +63,21 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;f
 var $=function(i){return document.getElementById(i)},REQ=[],seen=null,KEY="najda-hosp",mine=localStorage.getItem(KEY)||"All";
 var SL={new:"Requested",accepted:"Driver accepted",picked_up:"Picked up",arrived:"Arrived"},ORDER=["new"].concat(STEPS);
 var C2={};C.forEach(function(c){C2[c.k]=c});
-function seg(){$("seg").innerHTML=["Hospital A","Hospital B","Hospital C","All"].map(function(h){return'<button class="'+(h===mine?"on":"")+'" data-h="'+h+'">'+h.replace("Hospital ","")+'</button>'}).join("")}
+function seg(){$("seg").innerHTML=["All","Hospital A","Hospital B","Hospital C"].map(function(h){return'<button class="'+(h===mine?"on":"")+'" data-h="'+h+'" aria-pressed="'+(h===mine)+'">'+h+'</button>'}).join("")}
 $("seg").onclick=function(e){var b=e.target.closest("button");if(!b)return;mine=b.dataset.h;localStorage.setItem(KEY,mine);seg();draw()};
 function hm(t){return t?new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}
 function card(r){
-  var d=document.createElement("section");d.className="card u"+r.urgency;d.dataset.id=r.id;
+  var d=document.createElement("section");d.className="card rq u"+r.urgency;d.dataset.id=r.id;
   var fac=r.factors.map(function(i){return FK[i]}).join(", ")||"None reported",flags=[];
   if(r.factors.indexOf(6)>-1)flags.push("Blood thinners: bleeding risk");if(r.factors.indexOf(7)>-1)flags.push("Medicine allergy: ask before giving drugs");if(r.factors.indexOf(5)>-1)flags.push("Pregnant");
   var at=ORDER.indexOf(r.status);
-  d.innerHTML='<div class="top"><span class="badge">'+LV[r.urgency]+' urgency</span><span class="to">'+r.hospital+' · received '+hm(r.created)+'</span></div>'+
+  d.innerHTML='<div class="top"><span class="tag u'+r.urgency+'">'+LV[r.urgency]+' urgency</span><span class="to">'+r.hospital+' · received '+hm(r.created)+'</span></div>'+
   '<h2>'+C2[r.problem].t+'</h2>'+
-  '<dl><dt>Language</dt><dd>'+LNAME[r.lang]+(r.lang==="en"?"":" · translator needed")+'</dd><dt>Health factors</dt><dd>'+fac+'</dd>'+(flags.length?'<dt>Alerts</dt><dd class="flag">'+flags.join(" · ")+'</dd>':"")+'<dt>Pickup</dt><dd>Gate 21 · cart ETA to gate '+r.eta+' min</dd></dl>'+
-  '<div class="words"><div class="en"><b class="lbl">English translation</b><div></div></div><b class="lbl">Patient’s own words</b><div class="orig" dir="auto"></div></div>'+
-  '<div class="tl">'+ORDER.map(function(s,i){return'<div class="'+(at>=i?"on":"")+'">'+SL[s]+'<br>'+hm(i?r.times[s]:r.created)+'</div>'}).join("")+'</div>'+
-  '<button class="ready"'+(r.ready?" disabled":"")+'>'+(r.ready?"Bed ready ✓ (patient told)":"Mark bed ready")+'</button>';
+  '<dl><dt>Language</dt><dd>'+LNAME[r.lang]+(r.lang==="en"?"":" · translator needed")+'</dd><dt>Health factors</dt><dd>'+fac+'</dd>'+'<dt>Pickup</dt><dd>Gate 21 · cart ETA to gate '+r.eta+' min</dd></dl>'+
+  (flags.length?'<div class="alert" role="note"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>'+flags.join(" · ")+'</span></div>':"")+
+  '<div class="quote"><div class="en"><span class="lbl">English translation</span><div></div></div><span class="lbl">Patient’s own words</span><div class="orig" dir="auto"></div></div>'+
+  '<ol class="tl">'+ORDER.map(function(s,i){return'<li class="'+(at>=i?"on":"")+'"><b>'+SL[s]+'</b>'+hm(i?r.times[s]:r.created)+'</li>'}).join("")+'</ol>'+
+  '<button class="btn btn-primary ready"'+(r.ready?" disabled":"")+'>'+(r.ready?"Bed ready, patient told":"Mark bed ready")+'</button>';
   var en=r.lang==="en"?"":r.words_en;d.querySelector(".en").hidden=!en;d.querySelector(".en div").textContent=en||"";
   d.querySelector(".orig").textContent=r.words;
   return d}
@@ -78,16 +86,19 @@ function draw(){
   $("nIn").textContent=list.filter(function(r){return r.status!=="arrived"}).length;
   $("nHi").textContent=list.filter(function(r){return r.urgency===2&&r.status!=="arrived"}).length;
   $("nRd").textContent=list.filter(function(r){return r.ready}).length;
+  $("sHi").classList.toggle("hot",$("nHi").textContent!=="0");
+  var fin=function(r){return r.status==="arrived"&&r.ready},act=list.filter(function(r){return!fin(r)}),arr=list.filter(fin);
   var l=$("list");l.innerHTML="";
-  if(!list.length)l.innerHTML='<p class="empty">No incoming patients yet. New requests appear here with a sound.</p>';
-  list.forEach(function(r){var c=card(r);if(seen&&seen.indexOf(r.id)<0)c.classList.add("new");l.appendChild(c)})}
+  if(!act.length)l.innerHTML='<div class="card empty" style="grid-column:1/-1"><b>No incoming patients</b>New requests appear here with a sound.</div>';
+  act.forEach(function(r){var c=card(r);if(seen&&seen.indexOf(r.id)<0)c.classList.add("new");l.appendChild(c)});
+  $("arr").hidden=!arr.length;$("arrS").textContent="Arrived ("+arr.length+")";var o=$("done");o.innerHTML="";arr.slice(0,20).forEach(function(r){o.appendChild(card(r))})}
 $("list").onclick=function(e){var b=e.target.closest(".ready");if(!b||b.disabled)return;b.disabled=true;
   Live.api("POST","/api/requests/"+b.closest(".card").dataset.id,{ready:true}).catch(function(){b.disabled=false;alert("Could not send. Try again.")})};
 seg();draw();
 Live.connect(function(s){
   if(seen&&s.requests.some(function(r){return seen.indexOf(r.id)<0&&(mine==="All"||r.hospital===mine)}))Live.beep();
   REQ=s.requests;draw();seen=REQ.map(function(r){return r.id})},
-  function(on){$("conn").className=on?"on":"";$("conn").textContent=on?"Live":"Offline"});
+  function(on){$("conn").className="live"+(on?" on":"");$("conn").textContent=on?"Live":"Offline"});
 </script>
 </body>
 </html>

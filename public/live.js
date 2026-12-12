@@ -3,10 +3,11 @@
 var Live = (function () {
   var KEY = "najda-pin", pin = localStorage.getItem(KEY) || "", asking = null;
   var css = document.createElement("style");
-  css.textContent = ".pinbox{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(5,20,14,.6);padding:20px}" +
-    ".pinbox form{background:#fff;color:#13221B;border-radius:16px;padding:24px;width:min(340px,100%);display:flex;flex-direction:column;gap:10px;font:16px system-ui,sans-serif}" +
-    ".pinbox input{font-size:24px;letter-spacing:6px;text-align:center;padding:10px;border:1px solid #cfdcd5;border-radius:12px}" +
-    ".pinbox button{font-size:17px;font-weight:600;color:#fff;background:#0F7A52;border:0;border-radius:10px;padding:12px;min-height:48px}";
+  css.textContent = ".pinbox{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(13,18,28,.6);padding:16px}" +
+    ".pinbox form{background:var(--surface,#fff);color:var(--ink,#161616);border-radius:16px;padding:24px;width:min(360px,100%);display:flex;flex-direction:column;gap:12px;font:16px/1.5 'IBM Plex Sans Arabic',system-ui,sans-serif;box-shadow:0 24px 48px -12px rgb(16 24 40 / .18)}" +
+    ".pinbox b{font-size:18px;font-weight:600}.pinbox span{color:var(--muted,#6C737F);font-size:14px}.pinbox span:empty{display:none}" +
+    ".pinbox input{font-size:24px;letter-spacing:8px;text-align:center;padding:8px 12px;border:1px solid var(--input,#D2D6DB);border-radius:4px;background:var(--surface,#fff);color:inherit}" +
+    ".pinbox button{font:inherit;font-size:16px;font-weight:500;color:#fff;background:#1B8354;border:0;border-radius:4px;padding:8px 16px;min-height:48px;cursor:pointer}.pinbox button:hover{background:#166A45}";
   document.head.appendChild(css);
 
   // Ask for the PIN in a small overlay; one prompt at a time.

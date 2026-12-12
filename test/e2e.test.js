@@ -69,7 +69,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       await drv.click(`.go:has-text("${btn}")`);
       await kiosk.waitForFunction(t => [...document.querySelectorAll('#trk li.on')].some(l => l.textContent === t), kioskText, { timeout: 5000 }).catch(() => check(false, 'kiosk did not show ' + kioskText));
     }
-    await hosp.waitForFunction(() => document.querySelectorAll('.tl div.on').length === 4, null, { timeout: 5000 }).catch(() => check(false, 'hospital timeline not complete'));
+    await hosp.waitForFunction(() => document.querySelectorAll('.tl li.on').length === 4, null, { timeout: 5000 }).catch(() => check(false, 'hospital timeline not complete'));
     check(await drv.waitForFunction(() => document.querySelector('#list').innerText.includes('لا توجد طلبات الآن'), null, { timeout: 5000 }).then(() => true, () => false), 'driver: finished trip leaves active list');
 
     // Hospital marks bed ready -> kiosk shows it
