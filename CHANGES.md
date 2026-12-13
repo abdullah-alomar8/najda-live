@@ -87,6 +87,6 @@ The start screen shows the Green Dome, minarets, courtyard umbrellas and striped
 4. Open the site 2 to 3 minutes early so it can wake up.
 5. Set the hospital tablet to **All**.
 
-## Update 5: the arch comes down when you speak
+## Update 5: the arches bow when you speak
 
-Speak to the big microphone in any of the 8 languages. Once the kiosk recognises the language, a striped arch with that language's name comes down from the top, lands with a small bounce, then opens into the kiosk. Tapping a language arch still zooms into it as before.
+Tap the big microphone and speak. The middle arch glows gold while you talk. Once the kiosk recognises the language, all the arches bow, that language's arch bows lowest, and golden light pours out of it, fills the screen and fades into the kiosk. Tapping a language arch still zooms into it as before.
