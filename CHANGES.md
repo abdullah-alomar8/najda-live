@@ -86,3 +86,7 @@ The start screen shows the Green Dome, minarets, courtyard umbrellas and striped
 3. Set your own `DEMO_PIN` in Render. If it is not set, the PIN is `1234`, which anyone can read in the README.
 4. Open the site 2 to 3 minutes early so it can wake up.
 5. Set the hospital tablet to **All**.
+
+## Update 5: the arch comes down when you speak
+
+Speak to the big microphone in any of the 8 languages. Once the kiosk recognises the language, a striped arch with that language's name comes down from the top, lands with a small bounce, then opens into the kiosk. Tapping a language arch still zooms into it as before.
