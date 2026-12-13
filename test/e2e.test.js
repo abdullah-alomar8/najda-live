@@ -123,11 +123,27 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check(await kiosk.evaluate(() => !!$('fch') && !ticked().length), 'next person untouched by the last one');
     await kiosk.evaluate(() => reset()); await kiosk.unroute('**/api/factors');
 
+    // Misunderstood: "Change" goes back with the words still there. Nothing ticked: the button says "None of these".
+    await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'my left knee hurts'); await kiosk.click('#go'); await kiosk.click('#chg');
+    check(await kiosk.isVisible('#said') && await kiosk.inputValue('#said') === 'my left knee hurts' && await kiosk.isHidden('.where'), 'change goes back and keeps the words');
+    await kiosk.click('#go'); check(await kiosk.evaluate(() => where.join()) === 'knee_l', 'side and part ticked again'); await kiosk.click('#whereok');
+    check(await kiosk.innerText('#cont') === 'None of these', 'none button'); await kiosk.click('#fch .chip[data-i="0"]'); check(await kiosk.innerText('#cont') === 'Continue', 'continue once something is ticked');
+    // Nobody there: it asks first, a tap keeps the screen, silence goes back to the start
+    await kiosk.evaluate(() => { idleT = Date.now() - 110000; }); await kiosk.waitForSelector('#still', { timeout: 7000 }).catch(() => check(false, 'no "still there" question')); await kiosk.click('#still .go');
+    check(await kiosk.isVisible('#fch') && !await kiosk.$('#still'), 'a tap keeps the screen'); await kiosk.evaluate(() => { idleT = Date.now() - 130000; });
+    check(await kiosk.waitForSelector('#start', { timeout: 8000 }).then(() => true, () => false), 'goes back to the start'); await wait(1200); await kiosk.evaluate(() => reset());
+
     // The server restarts and forgets: the kiosk tells it again
     await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I fell ' + 'and it hurts '.repeat(60)); await kiosk.click('#go'); await kiosk.click('figure[data-v=b] [data-p=lowerback]'); await kiosk.click('#whereok'); await kiosk.click('#cont'); await kiosk.waitForFunction(() => myId);
     const id1 = await kiosk.evaluate(() => myId); srv.kill(); await wait(500); await start();
     check(await drv.waitForFunction(() => REQ.length === 1 && REQ[0].problem === 'injury' && REQ[0].parts.join() === 'lowerback', null, { timeout: 15000 }).then(() => true, () => false), 'patient is back after a restart, once');
     check(await kiosk.evaluate(i => myId !== i && !sendFail, id1), 'kiosk follows the new request');
+
+    // Driver: the most urgent patient is open on top, the others are short until tapped
+    for (const [problem, urgency] of [['unconscious', 2], ['fever', 0]]) await fetch(BASE + '/api/requests', { method: 'POST', headers: { 'x-pin': PIN, 'content-type': 'application/json' }, body: JSON.stringify({ lang: 'en', words: 'x', problem, urgency, factors: [], hospital: 'Al Haram Hospital', eta: 3 }) });
+    await drv.waitForFunction(() => document.querySelectorAll('#list .rq').length === 3, null, { timeout: 5000 }).catch(() => check(false, 'three orders'));
+    check(await drv.evaluate(() => document.querySelector('#list .rq').classList.contains('u2') && document.querySelectorAll('#list .rq.short').length === 2), 'urgent first, others short');
+    await drv.click('#list .rq.short >> nth=1'); check(await drv.evaluate(() => document.querySelectorAll('#list .go').length === 1 && !document.querySelectorAll('#list .rq')[2].classList.contains('short')), 'tapping opens an order');
 
     // Server down: kiosk shows offline message instead of pretending
     srv.kill(); await wait(300);
