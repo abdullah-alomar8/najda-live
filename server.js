@@ -25,20 +25,21 @@ const okPin = (req, url) => (req.headers['x-pin'] || url.searchParams.get('pin')
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
-    let b = '';
-    req.on('data', c => { b += c; if (b.length > 10000) { reject(new Error('too big')); req.destroy(); } });
-    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch (e) { reject(e); } });
+    const parts = []; let size = 0; // joined as bytes: a letter can be split between two pieces
+    req.on('data', c => { size += c.length; if (size > 10000) reject(new Error('too big')); else parts.push(c); });
+    req.on('end', () => { try { const b = JSON.parse(Buffer.concat(parts).toString() || '{}'); if (!b || typeof b !== 'object') throw new Error('not an object'); resolve(b); } catch (e) { reject(e); } });
+    req.on('error', reject); req.on('close', () => reject(new Error('cut off')));
   });
 }
 
 // Validate a kiosk request; returns a clean record or null.
 function clean(b) {
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
-  if (!LANGS.includes(b.lang) || typeof b.words !== 'string' || b.words.length > 500 || !/^[a-z]{2,20}$/.test(b.problem || '') ||
+  if (!LANGS.includes(b.lang) || typeof b.words !== 'string' || b.words.length > 500 || !b.words.trim() || !PROBLEMS.includes(b.problem) ||
     !int(b.urgency, 0, 2) || !Array.isArray(b.factors) || b.factors.length > 9 || !b.factors.every(f => int(f, 0, 8)) ||
     !HOSPITALS.includes(b.hospital) || !int(b.eta, 1, 60)) return null;
-  return { id: crypto.randomUUID().slice(0, 8), created: Date.now(), lang: b.lang, words: b.words, problem: b.problem, urgency: b.urgency,
-    topic: typeof b.topic === 'string' ? b.topic.slice(0, 80) : '', factors: b.factors, hospital: b.hospital, eta: b.eta, status: 'new', ready: false, times: {} };
+  return { key: /^[\w-]{8,40}$/.test(b.key) ? b.key : '', id: crypto.randomUUID().slice(0, 8), created: Date.now(), lang: b.lang, words: b.words, problem: b.problem, urgency: b.urgency,
+    topic: typeof b.topic === 'string' ? b.topic.slice(0, 80) : '', factors: [...new Set(b.factors)], hospital: b.hospital, eta: b.eta, status: 'new', ready: false, times: {} };
 }
 
 // Speech to text: the kiosk sends the recording here and the server passes it to a speech service.
@@ -50,7 +51,8 @@ const SPOKEN = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id
 // Languages people here speak that sound close to one of ours -> the closest one
 const NEAR = { pan: 'ur', pnb: 'ur', snd: 'ur', punjabi: 'ur', sindhi: 'ur', aze: 'tr', azerbaijani: 'tr', tgk: 'fa', tajik: 'fa', jav: 'id', javanese: 'id', nep: 'hi', mar: 'hi', nepali: 'hi', marathi: 'hi', asm: 'bn', assamese: 'bn' };
 // The kiosk's own problem matcher and language check: a transcript that makes medical sense is probably in the right language.
-const { match, det } = vm.runInNewContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8') + ';({ match, det })', { cur: 'en' });
+const { match, det, C } = vm.runInNewContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8') + ';({ match, det, C })', { cur: 'en' });
+const PROBLEMS = [...C].map(c => c.k);
 
 const SCRIPT = { en: /[a-z]/i, id: /[a-z]/i, tr: /[a-z]/i, ar: /[\u0600-\u06ff]/, fa: /[\u0600-\u06ff]/, ur: /[\u0600-\u06ff]/, hi: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/ };
 
@@ -150,7 +152,10 @@ const FACTOR_WORDS = [
 const NFC = re => new RegExp(re.source.normalize('NFC').replace(/\u09af\u09bc/g, '\u09df').replace(/\u0921\u093c/g, '\u095c'));
 const FACTORS = FACTOR_WORDS.map(NFC);
 const plain = t => t.normalize('NFC').toLowerCase().replace(/[٠-٩۰-۹०-९০-৯]/g, c => { const n = c.charCodeAt(0); return n - [0x9e6, 0x966, 0x6f0, 0x660].find(z => n >= z); }).replace(/\u09af\u09bc/g, '\u09df').replace(/\u0921\u093c/g, '\u095c');
-const factorsOf = t => FACTORS.map((re, i) => (re.test(plain(t)) ? i : -1)).filter(i => i >= 0);
+// "I don't have diabetes, but I take blood thinners": read it piece by piece and skip the pieces that say no (an age always counts).
+const PIECES = /[.,;!?،؛؟۔।\n]+|\b(?:but|and|tapi|dan|ama|fakat|ve)\b| (?:لكن|ولكن|ولی|اما|و|لیکن|مگر|اور|लेकिन|और|কিন্তু|আর|এবং) /;
+const NO = /\b(?:no|not|never|without|don'?t|doesn'?t|haven'?t|tidak|bukan|tanpa|gak|nggak|yok|de\u011fil|hayır|kullanmıyorum)\b| (?:لا|ليس|ليست|لست|مش|مو|بدون|ما عندي|ما عنده|نہیں|नहीं|নেই|নাই|না) |ندار|نیست/;
+const factorsOf = t => { const said = plain(t).replace(/’/g, "'").split(PIECES).map(s => ' ' + s.trim() + ' '); return FACTORS.map((re, i) => (said.some(s => re.test(s) && (i === 8 || !NO.test(s))) ? i : -1)).filter(i => i >= 0); };
 
 // Words the kiosk does not know: read them in English, and if that is not enough, search MedlinePlus
 // (US National Library of Medicine, free, no key) for the health topic they are about. Only the key words are sent.
@@ -193,7 +198,12 @@ function serveFile(res, pathname) {
   });
 }
 
-http.createServer(async (req, res) => {
+http.createServer((req, res) => handle(req, res).catch(e => { // one bad message must never stop the server
+  console.log('bad request:', e.message);
+  if (!res.headersSent) send(res, 400, { error: 'bad request' }); else res.end();
+})).listen(PORT, () => console.log(`Najda Live on http://localhost:${PORT}  (driver: /driver, hospital: /hospital, PIN ${PIN === '1234' ? '1234 (default)' : 'set'})`));
+
+async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   if (!p.startsWith('/api/') && p !== '/events') return serveFile(res, p);
@@ -202,7 +212,7 @@ http.createServer(async (req, res) => {
   if (p === '/events') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     res.write(`event: state\ndata: ${state()}\n\n`); // full state so late joiners catch up
-    const beat = setInterval(() => res.write(': ping\n\n'), 25000); // keeps proxies (Render) from closing the stream
+    const beat = setInterval(() => res.write('event: ping\ndata: 1\n\n'), 25000); // keeps proxies (Render) from closing the stream and tells the screens it is alive
     clients.add(res);
     req.on('close', () => { clearInterval(beat); clients.delete(res); });
     return;
@@ -216,7 +226,14 @@ http.createServer(async (req, res) => {
   if (p === '/api/requests' && req.method === 'POST') {
     const r = clean(body);
     if (!r) return send(res, 400, { error: 'invalid request' });
-    requests = [r, ...requests].slice(0, 50);
+    const twin = r.key && requests.find(x => x.key === r.key); // the kiosk sends again when an answer got lost
+    if (twin) return send(res, 200, { id: twin.id });
+    requests = [r, ...requests];
+    while (requests.length > 50) { // forget finished trips first, never a waiting patient (until 200)
+      const old = requests.findLastIndex(x => x.status === 'arrived');
+      if (old < 0 && requests.length <= 200) break;
+      requests.splice(old < 0 ? requests.length - 1 : old, 1);
+    }
     broadcast();
     send(res, 200, { id: r.id });
     // Translate the pilgrim's words for the driver (Arabic) and the hospital (English), then update everyone.
@@ -241,4 +258,4 @@ http.createServer(async (req, res) => {
     return send(res, 200, { ok: true });
   }
   send(res, 404, { error: 'not found' });
-}).listen(PORT, () => console.log(`Najda Live on http://localhost:${PORT}  (driver: /driver, hospital: /hospital, PIN ${PIN === '1234' ? '1234 (default)' : 'set'})`));
+}

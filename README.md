@@ -10,7 +10,7 @@ Three screens that talk to each other in real time:
 
 The pilgrim speaks or types at the kiosk. The driver phone beeps and reads the request out in Arabic. The hospital sees the full briefing. Every step (accepted, picked up, arrived, bed ready) shows up live on the kiosk in the pilgrim's language.
 
-Uses plain Node 20 with no packages to install. Requests are kept in memory and cleared on restart (the last 50 are kept).
+Uses plain Node 20 with no packages to install. Requests are kept in memory and cleared on restart (about 50 are kept, and finished trips are dropped first).
 
 Independent student project. Not affiliated with the Ministry of Health or any health app. Simulation with sample data.
 

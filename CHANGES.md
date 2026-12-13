@@ -1,6 +1,29 @@
-# What changed (12 December 2026)
+# What changed (12 and 13 December 2026)
 
 A plain-English summary. The newest update is first.
+
+## Update 3: bug hunt (13 December)
+
+### Server
+- Six kinds of broken message could stop the whole server and wipe every request. Three of them did not need the PIN. They are now refused.
+- A waiting patient is never pushed off the list by newer ones. Finished trips make room first.
+- Arabic and other non-English text can no longer be garbled when a message arrives in pieces.
+
+### Understanding
+- When someone names two problems, the more dangerous one wins. "Chest pain and nausea" used to be sent as a stomach problem.
+- Words hidden in other words no longer count. "Where is the Haram gate" was read as heat illness.
+- Many missing everyday phrases were added: "fainted", "hit her head", "I broke my arm", "دوخة", "غثيان", "لا يستجيب".
+- "I don't have diabetes" no longer ticks diabetes.
+- `test/tricky.js` holds about 200 such sentences and runs with the server test.
+
+### Kiosk, driver and hospital
+- The kiosk only says "help is coming" after the server has the request. If sending fails it says so, keeps trying, and the same request never arrives twice.
+- If the server restarts, the kiosk sends its current patient again.
+- A late voice answer from one person can no longer tick boxes for the next person.
+- Changing the language redraws the question and the result.
+- Missing hospital units are named in the person's language.
+- Screens notice a dead connection within about a minute and reconnect.
+- The on-screen note now says that online services process the voice and that the driver and hospitals see the request.
 
 ## Update 2: voice and the new kiosk
 
