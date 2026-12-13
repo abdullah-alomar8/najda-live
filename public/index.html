@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Najda kiosk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E7A4E'/%3E%3Cpath d='M32 17v30M17 32h30' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#063D28"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="kiosk.css">
@@ -13,6 +15,7 @@
 <section id="start" dir="ltr" role="main" aria-label="Najda">
 <div class="strip">Simulation · Independent student project, not a government service · محاكاة · مشروع طلابي مستقل وليس خدمة حكومية</div>
 <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b lang="ar">نجدة</b><em>Najda</em></span></div>
+<button id="full" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <svg class="sky" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
 <defs>
 <g id="moon"><path d="M0-9a9 9 0 1 0 8 13A7.500 7.500 0 1 1 0-9z"/></g>
@@ -39,6 +42,7 @@
 </div>
 <div class="floor"><p id="vnote" hidden>Voice is off: the server has no speech key · <span lang="ar">الصوت متوقف</span></p></div>
 </section>
+<p id="net" role="status" hidden><span lang="ar">لا يوجد اتصال بالخادم</span> · No connection to the server</p>
 <div id="app">
 <header><div class="bar"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda</div><span class="gate"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="gt">Gate 21</span></span><select id="lang" aria-label="Language"></select><button id="big" aria-pressed="false" aria-label="Larger text">A<span>+</span></button></div></header>
 <main>
@@ -48,9 +52,9 @@
 <h2 id="ask">What happened?</h2>
 <p class="mut" id="sub" style="margin:0">Say or type what happened. A cart will come to this gate.</p>
 <div class="say"><div class="mic-wrap arch"><button id="mic" aria-labelledby="micl"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="micl">Tap and speak</span></div>
-<div class="type"><textarea id="said" dir="auto" maxlength="500" placeholder="Or type here"></textarea>
+<div class="type"><button class="ghost" id="point"></button>
+<textarea id="said" dir="auto" maxlength="500" placeholder="Or type here"></textarea>
 <div class="chips" id="chips"></div>
-<button class="ghost" id="point"></button>
 <button class="go" id="go">Send help</button></div></div>
 </section>
 <div id="out"></div>
@@ -110,7 +114,7 @@ if(r.choices)return showPicks(r.choices);if(!r.lang)return nudge();go1(r)},tapUI
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;poke();if(mr||rec)cancelListen();stopVoice();draw();
-if($("trk"))show();else if($("figs")){cancelListen();voiceMode=false;askWhere()}else if($("fch")){var on=ticked();cancelListen();voiceMode=false;ask();on.forEach(function(i){document.querySelector('#fch .chip[data-i="'+i+'"]').classList.add("on")})}};
+if($("trk"))show();else if($("figs")){cancelListen();voiceMode=false;askWhere()}else if($("fch")){var on=ticked();cancelListen();voiceMode=false;ask();on.forEach(function(i){document.querySelector('#fch .chip[data-i="'+i+'"]').classList.add("on")});askUI()}};
 function ticked(){return Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i})}
 function reset(){unbow();topic="";where=[];pointed=false;clearTimeout(whereT);hit=null;sttLang=null;R=null;myId=null;sendFail=false;clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("start").inert=false;$("start").classList.remove("leaving");$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
@@ -170,7 +174,7 @@ function speak(x,clip,then){stopVoice();if(!clip)return tts(x,then);var my=vid,f
 
 // Voice in: Chrome speech recognition in the chosen language (needs https or localhost). Tap again to stop.
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,hit=null,said="";
-function warn(t){$("out").innerHTML='<div class="warnbox" dir="auto">'+t+'</div>'}
+function warn(t){$("out").innerHTML='<div class="warnbox" dir="auto">'+t+'</div>';var r=$("out").getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)scrollTo({top:0,behavior:still.matches?"auto":"smooth"})}
 function micUI(on){$("mic").classList.toggle("on",on);$("micl").textContent=on?T("micOn"):T("mic")}
 // Voice in: record here, the server turns it into text. Without a speech key there, Chrome's own recognition if it has one.
 var MICOFF='<span lang="ar" dir="rtl">الميكروفون مغلق. اسمح به من شريط العنوان.</span> <span>The microphone is blocked. Allow it in the address bar.</span>';
@@ -224,11 +228,14 @@ next()}
 // Where does it hurt? Tap the body picture, or say it. What the words already named pulses, or is ticked when side and part are both clear.
 var WHERE={pain:1,injury:1,fracture:1,burn:1},where=[],pointed=false,whereT=0;
 function W(k){return BODY.T[cur][k]}
-function askWhere(fresh){$("go").hidden=true;var g=pointed?{hint:[],pick:[],view:"f"}:BODY.guess(said);if(fresh)where=g.pick.slice();
+// Where the person is in the questions, and a way back when Najda misunderstood.
+function stepBar(n){var all=WHERE[hit.k]||where.length||pointed?3:2;if(all===2&&n===3)n=2;return'<div class="steps" aria-hidden="true">'+"<i></i>".repeat(all).replace(/<i>/g,function(){return n-->0?'<i class="on">':"<i>"})+"</div>"}
+function back(){clearTimeout(whereT);cancelListen();stopVoice();voiceMode=false;pointed=false;where=[];hit=null;topic="";$("out").innerHTML="";$("desc").hidden=false;$("go").hidden=false;scrollTo(0,0);$("said").focus({preventScroll:true})}
+function askWhere(fresh){$("desc").hidden=true;var g=pointed?{hint:[],pick:[],view:"f"}:BODY.guess(said);if(fresh)where=g.pick.slice();
 var fig=function(v){return'<figure class="'+(v===g.view?"show":"")+'" data-v="'+v+'">'+BODY.svg(v,where,g.hint,cur)+'<span class="sd a" dir="auto">'+W(v==="f"?"r":"l")+'</span><span class="sd z" dir="auto">'+W(v==="f"?"l":"r")+'</span><figcaption>'+W(v)+'</figcaption></figure>'};
-$("out").innerHTML='<section class="card where"><div class="wt">'+(pointed?"":'<p class="mut" dir="auto">'+T("s1")+": <b>"+tl(hit)+"</b></p>")+'<h2 dir="auto">'+W("q")+'</h2><p class="mut" dir="auto">'+W("sub")+'</p><p class="ear" id="ear" hidden>'+I.mic+"<span>"+T("micOn").split("…")[0]+'…</span></p><div class="chips" id="wl" aria-live="polite"></div><button class="go" id="whereok"></button></div>'+
+$("out").innerHTML='<section class="card where"><div class="wt">'+'<div class="got">'+stepBar(2)+(pointed?"<span></span>":'<p class="mut" dir="auto">'+T("s1")+": <b>"+tl(hit)+"</b></p>")+'<button class="ghost" id="chg" dir="auto">'+I.back+KX.change[LANGS.indexOf(cur)]+"</button></div>"+'<h2 dir="auto">'+W("q")+'</h2><p class="mut" dir="auto">'+W("sub")+'</p><p class="ear" id="ear" hidden>'+I.mic+"<span>"+T("micOn").split("…")[0]+'…</span></p><div class="chips" id="wl" aria-live="polite"></div><button class="go" id="whereok"></button></div>'+
 '<div class="figs" id="figs" dir="ltr"><div class="vw" role="group">'+["f","b"].map(function(v){return'<button data-v="'+v+'" class="'+(v===g.view?"on":"")+'">'+W(v)+"</button>"}).join("")+"</div>"+fig("f")+fig("b")+"</div></section>";
-var box=$("figs"),here=function(){return $("figs")===box};whereUI();$("whereok").onclick=whereDone;
+var box=$("figs"),here=function(){return $("figs")===box};whereUI();$("whereok").onclick=whereDone;$("chg").onclick=back;
 $("wl").onclick=function(e){var b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)};
 box.onclick=function(e){var v=e.target.closest(".vw button");if(v)return box.querySelectorAll("[data-v]").forEach(function(x){x.classList.toggle(x.tagName==="BUTTON"?"on":"show",x.dataset.v===v.dataset.v)});
 var p=e.target.closest("[data-p]")||nearest(e);if(p){pick(p.dataset.p);if(e.detail&&document.activeElement!==document.body)document.activeElement.blur()}};
@@ -244,20 +251,21 @@ function whereUI(){var b=$("figs");b.querySelectorAll("[data-p]").forEach(functi
 $("wl").innerHTML=where.length?where.map(function(p){return'<button class="chip on" data-p="'+p+'" dir="auto">'+BODY.name(p,cur)+'<span aria-hidden="true">✕</span></button>'}).join(""):'<span class="mut" dir="auto">'+W("none")+"</span>";
 $("whereok").textContent=where.length?G[cur].q[1]:W("skip")}
 function whereDone(){clearTimeout(whereT);if(!$("figs"))return;cancelListen();stopVoice();var any=function(){return Array.prototype.some.call(arguments,function(p){return where.indexOf(p)>-1})};
-if(pointed&&!where.length){pointed=false;$("out").innerHTML="";$("go").hidden=false;scrollTo({top:0,behavior:"smooth"});return}
+if(pointed&&!where.length)return back();
 // The picture can show something more dangerous than the words did.
 if(hit.k==="pain")hit=kind(any("chest")?"cardiac":any("head","headback")?"headache":any("belly")?"stomach":"pain");else if((hit.k==="injury"||hit.k==="fracture")&&any("head","headback"))hit=kind("headinjury");
 if(pointed)said=W("at")+": "+BODY.names(where,cur);ask()}
 $("point").onclick=function(){cancelListen();stopVoice();voiceMode=false;T1=Date.now();auto=false;topic="";hit=kind("pain");pointed=true;said="";askWhere(true)};
-function ask(){$("go").hidden=true;var h='<section class="card askq"><p class="mut" id="got" dir="auto">'+T("s1")+': <b>'+tl(hit)+'</b><span id="topic"></span></p><h2 dir="auto">'+G[cur].q[0]+'</h2><div class="chips pics" id="fch">';
+function askUI(){if($("cont"))$("cont").textContent=ticked().length?G[cur].q[1]:KX.none[LANGS.indexOf(cur)]}
+function ask(){$("desc").hidden=true;var h='<section class="card askq">'+'<div class="got">'+stepBar(3)+(false?"<span></span>":'<p class="mut" id="got" dir="auto">'+T("s1")+": <b>"+tl(hit)+"</b><span id='topic'></span></p>")+'<button class="ghost" id="chg" dir="auto">'+I.back+KX.change[LANGS.indexOf(cur)]+"</button></div>"+'<h2 dir="auto">'+G[cur].q[0]+'</h2><div class="chips pics" id="fch">';
 G[cur].ft.forEach(function(t,i){h+='<button class="chip" data-i="'+i+'" dir="auto"><span class="ck">'+I.ok+'</span><svg viewBox="0 0 24 24" aria-hidden="true">'+FI[i]+'</svg><span>'+t+'</span></button>'});
 $("out").innerHTML=h+'</div><button class="go" id="cont" dir="auto">'+G[cur].q[1]+'</button></section>';
-$("fch").onclick=function(e){var b=e.target.closest(".chip");if(b)b.classList.toggle("on")};
+$("fch").onclick=function(e){var b=e.target.closest(".chip");if(b)b.classList.toggle("on");askUI()};askUI();$("chg").onclick=back;
 if(topic){var tp0=topic,put=function(t){if($("topic")&&topic===tp0)$("topic").textContent=" ("+t+")"};put(topic);if(cur!=="en")Live.translate(topic,cur,"en").then(function(t){if(t)put(t)})}
 $("cont").onclick=finish;$("out").scrollIntoView({behavior:"smooth",block:"start"});
 var box=$("fch"),here=function(){return $("fch")===box}; // still this person's question: a late answer must not touch the next one's
 if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){if(here())hear(function(r){if(!here())return;if(!r)return finish();
-Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){if(!here())return;d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});
+Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){if(!here())return;d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});askUI();
 // Time to read the ticked answers; touching one means "let me fix it", so wait for Continue.
 var go=setTimeout(function(){if(here())finish()},3500);$("fch").addEventListener("pointerdown",function(){clearTimeout(go)})}).catch(function(){if(here())finish()})},function(st){if(!$("cont"))return;$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"},cur)})}
 function step(ic,title,body,cls){return'<section class="card st '+cls+'"><div class="ic">'+ic+'</div><div><h3>'+title+'</h3>'+body+'</div></section>'}
@@ -282,15 +290,15 @@ if(has(6))fl+=" Blood thinners: bleeding risk.";if(has(7))fl+=" Ask about medici
 $("out").innerHTML='<section class="card hero lv'+lv+'" id="trk"><div class="hx"><p class="hl" id="hl" role="status" dir="auto"></p><p class="hm" id="hm"><b>'+eta+'</b> '+W("min")+'</p><p class="hs" id="hs" dir="auto">'+T("cart")(eta)+'</p>'+(lv==2?'<p class="hc" dir="auto">'+I.phone+T("call")+'</p>':"")+'</div>'+TRIP+
 '<ol class="trk" aria-label="'+LIVE[cur].title+'">'+["sent","accepted","picked_up","arrived","ready"].map(function(k){return'<li data-s="'+k+'" dir="auto">'+LIVE[cur][k]+'</li>'}).join("")+'</ol></section>'+
 step(I.aid,T("s4"),'<p class="tip" dir="auto">'+tp(hit)+'</p><p class="sm" dir="auto" style="margin:0">'+T("src")+'</p>',"s4")+
-step(I.ok,T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[R.lang].n+(R.auto?" ✓":"")+'</span></div>'+(R.parts.length?'<div class="spot">'+BODY.pic(R.parts,cur)+'<p dir="auto"><span>'+W("at")+'</span><b>'+BODY.names(R.parts,cur)+'</b></p></div>':""),"s1 lv"+lv)+
+'<div class="acts"><button class="ghost" id="rep">'+I.play+T("rep")+'</button><button class="ghost" id="again">'+I.back+T("again")+'</button></div>'+
+step(I.ok,T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[R.lang].n+(R.auto?" ✓":"")+'</span></div>'+(R.parts.length?'<div class="spot">'+BODY.pic(R.parts,cur)+'<p dir="auto"><span>'+W("at")+'</span><b>'+BODY.names(R.parts,cur)+'</b></p></div>':""),"s1")+
 (sendFail?"":step(I.hosp,T("s3"),'<p class="big">'+T("best")(hn(best.n,cur))+'</p>'+rows+
-'<div class="brief"><b>'+T("sent")(hn(best.n,cur))+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[R.lang]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+(R.parts.length?" Pain shown at: "+BODY.names(R.parts,"en")+".":"")+(R.pointed?" Tapped on the body picture, no words given.":" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”.")+(R.lang==="en"?"":" Please have a translator ready.")+"</p></div>","s3"))+
-'<div class="acts"><button class="ghost" id="rep">'+I.play+T("rep")+'</button><button class="ghost" id="again">'+I.back+T("again")+'</button></div>';
+'<div class="brief"><b>'+T("sent")(hn(best.n,cur))+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[R.lang]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+(R.parts.length?" Pain shown at: "+BODY.names(R.parts,"en")+".":"")+(R.pointed?" Tapped on the body picture, no words given.":" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”.")+(R.lang==="en"?"":" Please have a translator ready.")+"</p></div>","s3"));
 drawTrk();$("rep").onclick=sayResult;$("again").onclick=walkOut}
 // The trip as a picture: the cart drives to the gate, picks the person up, then goes on to the hospital.
 var TRIP='<svg class="trip" viewBox="0 0 640 170" aria-hidden="true"><path class="t1" d="M0 150h640"/><path class="t2" d="M0 158h640"/><g class="tg" transform="translate(300 40)"><path class="st" d="M0 110V45a45 45 0 0 1 90 0v65H76V45a31 31 0 0 0-62 0v65z"/><path class="sd" d="M4 26l14 7M18 8l10 12M45 0v14M72 8 62 20M86 26l-14 7"/><path class="dr" d="M14 110V45a31 31 0 0 1 62 0v65z"/></g><g class="th" transform="translate(522 42)"><path class="hb" d="M0 108V30h96v78z"/><path class="hb" d="M26 30V6h44v24z"/><path class="hw" d="M12 44h14v14H12zM41 44h14v14H41zM70 44h14v14H70zM12 70h14v14H12zM70 70h14v14H70zM38 108V74h20v34z"/><path class="hp" d="M48 10v16M40 18h16"/></g><g class="cart"><g class="bob"><path class="cb" d="M6 20h62l14 22v14H2V38h14V20z"/><path class="cr" d="M0 8h72v7H0zM10 15v24M58 15l6 22"/><path class="cp" d="M30 24h6v8h-6z"/><circle cx="33" cy="24" r="6" class="cp rider"/><circle cx="18" cy="58" r="9" class="cw"/><circle cx="66" cy="58" r="9" class="cw"/></g></g></svg>';
 // Live tracker: this kiosk's request as the driver and hospital update it.
-var REQ=[],myId=null,sendFail=false;
+var REQ=[],myId=null,sendFail=false,netT=0;
 function drawTrk(){var el=$("trk");if(!el||!R)return;var L=LIVE[cur],r=REQ.filter(function(x){return x.id===myId})[0],at=r?STEPS.indexOf(r.status):-1;
 var done={sent:!!r,accepted:at>=0,picked_up:at>=1,arrived:at===2,ready:r&&r.ready};
 el.querySelectorAll(".trk li").forEach(function(li){li.classList.toggle("on",!!done[li.dataset.s])});
@@ -300,7 +308,7 @@ var t=sendFail?L.off:!myId?W("sending"):at===2?(done.ready?L.ready:L.arrived):at
 $("hm").hidden=$("hs").hidden=sendFail||!myId||at>0}
 Live.connect(function(s){REQ=s.requests;var r=myId&&REQ.filter(function(x){return x.id===myId})[0];if(r&&r.status==="arrived")R.over=true;
 if(R&&myId&&!r&&!R.over){myId=null;sendReq(R,0)} // the server restarted and forgot this patient: tell it again
-drawTrk()});
+drawTrk()},function(on){clearTimeout(netT);if(on)$("net").hidden=true;else netT=setTimeout(function(){$("net").hidden=false},6000)});
 // Connect devices: QR codes for the driver phone and hospital tablet.
 $("qr").innerHTML=[["Driver phone","/driver"],["Hospital tablet","/hospital"]].map(function(x){var u=location.origin+x[1],q=qrcode(0,"M");q.addData(u);q.make();
 return'<figure>'+q.createSvgTag({cellSize:4,margin:2,scalable:true})+'<figcaption><b>'+x[0]+'</b><br><a href="'+u+'">'+esc(u)+'</a></figcaption></figure>'}).join("");
@@ -313,8 +321,10 @@ var show=function(){box.hidden=false;box.value=csv;box.select();$("csvok").textC
 if(navigator.clipboard)navigator.clipboard.writeText(csv).then(function(){$("csvok").textContent="Copied "+LOG.length+" rows."},show);else show()};
 
 // Kiosk idle reset: back to the start screen after 2 min untouched (not while listening or speaking).
-var idleT=0;function waiting(){var r=REQ.filter(function(x){return x.id===myId})[0];return r&&STEPS.indexOf(r.status)<1&&Date.now()-idleT<900000}function poke(){idleT=Date.now()}["pointerdown","keydown","input"].forEach(function(e){document.addEventListener(e,poke,true)});
-setInterval(function(){if($("app").style.display!=="none"&&$("start").style.display==="none"&&!mr&&!(typeof rec!=="undefined"&&rec)&&player.paused&&!waiting()&&Date.now()-idleT>120000)walkOut()},5000);
+var idleT=0;function waiting(){var r=REQ.filter(function(x){return x.id===myId})[0];return r&&STEPS.indexOf(r.status)<1&&Date.now()-idleT<900000}function poke(){idleT=Date.now();var s=$("still");if(s)s.remove()}["pointerdown","keydown","input"].forEach(function(e){document.addEventListener(e,poke,true)});
+setInterval(function(){if($("app").style.display!=="none"&&$("start").style.display==="none"&&!mr&&!(typeof rec!=="undefined"&&rec)&&player.paused&&!waiting()){var t=Date.now()-idleT;if(t>120000){poke();walkOut()}else if(t>100000&&!$("still")){var d=document.createElement("div"),i=LANGS.indexOf(cur);d.id="still";d.setAttribute("role","alert");d.innerHTML='<b dir="auto">'+KX.still[i]+'</b><button class="go">'+KX.stay[i]+"</button>";document.body.appendChild(d)}}},5000);
+// Full screen for the kiosk laptop.
+if(document.documentElement.requestFullscreen){var fs=function(){$("full").hidden=!!document.fullscreenElement||innerWidth<900};fs();addEventListener("resize",fs);document.addEventListener("fullscreenchange",fs);$("full").onclick=function(){document.documentElement.requestFullscreen().catch(function(){})}}
 
 // Larger text for older pilgrims; cleared on reset so the next person starts normal.
 function setBig(on){document.documentElement.classList.toggle("big",on);$("big").setAttribute("aria-pressed",on)}

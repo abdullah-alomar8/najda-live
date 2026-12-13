@@ -70,10 +70,22 @@ var Live = (function () {
   var ac = null;
   function unlock() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
   document.addEventListener("pointerdown", unlock);
-  function beep() {
+  // Keep the screen on while the page is open (the phone and the tablet would otherwise go dark between patients).
+  function awake() { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} }
+  document.addEventListener("visibilitychange", awake); document.addEventListener("pointerdown", awake, { once: true }); awake();
+  // Browsers keep a page silent until it is touched once: show that, so nobody misses a patient.
+  function soundBar(text) {
+    var b = document.createElement("button"); b.className = "soundbar"; b.textContent = text; var m = document.querySelector("main"); m.insertBefore(b, m.firstChild);
+    document.addEventListener("pointerdown", function () { b.remove(); }, { once: true });
+  }
+  function toast(text) {
+    var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "alert"); t.textContent = text; document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 5000);
+  }
+  function beep(urgent) {
     try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
     if (!ac) return;
-    [880, 660].forEach(function (f, i) {
+    (urgent ? [880, 660, 880, 660, 880] : [880, 660]).forEach(function (f, i) {
       var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.22;
       o.frequency.value = f; o.connect(g); g.connect(ac.destination);
       g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
@@ -128,5 +140,5 @@ var Live = (function () {
     });
   }
 
-  return { api: api, connect: connect, beep: beep, chime: chime, upload: upload, sound: sound, fillWords: fillWords, translate: translate };
+  return { api: api, connect: connect, beep: beep, chime: chime, soundBar: soundBar, toast: toast, upload: upload, sound: sound, fillWords: fillWords, translate: translate };
 })();

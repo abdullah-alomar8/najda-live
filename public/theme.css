@@ -74,9 +74,9 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 /* Tags */
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:20px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--raised);color:var(--ink2);white-space:nowrap}
 .tag svg{width:14px;height:14px}
-.u0{--c:var(--warn)}.u1{--c:#E04F16}.u2{--c:var(--err)}
-.tag.u0{background:var(--warn-soft);color:var(--warn-ink)}
-.tag.u1{background:var(--err-soft);color:var(--err-ink)}
+.u0{--c:var(--brand)}.u1{--c:#E08A00}.u2{--c:var(--err)}
+.tag.u0{background:var(--brand-soft);color:var(--brand-ink)}
+.tag.u1{background:var(--warn-soft);color:var(--warn-ink)}
 .tag.u2{background:var(--err);color:#fff}
 
 /* Alerts */
@@ -114,3 +114,9 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .spot .bp{stroke:var(--raised)}
 /* Striped stone edge under every header */
 .topbar{border-bottom:0;padding-bottom:5px;background:repeating-linear-gradient(90deg,#EADFCB 0 22px,#4B5350 22px 44px) 0 100%/100% 5px no-repeat,var(--surface)}
+.soundbar{width:100%;min-height:56px;flex:none;border:0;border-radius:999px;background:var(--gold);color:#2A1F0A;font-size:17px;font-weight:600;animation:enter .4s var(--ease)}
+.toast{position:fixed;inset:auto 16px calc(90px + env(safe-area-inset-bottom,0px));z-index:60;margin:0 auto;width:fit-content;max-width:min(520px,calc(100% - 32px));padding:14px 22px;border-radius:16px;background:#1B2A24;color:#fff;font-weight:500;box-shadow:0 12px 32px rgba(0,0,0,.3);animation:enter .3s var(--ease)}
+/* Nobody waiting: an empty arch */
+.empty{position:relative;isolation:isolate;container-type:inline-size;width:min(300px,80vw);min-height:360px;margin:24px auto 0;padding:130px 44px 30px;color:rgba(255,255,255,.92);font-size:16px}.empty b{color:#fff}
+.empty::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:50cqw 50cqw 0 0;background:linear-gradient(90deg,#D3C3A7,#EADFCB 12%,#EADFCB 88%,#BCA884) 0 50cqw/100% 100% no-repeat,repeating-conic-gradient(from -90deg at 50% 50cqw,#F8F2E5 0 12deg,#4B5350 12deg 24deg)}
+.empty::after{content:"";position:absolute;inset:26px 26px 0;z-index:-1;border-radius:50cqw 50cqw 0 0;background:var(--star),radial-gradient(80% 50% at 50% 30%,#12724B,#063D28 75%);box-shadow:inset 0 0 0 2px #D9A441}

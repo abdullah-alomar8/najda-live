@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Najda · Hospital</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E7A4E'/%3E%3Cpath d='M32 17v30M17 32h30' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#063D28"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="hospital.css">
@@ -29,13 +31,14 @@ var C2={};C.forEach(function(c){C2[c.k]=c});
 function seg(){$("seg").innerHTML=[{n:"All",s:"All"}].concat(H).map(function(x){var h=x.n;return'<button class="'+(h===mine?"on":"")+'" data-h="'+h+'" aria-pressed="'+(h===mine)+'">'+x.s+'</button>'}).join("")}
 $("seg").onclick=function(e){var b=e.target.closest("button");if(!b)return;mine=b.dataset.h;localStorage.setItem(KEY,mine);seg();draw()};
 $("oth").onclick=function(){$("seg").querySelector('[data-h="All"]').click()};
+function ago(t){var m=Math.floor((Date.now()-t)/60000);return m<1?"just now":m+" min ago"}
 function hm(t){return t?new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}
 function card(r){
   var d=document.createElement("section");d.className="card rq u"+r.urgency;d.dataset.id=r.id;
   var fac=r.factors.map(function(i){return FK[i]}).join(", ")||"None reported",flags=[];
   if(r.factors.indexOf(6)>-1)flags.push("Blood thinners: bleeding risk");if(r.factors.indexOf(7)>-1)flags.push("Medicine allergy: ask before giving drugs");if(r.factors.indexOf(5)>-1)flags.push("Pregnant");
   var at=ORDER.indexOf(r.status);
-  d.innerHTML='<div class="top"><span class="tag u'+r.urgency+'">'+LV[r.urgency]+' urgency</span><span class="to">'+r.hospital+' · received '+hm(r.created)+'</span></div>'+
+  d.innerHTML='<div class="top"><span class="tag u'+r.urgency+'">'+LV[r.urgency]+' urgency</span><span class="to">'+r.hospital+' · <b>'+ago(r.created)+'</b></span></div>'+
   '<h2>'+(C2[r.problem]?C2[r.problem].t:'Other')+'</h2>'+(r.topic?'<p class="topic" style="margin:0">Possible topic: <b></b> (MedlinePlus search, not a diagnosis)</p>':'')+
   '<dl><dt>Language</dt><dd>'+LNAME[r.lang]+(r.lang==="en"?"":" · translator needed")+'</dd><dt>Health factors</dt><dd>'+fac+'</dd>'+'<dt>Pickup</dt><dd>Gate 21 · cart ETA to gate '+r.eta+' min</dd></dl>'+
   (flags.length?'<div class="alert" role="note"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>'+flags.join(" · ")+'</span></div>':"")+
@@ -50,6 +53,7 @@ function card(r){
 function draw(){
   Live.fillWords(REQ,"en",draw);
   var list=REQ.filter(function(r){return mine==="All"||r.hospital===mine}).sort(function(a,b){return b.urgency-a.urgency||b.created-a.created});
+  var n0=list.filter(function(r){return r.status!=="arrived"}).length;document.title=(n0?"("+n0+") ":"")+"Najda · Hospital";
   $("nIn").textContent=list.filter(function(r){return r.status!=="arrived"}).length;
   $("nHi").textContent=list.filter(function(r){return r.urgency===2&&r.status!=="arrived"}).length;
   $("nRd").textContent=list.filter(function(r){return r.ready}).length;
@@ -59,14 +63,15 @@ function draw(){
   $("sHi").classList.toggle("hot",$("nHi").textContent!=="0");
   var fin=function(r){return r.status==="arrived"&&r.ready},act=list.filter(function(r){return!fin(r)}),arr=list.filter(fin);
   var l=$("list");l.innerHTML="";
-  if(!act.length)l.innerHTML='<div class="card empty" style="grid-column:1/-1"><b>No incoming patients</b>New requests appear here with a sound.</div>';
+  if(!act.length)l.innerHTML='<div class="empty" style="grid-column:1/-1"><b>No incoming patients</b>New requests appear here with a sound.</div>';
   act.forEach(function(r){var c=card(r);if(seen&&seen.indexOf(r.id)<0)c.classList.add("new");l.appendChild(c)});
   $("arr").hidden=!arr.length;$("arrS").textContent="Arrived ("+arr.length+")";var o=$("done");o.innerHTML="";arr.slice(0,20).forEach(function(r){o.appendChild(card(r))})}
 $("list").onclick=function(e){var b=e.target.closest(".ready");if(!b||b.disabled)return;b.disabled=true;
-  Live.api("POST","/api/requests/"+b.closest(".card").dataset.id,{ready:true}).catch(function(){b.disabled=false;alert("Could not send. Try again.")})};
-seg();draw();
+  Live.api("POST","/api/requests/"+b.closest(".card").dataset.id,{ready:true}).catch(function(){b.disabled=false;Live.toast("Could not send. Try again.")})};
+seg();draw();setInterval(function(){if(REQ.length)draw()},30000);
+Live.soundBar("Tap here to turn on the alert sound");
 Live.connect(function(s){
-  if(seen&&s.requests.some(function(r){return seen.indexOf(r.id)<0&&(mine==="All"||r.hospital===mine)}))Live.beep();
+  if(seen&&s.requests.some(function(r){return seen.indexOf(r.id)<0&&(mine==="All"||r.hospital===mine)}))Live.beep(s.requests.some(function(r){return seen.indexOf(r.id)<0&&r.urgency===2}));
   REQ=s.requests;draw();seen=REQ.map(function(r){return r.id})},
   function(on){$("conn").className="live"+(on?" on":"");$("conn").textContent=on?"Live":"Offline"});
 </script>

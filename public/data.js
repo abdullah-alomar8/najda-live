@@ -160,3 +160,7 @@ bn:{title:"সরাসরি অবস্থা",sent:"চালক ও হা�
 // English language names for the hospital screen.
 var LNAME={en:"English",ar:"Arabic",fa:"Persian",ur:"Urdu",id:"Indonesian",hi:"Hindi",tr:"Turkish",bn:"Bengali"};
 var STEPS=["accepted","picked_up","arrived"];
+
+// More kiosk words, same order as LANGS.
+var KX={none:["None of these","لا شيء مما سبق","هیچ‌کدام","ان میں سے کوئی نہیں","Tidak ada","इनमें से कोई नहीं","Hiçbiri","কোনোটিই নয়"],change:["Change","تغيير","تغییر","تبدیل کریں","Ubah","बदलें","Değiştir","বদলান"],
+still:["Are you still there?","هل ما زلت هنا؟","هنوز اینجا هستید؟","کیا آپ ابھی یہاں ہیں؟","Apakah Anda masih di sini?","क्या आप अभी भी यहाँ हैं?","Hâlâ burada mısınız?","আপনি কি এখনও আছেন?"],stay:["Yes, continue","نعم، متابعة","بله، ادامه","جی ہاں، جاری رکھیں","Ya, lanjutkan","हाँ, जारी रखें","Evet, devam","হ্যাঁ, চালিয়ে যান"]};
