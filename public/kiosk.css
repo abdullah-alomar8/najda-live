@@ -224,7 +224,7 @@ path.can,#shade .rib{transform-origin:0 62px;animation:unfold 1.2s cubic-bezier(
 .steps{display:flex;gap:6px;flex:0 0 100%}.steps i{flex:1;height:6px;border-radius:3px;background:var(--raised)}.steps i.on{background:var(--brand)}
 #chg{min-height:44px;padding:8px 16px}#chg svg{width:18px;height:18px}
 /* Messages go above the question */
-main:has(#out>.warnbox) #out{order:-1}.warnbox{font-size:18px}.warnbox>span[lang]+span{display:block}
+main:has(#out>.warnbox,#out>.tellbox) #out{order:-1}.tellbox{display:flex;flex-direction:column;gap:4px;padding:20px 26px;border-radius:var(--r-card);color:#fff;background:var(--star),linear-gradient(120deg,#12724B,#052F1F);border-inline-start:8px solid var(--gold);animation:enter .4s var(--ease)}.tellbox b{font-family:var(--display);font-size:clamp(20px,2.200vw,27px);line-height:1.5}.tellbox span{font-size:18px;color:rgba(255,255,255,.92)}.warnbox{font-size:18px}.warnbox>span[lang]+span{display:block}
 /* Only the question on the screen while it is being answered */
 main:has(.askq,.where) :is(#nums,#note,.indep,#demo){display:none}
 #point{margin-bottom:16px;min-height:64px}

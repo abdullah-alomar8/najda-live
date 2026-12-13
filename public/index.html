@@ -114,7 +114,7 @@ if(r.choices)return showPicks(r.choices);if(!r.lang)return nudge();go1(r)},tapUI
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;poke();if(mr||rec)cancelListen();stopVoice();draw();
-if($("trk"))show();else if($("figs")){cancelListen();voiceMode=false;askWhere()}else if($("fch")){var on=ticked();cancelListen();voiceMode=false;ask();on.forEach(function(i){document.querySelector('#fch .chip[data-i="'+i+'"]').classList.add("on")});askUI()}};
+var tb=document.querySelector(".tellbox");if(tb)tell(tb.dataset.k,true);else if($("trk"))show();else if($("figs")){cancelListen();voiceMode=false;askWhere()}else if($("fch")){var on=ticked();cancelListen();voiceMode=false;ask();on.forEach(function(i){document.querySelector('#fch .chip[data-i="'+i+'"]').classList.add("on")});askUI()}};
 function ticked(){return Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i})}
 function reset(){unbow();topic="";where=[];pointed=false;clearTimeout(whereT);hit=null;sttLang=null;R=null;myId=null;sendFail=false;clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("start").inert=false;$("start").classList.remove("leaving");$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
@@ -214,6 +214,7 @@ var d=sttLang||det(said);sttLang=null;if(d)setLang(d);
 // The speech service sometimes writes Urdu in Hindi letters: swap in Urdu letters while the health question plays.
 if(cur==="ur"&&/[ऀ-ॿ]/.test(said)){var hw=said;Live.translate(hw,"ur","hi").then(function(t){if(t&&said===hw){said=t;$("said").value=t}})}
 topic="";where=[];pointed=false;hit=match(said);
+if(!hit){var o=off(said);if(o)return tell(o)}
 if(!hit&&said.split(/\s+/).length<4&&BODY.guess(said).hint.length)hit=kind("pain"); // just "my hand"
 if(hit)return next();lookup()}
 function next(){WHERE[hit.k]?askWhere(true):ask()}
@@ -221,9 +222,14 @@ function next(){WHERE[hit.k]?askWhere(true):ask()}
 var topic="";
 function lookup(){var my=++lid,w=said;warn('<span role="status">'+T("und")+'</span>');
 var slow=new Promise(function(r){setTimeout(r,12000)}),find=(cur==="en"?Promise.resolve(w):Live.translate(w,"en",cur)).then(function(en){return Live.api("POST","/api/lookup",{text:w,en:en||"",lang:cur})});
-Promise.race([find,slow]).catch(function(){}).then(function(r){if(my!==lid)return;hit=r&&r.problem?kind(r.problem):null;topic=r&&r.topic||"";unsure()})}
+Promise.race([find,slow]).catch(function(){}).then(function(r){if(my!==lid)return;hit=r&&r.problem?kind(r.problem):null;topic=r&&r.topic||"";if(!hit&&r&&r.off&&OFF[r.off])return tell(r.off);unsure()})}
+// An unrelated question: one sentence on the screen and out loud, then listen again for what is wrong.
+function tell(k,quiet){var t=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}),i=LANGS.indexOf(cur),x=offText(k,cur,t);
+$("out").innerHTML='<div class="tellbox" role="status" dir="auto" data-k="'+k+'"><b>'+OFF[k][i].replace("{t}",t)+"</b><span>"+STEER[i]+"</span></div>";scrollTo({top:0,behavior:still.matches?"auto":"smooth"});
+if(!quiet&&voiceMode)speak(x,k==="time"?null:function(){return Live.sound("/api/say?lang="+cur+"&hospital=off-"+k)},tries++<2?again:null)}
+function again(){hear(function(r){if(r){$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()}},micUI2,cur)}
 function unsure(){
-if(!hit){warn(T("bad"));if(voiceMode&&tries++<2)speak(T("bad"),cur+"-R",function(){hear(function(r){if(r){$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()}},micUI2,cur)});return}
+if(!hit){warn(T("bad"));if(voiceMode&&tries++<2)speak(T("bad"),cur+"-R",again);return}
 next()}
 // Where does it hurt? Tap the body picture, or say it. What the words already named pulses, or is ticked when side and part are both clear.
 var WHERE={pain:1,injury:1,fracture:1,burn:1},where=[],pointed=false,whereT=0;
