@@ -11,8 +11,8 @@ const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL', msg); } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const srv = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DEMO_PIN: PIN }, stdio: 'ignore' });
-  for (let i = 0; i < 50; i++) { try { await fetch(BASE); break; } catch { await wait(100); } }
+  let srv; const start = async () => { srv = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DEMO_PIN: PIN }, stdio: 'ignore' }); for (let i = 0; i < 50; i++) { try { await fetch(BASE); break; } catch { await wait(100); } } };
+  await start();
   const browser = await chromium.launch();
   const ctx = async (opts, pin = PIN) => { const c = await browser.newContext(opts); if (pin) await c.addInitScript(p => localStorage.setItem('najda-pin', p), pin); return c; };
   const errs = p => p.on('pageerror', e => check(false, 'page error: ' + e.message));
@@ -97,12 +97,41 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await bad.fill('.pinbox input', PIN); await bad.click('.pinbox button');
     await bad.waitForSelector('#conn.on', { timeout: 5000 }).catch(() => check(false, 'right PIN did not connect'));
 
+    // Language changed on the result page: everything redraws, the patient's own language stays
+    await kiosk.click('#again'); await kiosk.click('.tile[data-k=tr]'); await kiosk.fill('#said', 'annem bayıldı'); await kiosk.click('#go');
+    await kiosk.click('#fch .chip[data-i="5"]'); await kiosk.selectOption('#lang', 'ar');
+    check(await kiosk.evaluate(() => ticked().join() === '5' && document.querySelector('.askq h2').textContent === G.ar.q[0]), 'question redrawn, ticks kept');
+    await kiosk.selectOption('#lang', 'tr'); await kiosk.click('#cont'); await kiosk.waitForFunction(() => myId);
+    await kiosk.selectOption('#lang', 'ar'); const res = await kiosk.innerText('#out');
+    check(res.includes('إغماء') && res.includes('الطوارئ ممتلئة') && res.includes('Patient speaks Turkish') && !res.includes('Anlaşıldı'), 'result redrawn in Arabic');
+
+    // Two different needs: the missing unit is named in the person's language
+    await kiosk.click('#again'); await kiosk.click('.tile[data-k=ar]'); await kiosk.fill('#said', 'عندي جلطة'); await kiosk.click('#go'); await kiosk.click('#cont');
+    check(!/✕[^\n]*(neuro|undefined|maternity)/.test(await kiosk.innerText('#out')), 'missing unit translated');
+
+    // A late answer about the last person must not touch the next one
+    await kiosk.click('#again'); await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I have a fever'); let free; const held = new Promise(r => { free = r; });
+    await kiosk.route('**/api/factors', async r => { await held; await r.fulfill({ json: { factors: [0, 5] } }); });
+    await kiosk.evaluate(() => { window.oldHear = hear; window.oldSpeak = speak; speak = (a, b, then) => then && setTimeout(then, 10); hear = d => setTimeout(() => d({ text: 'diabetes' }), 10); voiceMode = true; run(); });
+    await wait(300); await kiosk.evaluate(() => { hear = oldHear; speak = oldSpeak; reset(); }); await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I fell'); await kiosk.click('#go'); free(); await wait(4200);
+    check(await kiosk.evaluate(() => !!$('fch') && !ticked().length), 'next person untouched by the last one');
+    await kiosk.evaluate(() => reset()); await kiosk.unroute('**/api/factors');
+
+    // The server restarts and forgets: the kiosk tells it again
+    await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I fell ' + 'and it hurts '.repeat(60)); await kiosk.click('#go'); await kiosk.click('#cont'); await kiosk.waitForFunction(() => myId);
+    const id1 = await kiosk.evaluate(() => myId); srv.kill(); await wait(500); await start();
+    check(await drv.waitForFunction(() => REQ.length === 1 && REQ[0].problem === 'injury', null, { timeout: 15000 }).then(() => true, () => false), 'patient is back after a restart, once');
+    check(await kiosk.evaluate(i => myId !== i && !sendFail, id1), 'kiosk follows the new request');
+
     // Server down: kiosk shows offline message instead of pretending
     srv.kill(); await wait(300);
     await kiosk.click('#again'); await kiosk.click('.tile[data-k=en]');
     await kiosk.fill('#said', 'I have a high fever'); await kiosk.click('#go'); await kiosk.click('#cont');
     await kiosk.waitForFunction(() => sendFail, null, { timeout: 5000 }).catch(() => check(false, 'no offline message'));
-    check((await kiosk.innerText('#trk')).includes('Could not reach the server'), 'offline text');
+    const off = await kiosk.innerText('#out');
+    check(off.includes('Could not reach the server') && !off.includes('cart is on its way') && !off.includes('Sent to'), 'offline text, no false promise');
+    await start();
+    check(await kiosk.waitForFunction(() => myId && !sendFail && document.querySelector('#out').innerText.includes('cart is on its way'), null, { timeout: 20000 }).then(() => true, () => false), 'sends by itself when the server is back');
   } catch (e) { check(false, e.stack); }
   finally { await browser.close(); srv.kill(); }
   console.log(fails ? `${fails} FAILED` : 'E2E ALL PASS');

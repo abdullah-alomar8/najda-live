@@ -72,6 +72,24 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       none: ['I want pizza', 'Yedi tölemene', 'where is the bathroom', 'this is interesting', 'I am at the hotel', 'أين المستشفى', 'kursi'] };
     for (const k in SAY) for (const t of SAY[k]) { const m = match(t); assert.equal(m ? m.k : 'none', k, 'match: ' + t); }
 
+    for (const [want, , text] of require('./tricky')) { const m = match(text); assert.equal(m ? m.k : 'none', want, 'tricky: ' + text); }
+
+    // Saying no to a health question
+    for (const [text, want] of [["I don't have diabetes, but I take blood thinners", [6]], ['no heart disease', []], ['لا أعاني من السكري', []], ['ما عندي سكري', []], ['دیابت ندارم', []], ['مجھے شوگر نہیں ہے لیکن بلڈ پریشر ہے', [2]],
+      ['Saya tidak punya diabetes tapi punya asma', [3]], ['मुझे शुगर नहीं है', []], ['Şeker hastalığım yok ama astımım var', [3]], ['আমার ডায়াবেটিস নেই', []], ["no, I'm 70", [8]]])
+      assert.deepEqual((await (await req('POST', '/api/factors', { text })).json()).factors, want, 'no: ' + text);
+
+    // Broken messages are refused and never stop the server
+    const raw = l => new Promise(done => { let o = ''; const c = require('net').connect(PORT, 'localhost', () => c.write(l + ' HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n')); c.on('data', d => o += d); c.on('close', () => done(o.slice(9, 12))); c.on('error', () => done('cut')); });
+    for (const l of ['GET /%zz', 'GET //', 'GET /%00']) assert.equal(await raw(l), '400', l);
+    for (const u of ['/api/requests', '/api/lookup', '/api/factors']) assert.equal((await fetch(BASE + u, { method: 'POST', headers: { 'x-pin': PIN }, body: 'null' })).status, 400, 'null to ' + u);
+    const one = { lang: 'en', words: 'x', problem: 'fever', urgency: 0, factors: [1, 1], hospital: 'Hospital A', eta: 3, key: 'same-key-1' };
+    assert.equal((await req('POST', '/api/requests', { ...one, problem: 'constructor' })).status, 400, 'unknown problem');
+    const [k1, k2] = [await (await req('POST', '/api/requests', one)).json(), await (await req('POST', '/api/requests', one)).json()];
+    assert.equal(k1.id, k2.id, 'sent twice, listed once');
+    for (let i = 0; i < 55; i++) await req('POST', '/api/requests', { ...one, key: '' });
+    assert.equal((await req('POST', '/api/requests/' + k1.id, { status: 'accepted' })).status, 200, 'a waiting patient is never dropped');
+
     // Words it does not know are looked up
     const look = async b => (await req('POST', '/api/lookup', b)).json();
     assert.equal((await look({ text: '???', en: 'My head is aching like crazy.', lang: 'tr' })).problem, 'headache', 'translated words are matched');
@@ -102,7 +120,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.equal((await say('', 'hello', 'audio/webm', '0000')).status, 401, 'voice needs the PIN');
 
     const late = stream(); await wait(300);
-    assert.equal(late.states[0].requests[0].id, id, 'late joiner gets existing request');
+    assert.ok(late.states[0].requests.some(x => x.id === k1.id), 'late joiner gets existing requests');
+    assert.ok(!late.states[0].requests.some(x => x.id === id), 'finished trips make room first');
     assert.equal((await new Promise(res => http.get(`${BASE}/events?pin=0000`, r => { r.resume(); res(r); }))).statusCode, 401, 'stream wrong PIN -> 401');
     s.close(); late.close();
     console.log('SERVER TESTS PASS');
