@@ -33,8 +33,10 @@ var Live = (function () {
     return asking;
   }
 
+  // Give up on a request that hangs, instead of waiting forever.
+  function limit(ms) { return window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined; }
   function api(method, url, body) {
-    return fetch(url, { method: method, headers: { "content-type": "application/json", "x-pin": pin }, body: body && JSON.stringify(body) })
+    return fetch(url, { method: method, headers: { "content-type": "application/json", "x-pin": pin }, body: body && JSON.stringify(body), signal: limit(20000) })
       .then(function (r) {
         if (r.status === 401) return ask("Wrong PIN · رمز خاطئ").then(function () { return api(method, url, body); });
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -44,10 +46,13 @@ var Live = (function () {
 
   // onState({requests}) on connect and after every change; onConn(true|false) for the status dot.
   function connect(onState, onConn) {
-    var es;
+    var es, last = 0;
     function open() {
+      if (es) es.close();
+      last = Date.now();
       es = new EventSource("/events?pin=" + encodeURIComponent(pin));
-      es.addEventListener("state", function (e) { onConn && onConn(true); onState(JSON.parse(e.data)); });
+      es.addEventListener("ping", function () { last = Date.now(); });
+      es.addEventListener("state", function (e) { last = Date.now(); onConn && onConn(true); onState(JSON.parse(e.data)); });
       es.onerror = function () {
         onConn && onConn(false);
         if (es.readyState !== 2) return; // the browser retries dropped connections by itself
@@ -56,6 +61,8 @@ var Live = (function () {
         }).catch(function () { setTimeout(open, 3000); });
       };
     }
+    // The server pings every 25 s. Silence for a minute means the connection died without telling us (Wi-Fi change, sleeping phone).
+    setInterval(function () { if (last && !asking && Date.now() - last > 60000) { onConn && onConn(false); open(); } }, 5000);
     (pin ? Promise.resolve() : ask("Enter the demo PIN · أدخل رمز العرض")).then(open);
   }
 
@@ -75,7 +82,7 @@ var Live = (function () {
   }
   // Send recorded audio as the raw body (used for speech to text).
   function upload(url, blob) {
-    return fetch(url, { method: "POST", headers: { "content-type": blob.type || "audio/webm", "x-pin": pin }, body: blob })
+    return fetch(url, { method: "POST", headers: { "content-type": blob.type || "audio/webm", "x-pin": pin }, body: blob, signal: limit(45000) })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
   }
 

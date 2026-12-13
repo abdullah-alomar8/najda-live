@@ -44,7 +44,7 @@ function draw(){
 // New request: beep, vibrate and say it in Arabic if the phone has an Arabic voice.
 function announce(r){Live.beep();try{var u=new SpeechSynthesisUtterance("طلب جديد. "+title(r.problem)+". الأولوية "+G.ar.lv[r.urgency]);u.lang="ar-SA";speechSynthesis.speak(u)}catch(e){}}
 $("list").onclick=function(e){var b=e.target.closest(".go");if(!b)return;b.disabled=true;
-  Live.api("POST","/api/requests/"+b.closest(".card").dataset.id,{status:b.dataset.next}).catch(function(){b.disabled=false;alert("تعذّر الإرسال. حاول مرة أخرى.")})};
+  Live.api("POST","/api/requests/"+b.closest(".card").dataset.id,{status:b.dataset.next}).catch(function(e){if(/409/.test(e.message))return;b.disabled=false;alert("تعذّر الإرسال. حاول مرة أخرى.")})}; // 409: another driver was first; the list updates itself
 Live.connect(function(s){
   if(seen)s.requests.filter(function(r){return seen.indexOf(r.id)<0&&r.status==="new"}).forEach(announce);
   REQ=s.requests;draw();seen=REQ.map(function(r){return r.id})},

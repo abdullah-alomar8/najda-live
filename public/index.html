@@ -42,7 +42,7 @@
 <h2 id="ask">What happened?</h2>
 <p class="mut" id="sub" style="margin:0">Say or type what happened. A cart will come to this gate.</p>
 <div class="say"><div class="mic-wrap arch"><button id="mic" aria-labelledby="micl"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="micl">Tap and speak</span></div>
-<div class="type"><textarea id="said" dir="auto" placeholder="Or type here"></textarea>
+<div class="type"><textarea id="said" dir="auto" maxlength="500" placeholder="Or type here"></textarea>
 <div class="chips" id="chips"></div>
 <button class="go" id="go">Send help</button></div></div>
 </section>
@@ -66,7 +66,7 @@
 <script>
 var I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',cart:'<svg viewBox="0 0 24 24"><path d="M3 16h15l2-6H6M6 10 5 6H2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',hosp:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/></svg>',aid:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/></svg>',globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>'};
 // Missing specialist unit, in the patient's language (order = LANGS).
-var NEED={cardiac:["heart","قلب","قلب","دل","jantung","हृदय","kalp","হৃদরোগ"],stroke:["stroke","جلطة دماغية","سکته مغزی","فالج","stroke","स्ट्रोक","inme","স্ট্রোক"],trauma:["trauma","إصابات","تروما","چوٹ","trauma","ट्रॉमा","travma","ট্রমা"]};
+var NEED={cardiac:["heart","قلب","قلب","دل","jantung","हृदय","kalp","হৃদরোগ"],neuro:["brain and nerves","الدماغ والأعصاب","مغز و اعصاب","دماغ اور اعصاب","otak dan saraf","दिमाग और नसें","beyin ve sinir","মস্তিষ্ক ও স্নায়ু"],maternity:["maternity","الولادة","زایمان","زچگی","bersalin","प्रसूति","doğum","প্রসূতি"],trauma:["trauma","إصابات","تروما","چوٹ","trauma","ट्रॉमा","travma","ট্রমা"]};
 var $=function(i){return document.getElementById(i)},cur="en";
 function T(k){return G[cur][k]}
 function tl(c){return cur=="en"?c.t:X[cur][c.k][0]}
@@ -96,8 +96,10 @@ hear(function(r,why){if(!r)return nudge(micWhy(why)||'<span lang="ar" dir="rtl">
 if(r.choices)return showPicks(r.choices);if(!r.lang)return nudge();go1(r)},tapUI,null)};
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
-$("lang").onchange=function(){cur=this.value;draw()};
-function reset(){topic="";clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
+$("lang").onchange=function(){cur=this.value;poke();if(mr||rec)cancelListen();stopVoice();draw();
+if($("trk"))show();else if($("fch")){var on=ticked();cancelListen();voiceMode=false;ask();on.forEach(function(i){document.querySelector('#fch .chip[data-i="'+i+'"]').classList.add("on")})}};
+function ticked(){return Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i})}
+function reset(){topic="";hit=null;sttLang=null;R=null;myId=null;sendFail=false;clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
 function begin(k){poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
 function draw(){var r=document.documentElement;r.lang=cur;r.dir=RTL[cur]?"rtl":"ltr";$("lang").value=cur;
@@ -109,9 +111,10 @@ $("chips").onclick=function(e){var b=e.target.closest(".chip");if(b&&(mr||rec)){
 // Voice out: ElevenLabs clip per language and hospital (audio/<lang>-<A|B|C>.mp3); browser voice if the clip fails.
 var player=new Audio(),unlocked=false;
 function unlock(){if(unlocked)return;unlocked=true;player.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";player.play().catch(function(){})}
-function stopVoice(){player.onended=player.onerror=null;player.pause();try{speechSynthesis.cancel()}catch(e){}}
-function tts(x,done){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(x),c=G[cur].c,g=function(v){return/Google|Natural|Enhanced|Premium/.test(v.name)?1:0},v=speechSynthesis.getVoices().filter(function(v){return v.lang.replace("_","-").toLowerCase().indexOf(c.slice(0,2))==0}).sort(function(a,b){return g(b)-g(a)})[0];u.lang=c;if(v)u.voice=v;u.rate=.95;u.onend=function(){done&&done()};speechSynthesis.speak(u)}catch(e){done&&done()}}
-function speak(x,clip,then){stopVoice();if(!clip)return tts(x,then);var fired=false,fb=function(){if(!fired){fired=true;tts(x,then)}};player.onerror=fb;player.onended=function(){if(!fired){fired=true;then&&then()}};player.src="audio/"+clip+".mp3";player.play().catch(fb)}
+var vid=0; // which voice message is current: a stopped one must not go on to open the microphone
+function stopVoice(){vid++;player.onended=player.onerror=null;player.pause();try{speechSynthesis.cancel()}catch(e){}}
+function tts(x,then){var my=vid,fin=false,done=function(){if(my===vid&&!fin){fin=true;then&&then()}};try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(x),c=G[cur].c,g=function(v){return/Google|Natural|Enhanced|Premium/.test(v.name)?1:0},v=speechSynthesis.getVoices().filter(function(v){return v.lang.replace("_","-").toLowerCase().indexOf(c.slice(0,2))==0}).sort(function(a,b){return g(b)-g(a)})[0];u.lang=c;if(v)u.voice=v;u.rate=.95;u.onend=u.onerror=done;speechSynthesis.speak(u)}catch(e){done()}}
+function speak(x,clip,then){stopVoice();if(!clip)return tts(x,then);var my=vid,fired=false,fb=function(){if(!fired&&my===vid){fired=true;tts(x,then)}};player.onerror=fb;player.onended=function(){if(!fired){fired=true;then&&then()}};player.src="audio/"+clip+".mp3";player.play().catch(fb)}
 
 // Voice in: Chrome speech recognition in the chosen language (needs https or localhost). Tap again to stop.
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,hit=null,said="";
@@ -122,21 +125,21 @@ var MICOFF='<span lang="ar" dir="rtl">الميكروفون مغلق. اسمح ب
 var DEAD='<span lang="ar" dir="rtl">لا يصل صوت من الميكروفون. تحقق من اختيار الميكروفون الصحيح.</span> <span>No sound from the microphone. Check that Chrome uses the right one.</span>';
 function micWhy(why){return why==="denied"?MICOFF:why==="dead"?DEAD:""}
 function engine(){return window.MediaRecorder&&navigator.mediaDevices&&sttOk?"server":SR?"sr":null}
-function cancelListen(){lid++;if(mr)mr.stop();if(rec){try{rec.abort()}catch(e){}rec=null}}
+function cancelListen(){lid++;if(mr&&mr.state!=="inactive")mr.stop();if(rec){try{rec.abort()}catch(e){}rec=null}micUI2(false);tapUI(false)}
 // Record until the person goes quiet. done(result) or done(null, "denied" | "silent" | "failed").
 function listen(done,ui,lang){var my=++lid;navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
 var off=function(){st.getTracks().forEach(function(t){t.stop()})};if(my!==lid)return off();
 var parts=[],t0=Date.now(),heard=false,last=t0,floor=1,peak=0,ac=new(window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser(),buf=new Float32Array(2048);
-ac.resume();ac.createMediaStreamSource(st).connect(an);mr=new MediaRecorder(st);
+ac.resume();ac.createMediaStreamSource(st).connect(an);var m=mr=new MediaRecorder(st);
 var vad=setInterval(function(){an.getFloatTimeDomainData(buf);var q=0;for(var i=0;i<buf.length;i++)q+=buf[i]*buf[i];var rms=Math.sqrt(q/buf.length),now=Date.now();
 peak=Math.max(peak,rms);document.documentElement.style.setProperty("--lvl",Math.min(1,rms*9).toFixed(2)); // the ring moves with the voice
 floor=Math.min(floor,Math.max(rms,.002));if(rms>Math.max(.012,floor*3)){heard=true;last=now}
-if((heard&&now-last>1500)||(!heard&&now-t0>8000)||now-t0>20000)if(mr&&mr.state!=="inactive")mr.stop()},80);
-mr.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
-mr.onstop=function(){clearInterval(vad);ac.close();off();mr=null;ui(false);if(my!==lid)return;
+if((heard&&now-last>1500)||(!heard&&now-t0>8000)||now-t0>20000)if(m.state!=="inactive")m.stop()},80);
+m.ondataavailable=function(e){if(e.data.size)parts.push(e.data)};
+m.onstop=function(){clearInterval(vad);ac.close();off();if(mr===m)mr=null;if(my!==lid)return;ui(false);
 var b=new Blob(parts,{type:parts[0]?parts[0].type:"audio/webm"});if(peak<.001)return done(null,"dead");if(b.size<1000||peak<.004)return done(null,"silent");
-ui("busy");Live.upload("/api/stt"+(lang?"?lang="+lang:""),b).then(function(r){ui(false);if(my===lid)r&&r.text?done(r):done(null,"silent")}).catch(function(){ui(false);if(my===lid)done(null,"failed")})};
-mr.start(250);ui(true)}).catch(function(e){if(my!==lid)return;ui(false);done(null,e&&e.name==="NotAllowedError"?"denied":"failed")})}
+ui("busy");Live.upload("/api/stt"+(lang?"?lang="+lang:""),b).then(function(r){return r},function(){return 0}).then(function(r){if(my!==lid)return;ui(false);r&&r.text?done(r):done(null,r===0?"failed":"silent")})};
+m.start(250);ui(true)}).catch(function(e){if(my!==lid)return;ui(false);done(null,e&&e.name==="NotAllowedError"?"denied":"failed")})}
 // Chrome's own recognition hears one language at a time.
 function srListen(done,ui,lang){var my=++lid,r=new SR(),txt="",why="silent";r.lang=G[lang].c;r.onresult=function(e){txt=Array.prototype.map.call(e.results,function(x){return x[0].transcript}).join(" ")};
 r.onerror=function(e){why=e.error==="not-allowed"?"denied":e.error==="no-speech"?"silent":"failed"};
@@ -146,9 +149,9 @@ function micUI2(st){micUI(st===true);$("mic").disabled=st==="busy";if(st==="busy
 function heardNothing(why){warn(micWhy(why)||(why==="silent"?T("bad"):T("nov")))}
 function talk(){stopVoice();$("out").innerHTML="";$("said").value="";hear(function(r,why){if(!r)return heardNothing(why);voiceMode=true;tries=0;$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()},micUI2,cur)}
 $("mic").onclick=function(){unlock();if(mr)return mr.stop();if(rec)return rec.stop();if(!engine()){warn(T("nov"));$("said").focus();return}talk()};
-$("go").onclick=function(){cancelListen();voiceMode=false;run()};$("said").addEventListener("input",function(){if(mr||rec){cancelListen();micUI(false)}$("go").hidden=false});
+$("go").onclick=function(){cancelListen();stopVoice();voiceMode=false;run()};$("said").addEventListener("input",function(){if(mr||rec){cancelListen();micUI(false)}$("go").hidden=false});
 function setLang(l){auto=l!=cur;if(auto){cur=l;draw()}}
-function run(){said=$("said").value.trim();T1=Date.now();auto=false;
+function run(){said=$("said").value.trim().slice(0,500);T1=Date.now();auto=false;
 if(!said){warn(T("empty"));return}
 var d=sttLang||det(said);sttLang=null;if(d)setLang(d);
 // The speech service sometimes writes Urdu in Hindi letters: swap in Urdu letters while the health question plays.
@@ -168,39 +171,47 @@ $("out").innerHTML=h+'</div><button class="go" id="cont" dir="auto">'+G[cur].q[1
 $("fch").onclick=function(e){var b=e.target.closest(".chip");if(b)b.classList.toggle("on")};
 if(topic){var tp0=topic,put=function(t){if($("topic")&&topic===tp0)$("topic").textContent=" ("+t+")"};put(topic);if(cur!=="en")Live.translate(topic,cur,"en").then(function(t){if(t)put(t)})}
 $("cont").onclick=finish;$("out").scrollIntoView({behavior:"smooth",block:"start"});
-if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){hear(function(r){if(!r)return finish();
-Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});
+var box=$("fch"),here=function(){return $("fch")===box}; // still this person's question: a late answer must not touch the next one's
+if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){if(here())hear(function(r){if(!here())return;if(!r)return finish();
+Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){if(!here())return;d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});
 // Time to read the ticked answers; touching one means "let me fix it", so wait for Continue.
-var go=setTimeout(finish,3500);$("fch").addEventListener("pointerdown",function(){clearTimeout(go)})}).catch(finish)},function(st){if(!$("cont"))return;$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"},cur)})}
+var go=setTimeout(function(){if(here())finish()},3500);$("fch").addEventListener("pointerdown",function(){clearTimeout(go)})}).catch(function(){if(here())finish()})},function(st){if(!$("cont"))return;$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"},cur)})}
 function step(ic,title,body,cls){return'<section class="card st '+cls+'"><div class="ic">'+ic+'</div><div><h3>'+title+'</h3>'+body+'</div></section>'}
-function finish(){if(!$("fch"))return;cancelListen();var sel=Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i});
-var has=function(){return Array.prototype.slice.call(arguments).some(function(i){return sel.indexOf(i)>-1})},lv=hit.u;
+// The result: worked out once (R), drawn by show() as often as needed (language change, server answer).
+var R=null;
+function finish(){if(!$("fch"))return;cancelListen();stopVoice();var sel=ticked(),has=function(){return Array.prototype.slice.call(arguments).some(function(i){return sel.indexOf(i)>-1})},lv=hit.u;
 if(hit.esc&&has.apply(null,hit.esc))lv=Math.max(lv,hit.to);
 var needs=[hit.need].filter(Boolean);if(has(5))needs.push("maternity");
 var sc=H.map(function(h){var ok=needs.every(function(n){return h[n]});return{h:h,s:ok?100-h.load:-1,ok:ok}}).sort(function(a,b){return b.s-a.s});
-var best=sc[0].h,eta=2+Math.floor(Math.random()*4),u=LV[lv];
-var rows=sc.map(function(x,i){var col=x.h.load>75?"var(--red)":x.h.load>50?"var(--amber)":"var(--acc)";return'<div class="hrow"><span class="'+(i?"":"win")+'">'+x.h.n+(i?"":" "+T("chosen"))+(x.ok?"":' <span class="x" dir="auto">✕ '+needs.filter(function(n){return!x.h[n]}).map(function(n){return NEED[n]?NEED[n][LANGS.indexOf(cur)]:n}).join(", ")+'</span>')+'</span><span>'+T("er")(x.h.load)+'</span><div class="meter"><i style="width:'+x.h.load+'%;background:'+col+'"></i></div></div>'}).join("");
+var best=sc[0].h,now=Date.now();
+R={hit:hit,sel:sel,lv:lv,needs:needs,sc:sc.map(function(x){return{n:x.h.n,load:x.h.load,ok:x.ok,miss:needs.filter(function(n){return!x.h[n]})}}),eta:2+Math.floor(Math.random()*4),lang:cur,auto:auto,topic:topic,said:said,key:now.toString(36)+"-"+Math.random().toString(36).slice(2,12)};
+LOG.push([new Date(now).toLocaleTimeString(),cur,auto?"yes":"no",hit.k,LV[lv],best.n+" ("+best.load+"%)",((now-T0)/1000).toFixed(1),((now-T1)/1000).toFixed(1)]);drawLog();
+$("desc").hidden=true;myId=null;sendFail=false;show();$("out").scrollIntoView({behavior:"smooth",block:"start"});sendReq(R,0)}
+// Send it. No answer: try again (same key, so it never arrives twice), and only say "help is coming" once the server has it.
+function sendReq(r,n){Live.api("POST","/api/requests",{key:r.key,lang:r.lang,words:r.said,problem:r.hit.k,topic:r.topic,urgency:r.lv,factors:r.sel,hospital:r.sc[0].n,eta:r.eta}).then(function(a){if(R!==r)return;var again=r.told;r.told=true;myId=a.id;sendFail=false;show();if(!again)sayResult()}).catch(function(){if(R!==r)return;
+if(n===2){sendFail=true;show();sayResult()}setTimeout(function(){if(R===r)sendReq(r,n+1)},n<2?1000:8000)})}
+function sayResult(){sendFail?speak(LIVE[cur].off):speak(G[cur].reply(R.sc[0].n),cur+"-"+R.sc[0].n.slice(-1))}
+function show(){var hit=R.hit,sel=R.sel,lv=R.lv,best=R.sc[0],eta=R.eta,u=LV[lv],topic=R.topic,said=R.said,has=function(i){return sel.indexOf(i)>-1};
+var rows=R.sc.map(function(x,i){var col=x.load>75?"var(--red)":x.load>50?"var(--amber)":"var(--acc)";return'<div class="hrow"><span class="'+(i?"":"win")+'">'+x.n+(i?"":" "+T("chosen"))+(x.ok?"":' <span class="x" dir="auto">✕ '+x.miss.map(function(n){return NEED[n]?NEED[n][LANGS.indexOf(cur)]:n}).join(", ")+'</span>')+'</span><span>'+T("er")(x.load)+'</span><div class="meter"><i style="width:'+x.load+'%;background:'+col+'"></i></div></div>'}).join("");
 var fac=sel.length?sel.map(function(i){return FK[i]}).join(", "):"none reported",fl="";
 if(has(6))fl+=" Blood thinners: bleeding risk.";if(has(7))fl+=" Ask about medicine allergy before giving drugs.";
-$("desc").hidden=true;$("out").innerHTML='<section class="card st" id="trk" aria-live="polite"></section>'+
-step(I.ok,"1 · "+T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[cur].n+(auto?" ✓":"")+'</span></div>'+(lv==2?'<p class="warnbox" style="margin:10px 0 0">'+T("call")+'</p>':""),"s1 lv"+lv)+
-step(I.cart,"2 · "+T("s2"),'<p class="eta" style="margin:4px 0"><bdi dir="ltr">'+eta+' min</bdi></p><p class="mut" style="margin:0" dir="auto">'+T("cart")(eta)+'</p>',"s2")+
+$("out").innerHTML='<section class="card st" id="trk" aria-live="polite"></section>'+
+step(I.ok,"1 · "+T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[R.lang].n+(R.auto?" ✓":"")+'</span></div>'+(lv==2?'<p class="warnbox" style="margin:10px 0 0">'+T("call")+'</p>':""),"s1 lv"+lv)+
+(sendFail?"":step(I.cart,"2 · "+T("s2"),'<p class="eta" style="margin:4px 0"><bdi dir="ltr">'+eta+' min</bdi></p><p class="mut" style="margin:0" dir="auto">'+T("cart")(eta)+'</p>',"s2")+
 step(I.hosp,"3 · "+T("s3"),'<p class="big">'+T("best")(best.n)+'</p>'+rows+
-'<div class="brief"><b>'+T("sent")(best.n)+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[cur]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”."+(cur==="en"?"":" Please have a translator ready.")+"</p></div>","s3")+
+'<div class="brief"><b>'+T("sent")(best.n)+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[R.lang]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”."+(R.lang==="en"?"":" Please have a translator ready.")+"</p></div>","s3"))+
 step(I.aid,T("s4"),'<p dir="auto" style="margin:4px 0 8px;font-size:16px">'+tp(hit)+'</p><p class="sm" dir="auto" style="margin:0">'+T("src")+'</p>',"s4")+
 '<div class="acts"><button class="ghost" id="rep">'+I.play+T("rep")+'</button><button class="ghost" id="again">'+I.back+T("again")+'</button></div>';
-var now=Date.now();LOG.push([new Date(now).toLocaleTimeString(),cur,auto?"yes":"no",hit.k,u,best.n+" ("+best.load+"%)",((now-T0)/1000).toFixed(1),((now-T1)/1000).toFixed(1)]);drawLog();
-myId=null;sendFail=false;drawTrk();
-Live.api("POST","/api/requests",{lang:cur,words:said,problem:hit.k,topic:topic,urgency:lv,factors:sel,hospital:best.n,eta:eta}).then(function(r){myId=r.id;drawTrk()}).catch(function(){sendFail=true;drawTrk()});
-var msg=G[cur].reply(best.n),clip=cur+"-"+best.n.slice(-1);speak(msg,clip);$("rep").onclick=function(){speak(msg,clip)};$("again").onclick=reset;
-$("out").scrollIntoView({behavior:"smooth",block:"start"})}
+drawTrk();$("rep").onclick=sayResult;$("again").onclick=reset}
 // Live tracker: this kiosk's request as the driver and hospital update it.
 var REQ=[],myId=null,sendFail=false;
 function drawTrk(){var el=$("trk");if(!el)return;var L=LIVE[cur],r=REQ.filter(function(x){return x.id===myId})[0];
 var done={sent:!!r,accepted:r&&STEPS.indexOf(r.status)>=0,picked_up:r&&STEPS.indexOf(r.status)>=1,arrived:r&&r.status==="arrived",ready:r&&r.ready};
 el.innerHTML='<div class="ic">'+I.cart+'</div><div><h3>'+L.title+'</h3>'+(sendFail?'<p class="warnbox" dir="auto" style="margin:6px 0 0">'+L.off+'</p>':
 '<ol class="trk">'+["sent","accepted","picked_up","arrived","ready"].map(function(k){return'<li class="'+(done[k]?"on":"")+'" dir="auto">'+L[k]+'</li>'}).join("")+'</ol>')+'</div>'}
-Live.connect(function(s){REQ=s.requests;drawTrk()});
+Live.connect(function(s){REQ=s.requests;var r=myId&&REQ.filter(function(x){return x.id===myId})[0];if(r&&r.status==="arrived")R.over=true;
+if(R&&myId&&!r&&!R.over){myId=null;sendReq(R,0)} // the server restarted and forgot this patient: tell it again
+drawTrk()});
 // Connect devices: QR codes for the driver phone and hospital tablet.
 $("qr").innerHTML=[["Driver phone","/driver"],["Hospital tablet","/hospital"]].map(function(x){var u=location.origin+x[1],q=qrcode(0,"M");q.addData(u);q.make();
 return'<figure>'+q.createSvgTag({cellSize:4,margin:2,scalable:true})+'<figcaption><b>'+x[0]+'</b><br><a href="'+u+'">'+esc(u)+'</a></figcaption></figure>'}).join("");
@@ -213,7 +224,7 @@ var show=function(){box.hidden=false;box.value=csv;box.select();$("csvok").textC
 if(navigator.clipboard)navigator.clipboard.writeText(csv).then(function(){$("csvok").textContent="Copied "+LOG.length+" rows."},show);else show()};
 
 // Kiosk idle reset: back to the start screen after 2 min untouched (not while listening or speaking).
-var idleT=0;function waiting(){var r=REQ.filter(function(x){return x.id===myId})[0];return myId&&(!r||STEPS.indexOf(r.status)<1)}function poke(){idleT=Date.now()}["pointerdown","keydown","input"].forEach(function(e){document.addEventListener(e,poke,true)});
+var idleT=0;function waiting(){var r=REQ.filter(function(x){return x.id===myId})[0];return r&&STEPS.indexOf(r.status)<1&&Date.now()-idleT<900000}function poke(){idleT=Date.now()}["pointerdown","keydown","input"].forEach(function(e){document.addEventListener(e,poke,true)});
 setInterval(function(){if($("app").style.display!=="none"&&$("start").style.display==="none"&&!mr&&!(typeof rec!=="undefined"&&rec)&&player.paused&&!waiting()&&Date.now()-idleT>120000)reset()},5000);
 
 // Larger text for older pilgrims; cleared on reset so the next person starts normal.
