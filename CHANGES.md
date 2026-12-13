@@ -122,3 +122,14 @@ Tap the big microphone and speak. The middle arch glows gold while you talk. Onc
 - Health problems are always checked first. Words such as blood, sick or dying stop it from being treated as an unrelated question.
 - Nothing is sent to the driver or the hospital for an unrelated question.
 - New test: `node test/offtopic.test.js`.
+
+## Update 9: names and ages from introductions
+
+- If someone says "Hi, my name is Ahmed and I am 45", the kiosk remembers the name and age and sends them to the hospital. Works in all 8 languages (`public/intro.js`).
+- An introduction alone gets "Thank you, Ahmed", then the kiosk asks what is wrong and listens again. The problem can also be in the same sentence.
+- The hospital sees the name in English letters and as the patient said it, plus the age. "Age 60 or older" is ticked by itself.
+- If the person talks about somebody else ("My name is Sara and my father collapsed"), the hospital is told to check the patient's own name and age.
+- The kiosk shows the name and age as a tag. Tapping it removes them, in case they were heard wrong. The patient's own words are still sent as they were said.
+- The driver screen does not show the name and age as a field, but they can appear in the patient's own words.
+- Names are kept like everything else: in memory only, gone when the server restarts, never in the demo log.
+- New test: `node test/intro.test.js`.

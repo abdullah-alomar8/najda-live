@@ -31,6 +31,13 @@ function readBody(req) {
   });
 }
 
+// Who the patient said they are: a name and an age, both optional. Anything odd is dropped, never the request.
+function person(p) {
+  if (!p || typeof p !== 'object') return null;
+  const name = typeof p.name === 'string' ? p.name.replace(/[^\p{L}\p{M}' \u200c-]/gu, '').trim().slice(0, 60) : '', age = Number.isInteger(p.age) && p.age >= 1 && p.age <= 120 ? p.age : null;
+  return name || age ? { name, age, other: p.other === true } : null;
+}
+
 // Validate a kiosk request; returns a clean record or null.
 function clean(b) {
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
@@ -40,7 +47,7 @@ function clean(b) {
     (b.parts !== undefined && (!Array.isArray(b.parts) || b.parts.length > 8 || !b.parts.every(p => BODY_IDS.includes(p))))) return null;
   return { key: /^[\w-]{8,40}$/.test(b.key) ? b.key : '', id: crypto.randomUUID().slice(0, 8), created: Date.now(), lang: b.lang, words: b.words, problem: b.problem, urgency: b.urgency,
     topic: typeof b.topic === 'string' ? b.topic.slice(0, 80) : '', factors: [...new Set(b.factors)], hospital: b.hospital, eta: b.eta,
-    parts: [...new Set(b.parts || [])], pointed: b.pointed === true, status: 'new', ready: false, times: {} };
+    parts: [...new Set(b.parts || [])], pointed: b.pointed === true, person: person(b.person), status: 'new', ready: false, times: {} };
 }
 
 // Speech to text: the kiosk sends the recording here and the server passes it to a speech service.
