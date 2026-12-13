@@ -39,6 +39,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await kiosk.click('.tile[data-k=tr]');
     await kiosk.fill('#said', 'Sanırım kolum kırıldı <b>x</b>');
     await kiosk.click('#go');
+    // "my arm is broken": the body picture asks where; the patient's left is on the viewer's right on the front view
+    check(await kiosk.evaluate(() => !where.length && document.querySelectorAll('.bp.hint').length > 10), 'arm parts pulse, none ticked yet');
+    check(await kiosk.evaluate(() => { const f = document.querySelector('figure[data-v=f]'), r = f.getBoundingClientRect(); return f.querySelector('[data-p=elbow_l]').getBoundingClientRect().left > r.left + r.width / 2; }), 'left elbow on the right of the front view');
+    await kiosk.click('figure[data-v=f] [data-p=elbow_l]'); await kiosk.click('#whereok');
     await kiosk.click('#fch .chip[data-i="6"]');
     await kiosk.click('#cont');
     await kiosk.waitForFunction(() => myId);
@@ -53,6 +57,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check(dt.includes(ar[0]), 'driver: Arabic problem title');
     check(dt.includes('الأولوية: ' + ar[1]), 'driver: Arabic urgency (very high after blood thinners)');
     check(dt.includes(ar[2]), 'driver: Arabic health factor');
+    check(dt.includes('المرفق الأيسر'), 'driver: body part in Arabic');
     check(dt.includes('البوابة 21') && /مستشفى (الحرم|السلام الوقفي)/.test(dt), 'driver: pickup and destination');
     check(await drv.evaluate(() => document.documentElement.dir) === 'rtl', 'driver RTL');
     check(await drv.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'driver fits phone');
@@ -62,6 +67,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     let ht = await hosp.innerText('#list');
     check(ht.includes('Possible broken bone') && ht.includes('Very high urgency') && ht.includes('Turkish'), 'hospital: problem, urgency, language');
     check(ht.includes('Blood thinners: bleeding risk'), 'hospital: alert');
+    check(ht.includes('Left elbow') && await hosp.evaluate(() => document.querySelectorAll('.spot .bp.on').length) === 1, 'hospital: body part named and marked');
     check(ht.includes('<b>x</b>'), 'hospital: words shown as text');
 
     // A filter that hides a waiting patient says so, and one tap brings them back
@@ -113,14 +119,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await kiosk.click('#again'); await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I have a fever'); let free; const held = new Promise(r => { free = r; });
     await kiosk.route('**/api/factors', async r => { await held; await r.fulfill({ json: { factors: [0, 5] } }); });
     await kiosk.evaluate(() => { window.oldHear = hear; window.oldSpeak = speak; speak = (a, b, then) => then && setTimeout(then, 10); hear = d => setTimeout(() => d({ text: 'diabetes' }), 10); voiceMode = true; run(); });
-    await wait(300); await kiosk.evaluate(() => { hear = oldHear; speak = oldSpeak; reset(); }); await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I fell'); await kiosk.click('#go'); free(); await wait(4200);
+    await wait(300); await kiosk.evaluate(() => { hear = oldHear; speak = oldSpeak; reset(); }); await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I fell'); await kiosk.click('#go'); await kiosk.click('#whereok'); free(); await wait(4200);
     check(await kiosk.evaluate(() => !!$('fch') && !ticked().length), 'next person untouched by the last one');
     await kiosk.evaluate(() => reset()); await kiosk.unroute('**/api/factors');
 
     // The server restarts and forgets: the kiosk tells it again
-    await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I fell ' + 'and it hurts '.repeat(60)); await kiosk.click('#go'); await kiosk.click('#cont'); await kiosk.waitForFunction(() => myId);
+    await kiosk.click('.tile[data-k=en]'); await kiosk.fill('#said', 'I fell ' + 'and it hurts '.repeat(60)); await kiosk.click('#go'); await kiosk.click('figure[data-v=b] [data-p=lowerback]'); await kiosk.click('#whereok'); await kiosk.click('#cont'); await kiosk.waitForFunction(() => myId);
     const id1 = await kiosk.evaluate(() => myId); srv.kill(); await wait(500); await start();
-    check(await drv.waitForFunction(() => REQ.length === 1 && REQ[0].problem === 'injury', null, { timeout: 15000 }).then(() => true, () => false), 'patient is back after a restart, once');
+    check(await drv.waitForFunction(() => REQ.length === 1 && REQ[0].problem === 'injury' && REQ[0].parts.join() === 'lowerback', null, { timeout: 15000 }).then(() => true, () => false), 'patient is back after a restart, once');
     check(await kiosk.evaluate(i => myId !== i && !sendFail, id1), 'kiosk follows the new request');
 
     // Server down: kiosk shows offline message instead of pretending

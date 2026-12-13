@@ -41,6 +41,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
     const r = await req('POST', '/api/requests', { lang: 'ur', words: '<b>x</b>', problem: 'fracture', urgency: 1, factors: [6], hospital: 'Al Salam Waqf Hospital', eta: 3 });
     assert.equal(r.status, 200);
+    for (const parts of [['<b>'], 'hand_l', Array(9).fill('head'), [null]]) assert.equal((await req('POST', '/api/requests', { lang: 'ur', words: 'x', problem: 'pain', urgency: 0, factors: [], hospital: 'Al Salam Waqf Hospital', eta: 3, parts })).status, 400, 'bad body parts -> 400');
     const { id } = await r.json();
     await wait(300);
     let last = s.states.at(-1).requests[0];
