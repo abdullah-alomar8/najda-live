@@ -234,3 +234,4 @@ main:has(.askq,.where) :is(#nums,#note,.indep,#demo){display:none}
 #net{position:fixed;inset:auto 16px 16px;z-index:40;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);padding:10px 20px;border-radius:999px;background:var(--err);color:#fff;font-weight:600;font-size:15px}#net[hidden]{display:none}
 #full{position:absolute;top:48px;right:24px;z-index:2;width:48px;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.55);color:#0B3A28;display:grid;place-items:center}#full[hidden]{display:none}#full svg{width:24px;height:24px}.night #full{background:rgba(255,255,255,.16);color:#fff}
 #start:has(#tap.on) #full{display:none}
+.got .chip.who{min-height:44px;padding:4px 14px;font-size:16px;color:var(--ink);background:var(--raised);border:1px solid var(--line);display:inline-flex;align-items:center;gap:10px;max-width:100%;overflow-wrap:anywhere}.got .chip.who[hidden]{display:none}.got .chip.who span{flex:none;font-size:14px}

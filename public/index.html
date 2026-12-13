@@ -73,6 +73,7 @@
 </div>
 <script src="data.js"></script>
 <script src="body.js"></script>
+<script src="intro.js"></script>
 <script src="qrcode.js"></script>
 <script src="live.js"></script>
 <script>
@@ -116,7 +117,7 @@ $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+
 $("lang").onchange=function(){cur=this.value;poke();if(mr||rec)cancelListen();stopVoice();draw();
 var tb=document.querySelector(".tellbox");if(tb)tell(tb.dataset.k,true);else if($("trk"))show();else if($("figs")){cancelListen();voiceMode=false;askWhere()}else if($("fch")){var on=ticked();cancelListen();voiceMode=false;ask();on.forEach(function(i){document.querySelector('#fch .chip[data-i="'+i+'"]').classList.add("on")});askUI()}};
 function ticked(){return Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i})}
-function reset(){unbow();topic="";where=[];pointed=false;clearTimeout(whereT);hit=null;sttLang=null;R=null;myId=null;sendFail=false;clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("start").inert=false;$("start").classList.remove("leaving");$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
+function reset(){unbow();who=null;before="";topic="";where=[];pointed=false;clearTimeout(whereT);hit=null;sttLang=null;R=null;myId=null;sendFail=false;clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("start").inert=false;$("start").classList.remove("leaving");$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
 // Walking through the arch: the tapped arch grows until it fills the screen, then settles as the arch around the microphone.
 // Everything works from the first moment; this only draws on top (and is skipped when the device asks for less motion).
@@ -213,19 +214,32 @@ if(!said){warn(T("empty"));return}
 var d=sttLang||det(said);sttLang=null;if(d)setLang(d);
 // The speech service sometimes writes Urdu in Hindi letters: swap in Urdu letters while the health question plays.
 if(cur==="ur"&&/[ऀ-ॿ]/.test(said)){var hw=said;Live.translate(hw,"ur","hi").then(function(t){if(t&&said===hw){said=t;$("said").value=t}})}
-topic="";where=[];pointed=false;hit=match(said);
-if(!hit){var o=off(said);if(o)return tell(o)}
-if(!hit&&said.split(/\s+/).length<4&&BODY.guess(said).hint.length)hit=kind("pain"); // just "my hand"
-if(hit)return next();lookup()}
+topic="";where=[];pointed=false;
+// "Hi, my name is Ahmed and I am 45": remember it, and look for the problem in the rest of the words.
+var it=meet(said),rest=it?it.rest:said;hit=match(rest);
+if(!hit&&it&&onlyIntro(rest))return greet();
+if(!hit){var o=off(rest);if(o){if(it)before=said;return tell(o)}}
+if(!hit&&rest.split(/\s+/).length<4&&BODY.guess(rest).hint.length)hit=kind("pain"); // just "my hand"
+if(hit)return next();lookup(rest,it)}
 function next(){WHERE[hit.k]?askWhere(true):ask()}
 // Words it does not know: translate them on this device, then the server checks them again and searches MedlinePlus.
 var topic="";
-function lookup(){var my=++lid,w=said;warn('<span role="status">'+T("und")+'</span>');
+// The person: kept until the kiosk goes back to the start. Only the hospital's screen shows it.
+var who=null,before="";
+function meet(s){var p=intro(s);if(!p)return null;var w=who=who||{name:"",age:null,other:false};if(p.name){w.name=p.name;w.other=p.other}else if(p.other&&!w.name)w.other=true;if(p.age)w.age=p.age;
+if(p.need&&cur!=="en")Live.translate(s,"en",cur).then(function(t){var e=t&&intro(t);if(e&&e.age&&who===w&&!w.age){w.age=e.age;whoUI()}});whoUI();return p.name||p.age?p:null}
+function greet(){before=said;$("said").value="";tell("hello")}
+function whoText(w){return[w.name,w.age].filter(Boolean).join(" · ")}
+function whoChip(){return'<button class="chip who" id="who" hidden></button>'}
+function whoUI(){var b=$("who");if(b){var t=who&&whoText(who);b.hidden=!t;if(t){b.innerHTML='<b dir="auto">'+esc(t)+'</b><span aria-hidden="true">✕</span>';b.setAttribute("aria-label",KX.remove[LANGS.indexOf(cur)]+": "+t);b.onclick=function(){who=null;whoUI()}}}
+// 60 or older is one of the health questions: tick it, unless the age may be somebody else's.
+var c=document.querySelector('#fch .chip[data-i="8"]');if(c&&who&&who.age>=60&&!who.other&&!who.told){who.told=true;c.classList.add("on");askUI()}}
+function lookup(w,it){var my=++lid;warn('<span role="status">'+T("und")+'</span>');
 var slow=new Promise(function(r){setTimeout(r,12000)}),find=(cur==="en"?Promise.resolve(w):Live.translate(w,"en",cur)).then(function(en){return Live.api("POST","/api/lookup",{text:w,en:en||"",lang:cur})});
-Promise.race([find,slow]).catch(function(){}).then(function(r){if(my!==lid)return;hit=r&&r.problem?kind(r.problem):null;topic=r&&r.topic||"";if(!hit&&r&&r.off&&OFF[r.off])return tell(r.off);unsure()})}
+Promise.race([find,slow]).catch(function(){}).then(function(r){if(my!==lid)return;hit=r&&r.problem?kind(r.problem):null;topic=r&&r.topic||"";if(!hit&&r&&r.off&&OFF[r.off])return tell(r.off);if(!hit&&it)return greet();unsure()})}
 // An unrelated question: one sentence on the screen and out loud, then listen again for what is wrong.
 function tell(k,quiet){var t=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}),i=LANGS.indexOf(cur),x=offText(k,cur,t);
-$("out").innerHTML='<div class="tellbox" role="status" dir="auto" data-k="'+k+'"><b>'+OFF[k][i].replace("{t}",t)+"</b><span>"+STEER[i]+"</span></div>";scrollTo({top:0,behavior:still.matches?"auto":"smooth"});
+$("out").innerHTML='<div class="tellbox" role="status" dir="auto" data-k="'+k+'"><b>'+(k==="hello"&&who&&who.name?OFF.hello[i].replace(/[.۔।]$/,"")+(RTL[cur]?"، ":", ")+"<bdi>"+esc(who.name)+"</bdi>":OFF[k][i].replace("{t}",t))+"</b><span>"+STEER[i]+"</span></div>";scrollTo({top:0,behavior:still.matches?"auto":"smooth"});
 if(!quiet&&voiceMode)speak(x,k==="time"?null:function(){return Live.sound("/api/say?lang="+cur+"&hospital=off-"+k)},tries++<2?again:null)}
 function again(){hear(function(r){if(r){$("said").value=r.text;sttLang=r.lang&&G[r.lang]?r.lang:null;run()}},micUI2,cur)}
 function unsure(){
@@ -239,15 +253,15 @@ function stepBar(n){var all=WHERE[hit.k]||where.length||pointed?3:2;if(all===2&&
 function back(){clearTimeout(whereT);cancelListen();stopVoice();voiceMode=false;pointed=false;where=[];hit=null;topic="";$("out").innerHTML="";$("desc").hidden=false;$("go").hidden=false;scrollTo(0,0);$("said").focus({preventScroll:true})}
 function askWhere(fresh){$("desc").hidden=true;var g=pointed?{hint:[],pick:[],view:"f"}:BODY.guess(said);if(fresh)where=g.pick.slice();
 var fig=function(v){return'<figure class="'+(v===g.view?"show":"")+'" data-v="'+v+'">'+BODY.svg(v,where,g.hint,cur)+'<span class="sd a" dir="auto">'+W(v==="f"?"r":"l")+'</span><span class="sd z" dir="auto">'+W(v==="f"?"l":"r")+'</span><figcaption>'+W(v)+'</figcaption></figure>'};
-$("out").innerHTML='<section class="card where"><div class="wt">'+'<div class="got">'+stepBar(2)+(pointed?"<span></span>":'<p class="mut" dir="auto">'+T("s1")+": <b>"+tl(hit)+"</b></p>")+'<button class="ghost" id="chg" dir="auto">'+I.back+KX.change[LANGS.indexOf(cur)]+"</button></div>"+'<h2 dir="auto">'+W("q")+'</h2><p class="mut" dir="auto">'+W("sub")+'</p><p class="ear" id="ear" hidden>'+I.mic+"<span>"+T("micOn").split("…")[0]+'…</span></p><div class="chips" id="wl" aria-live="polite"></div><button class="go" id="whereok"></button></div>'+
+$("out").innerHTML='<section class="card where"><div class="wt">'+'<div class="got">'+stepBar(2)+(pointed?"<span></span>":'<p class="mut" dir="auto">'+T("s1")+": <b>"+tl(hit)+"</b></p>")+'<button class="ghost" id="chg" dir="auto">'+I.back+KX.change[LANGS.indexOf(cur)]+"</button>"+whoChip()+"</div>"+'<h2 dir="auto">'+W("q")+'</h2><p class="mut" dir="auto">'+W("sub")+'</p><p class="ear" id="ear" hidden>'+I.mic+"<span>"+T("micOn").split("…")[0]+'…</span></p><div class="chips" id="wl" aria-live="polite"></div><button class="go" id="whereok"></button></div>'+
 '<div class="figs" id="figs" dir="ltr"><div class="vw" role="group">'+["f","b"].map(function(v){return'<button data-v="'+v+'" class="'+(v===g.view?"on":"")+'">'+W(v)+"</button>"}).join("")+"</div>"+fig("f")+fig("b")+"</div></section>";
-var box=$("figs"),here=function(){return $("figs")===box};whereUI();$("whereok").onclick=whereDone;$("chg").onclick=back;
+var box=$("figs"),here=function(){return $("figs")===box};whereUI();whoUI();$("whereok").onclick=whereDone;$("chg").onclick=back;
 $("wl").onclick=function(e){var b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)};
 box.onclick=function(e){var v=e.target.closest(".vw button");if(v)return box.querySelectorAll("[data-v]").forEach(function(x){x.classList.toggle(x.tagName==="BUTTON"?"on":"show",x.dataset.v===v.dataset.v)});
 var p=e.target.closest("[data-p]")||nearest(e);if(p){pick(p.dataset.p);if(e.detail&&document.activeElement!==document.body)document.activeElement.blur()}};
 box.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target.dataset.p){e.preventDefault();pick(e.target.dataset.p)}};
 $("out").scrollIntoView({behavior:"smooth",block:"start"});clearTimeout(whereT);
-if(voiceMode){whereWait();speak(W("q"),function(){return Live.sound("/api/say?lang="+cur+"&hospital=where")},function(){if(here())hear(function(r){if(!here()||!r)return;var a=BODY.guess(r.text);
+if(voiceMode){whereWait();speak(W("q"),function(){return Live.sound("/api/say?lang="+cur+"&hospital=where")},function(){if(here())hear(function(r){if(!here()||!r)return;meet(r.text);var a=BODY.guess(r.text);
 a.pick.forEach(function(p){if(where.indexOf(p)<0)pick(p,true)});a.hint.forEach(function(p){box.querySelectorAll('[data-p="'+p+'"]').forEach(function(e){e.classList.add("hint")})});whereWait(a.pick.length?4000:0)},function(st){if($("ear"))$("ear").hidden=st!==true},cur)})}}
 // By voice nobody may be able to touch the screen: carry on when it stays untouched. Help must not wait for a picture.
 function whereWait(ms){clearTimeout(whereT);var b=$("figs");whereT=setTimeout(function(){if($("figs")===b&&b)mr?whereWait():whereDone()},ms||20000)}
@@ -263,14 +277,14 @@ if(hit.k==="pain")hit=kind(any("chest")?"cardiac":any("head","headback")?"headac
 if(pointed)said=W("at")+": "+BODY.names(where,cur);ask()}
 $("point").onclick=function(){cancelListen();stopVoice();voiceMode=false;T1=Date.now();auto=false;topic="";hit=kind("pain");pointed=true;said="";askWhere(true)};
 function askUI(){if($("cont"))$("cont").textContent=ticked().length?G[cur].q[1]:KX.none[LANGS.indexOf(cur)]}
-function ask(){$("desc").hidden=true;var h='<section class="card askq">'+'<div class="got">'+stepBar(3)+(false?"<span></span>":'<p class="mut" id="got" dir="auto">'+T("s1")+": <b>"+tl(hit)+"</b><span id='topic'></span></p>")+'<button class="ghost" id="chg" dir="auto">'+I.back+KX.change[LANGS.indexOf(cur)]+"</button></div>"+'<h2 dir="auto">'+G[cur].q[0]+'</h2><div class="chips pics" id="fch">';
+function ask(){$("desc").hidden=true;var h='<section class="card askq">'+'<div class="got">'+stepBar(3)+(false?"<span></span>":'<p class="mut" id="got" dir="auto">'+T("s1")+": <b>"+tl(hit)+"</b><span id='topic'></span></p>")+'<button class="ghost" id="chg" dir="auto">'+I.back+KX.change[LANGS.indexOf(cur)]+"</button>"+whoChip()+"</div>"+'<h2 dir="auto">'+G[cur].q[0]+'</h2><div class="chips pics" id="fch">';
 G[cur].ft.forEach(function(t,i){h+='<button class="chip" data-i="'+i+'" dir="auto"><span class="ck">'+I.ok+'</span><svg viewBox="0 0 24 24" aria-hidden="true">'+FI[i]+'</svg><span>'+t+'</span></button>'});
 $("out").innerHTML=h+'</div><button class="go" id="cont" dir="auto">'+G[cur].q[1]+'</button></section>';
-$("fch").onclick=function(e){var b=e.target.closest(".chip");if(b)b.classList.toggle("on");askUI()};askUI();$("chg").onclick=back;
+$("fch").onclick=function(e){var b=e.target.closest(".chip");if(b)b.classList.toggle("on");askUI()};askUI();if(who)who.told=false;whoUI();$("chg").onclick=back;
 if(topic){var tp0=topic,put=function(t){if($("topic")&&topic===tp0)$("topic").textContent=" ("+t+")"};put(topic);if(cur!=="en")Live.translate(topic,cur,"en").then(function(t){if(t)put(t)})}
 $("cont").onclick=finish;$("out").scrollIntoView({behavior:"smooth",block:"start"});
 var box=$("fch"),here=function(){return $("fch")===box}; // still this person's question: a late answer must not touch the next one's
-if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){if(here())hear(function(r){if(!here())return;if(!r)return finish();
+if(voiceMode)speak(G[cur].q[0],cur+"-Q",function(){if(here())hear(function(r){if(!here())return;if(!r)return finish();meet(r.text);
 Live.api("POST","/api/factors",{text:r.text,lang:cur}).then(function(d){if(!here())return;d.factors.forEach(function(i){var c=document.querySelector('#fch .chip[data-i="'+i+'"]');if(c)c.classList.add("on")});askUI();
 // Time to read the ticked answers; touching one means "let me fix it", so wait for Continue.
 var go=setTimeout(function(){if(here())finish()},3500);$("fch").addEventListener("pointerdown",function(){clearTimeout(go)})}).catch(function(){if(here())finish()})},function(st){if(!$("cont"))return;$("cont").classList.toggle("on",st===true);$("cont").disabled=st==="busy"},cur)})}
@@ -282,11 +296,11 @@ if(hit.esc&&has.apply(null,hit.esc))lv=Math.max(lv,hit.to);
 var needs=[hit.need].filter(Boolean);if(has(5))needs.push("maternity");
 var sc=H.map(function(h){var ok=needs.every(function(n){return h[n]});return{h:h,s:ok?100-h.load:-1,ok:ok}}).sort(function(a,b){return b.s-a.s});
 var best=sc[0].h,now=Date.now();
-R={hit:hit,sel:sel,lv:lv,needs:needs,sc:sc.map(function(x){return{n:x.h.n,load:x.h.load,ok:x.ok,miss:needs.filter(function(n){return!x.h[n]})}}),eta:2+Math.floor(Math.random()*4),lang:cur,auto:auto,topic:topic,said:said,parts:where.slice(),pointed:pointed,key:now.toString(36)+"-"+Math.random().toString(36).slice(2,12)};
+R={who:who&&whoText(who)?{name:who.name,age:who.age,other:who.other}:null,hit:hit,sel:sel,lv:lv,needs:needs,sc:sc.map(function(x){return{n:x.h.n,load:x.h.load,ok:x.ok,miss:needs.filter(function(n){return!x.h[n]})}}),eta:2+Math.floor(Math.random()*4),lang:cur,auto:auto,topic:topic,said:(before&&who?(before.replace(/([^.!?؟۔।])$/,"$1.")+" "+said).slice(0,500):said),parts:where.slice(),pointed:pointed,key:now.toString(36)+"-"+Math.random().toString(36).slice(2,12)};
 LOG.push([new Date(now).toLocaleTimeString(),cur,auto?"yes":"no",hit.k,LV[lv],best.n+" ("+best.load+"%)",((now-T0)/1000).toFixed(1),((now-T1)/1000).toFixed(1)]);drawLog();
 $("desc").hidden=true;myId=null;sendFail=false;show();$("out").scrollIntoView({behavior:"smooth",block:"start"});if(!still.matches)$("out").animate([{opacity:0},{opacity:1}],{duration:560,easing:"ease-out"});sendReq(R,0)}
 // Send it. No answer: try again (same key, so it never arrives twice), and only say "help is coming" once the server has it.
-function sendReq(r,n){Live.api("POST","/api/requests",{key:r.key,lang:r.lang,words:r.said,problem:r.hit.k,topic:r.topic,urgency:r.lv,factors:r.sel,hospital:r.sc[0].n,eta:r.eta,parts:r.parts,pointed:r.pointed}).then(function(a){if(R!==r)return;var again=r.told;r.told=true;myId=a.id;sendFail=false;show();if(!again){Live.chime("ok");setTimeout(function(){if(R===r)sayResult()},650)}}).catch(function(){if(R!==r)return;
+function sendReq(r,n){Live.api("POST","/api/requests",{key:r.key,lang:r.lang,words:r.said,problem:r.hit.k,topic:r.topic,urgency:r.lv,factors:r.sel,hospital:r.sc[0].n,eta:r.eta,parts:r.parts,pointed:r.pointed,person:r.who}).then(function(a){if(R!==r)return;var again=r.told;r.told=true;myId=a.id;sendFail=false;show();if(!again){Live.chime("ok");setTimeout(function(){if(R===r)sayResult()},650)}}).catch(function(){if(R!==r)return;
 if(n===2){sendFail=true;show();sayResult()}setTimeout(function(){if(R===r)sendReq(r,n+1)},n<2?1000:8000)})}
 function sayResult(){sendFail?speak(LIVE[cur].off):speak(G[cur].reply(hn(R.sc[0].n,cur)),function(){return Live.sound("/api/say?lang="+cur+"&hospital="+encodeURIComponent(R.sc[0].n))})}
 function show(){var hit=R.hit,sel=R.sel,lv=R.lv,best=R.sc[0],eta=R.eta,u=LV[lv],topic=R.topic,said=R.said,has=function(i){return sel.indexOf(i)>-1};
@@ -297,9 +311,9 @@ $("out").innerHTML='<section class="card hero lv'+lv+'" id="trk"><div class="hx"
 '<ol class="trk" aria-label="'+LIVE[cur].title+'">'+["sent","accepted","picked_up","arrived","ready"].map(function(k){return'<li data-s="'+k+'" dir="auto">'+LIVE[cur][k]+'</li>'}).join("")+'</ol></section>'+
 step(I.aid,T("s4"),'<p class="tip" dir="auto">'+tp(hit)+'</p><p class="sm" dir="auto" style="margin:0">'+T("src")+'</p>',"s4")+
 '<div class="acts"><button class="ghost" id="rep">'+I.play+T("rep")+'</button><button class="ghost" id="again">'+I.back+T("again")+'</button></div>'+
-step(I.ok,T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[R.lang].n+(R.auto?" ✓":"")+'</span></div>'+(R.parts.length?'<div class="spot">'+BODY.pic(R.parts,cur)+'<p dir="auto"><span>'+W("at")+'</span><b>'+BODY.names(R.parts,cur)+'</b></p></div>':""),"s1")+
+step(I.ok,T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills">'+(R.who?'<span class="pill"><bdi>'+esc(whoText(R.who))+"</bdi></span>":"")+'<span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[R.lang].n+(R.auto?" ✓":"")+'</span></div>'+(R.parts.length?'<div class="spot">'+BODY.pic(R.parts,cur)+'<p dir="auto"><span>'+W("at")+'</span><b>'+BODY.names(R.parts,cur)+'</b></p></div>':""),"s1")+
 (sendFail?"":step(I.hosp,T("s3"),'<p class="big">'+T("best")(hn(best.n,cur))+'</p>'+rows+
-'<div class="brief"><b>'+T("sent")(hn(best.n,cur))+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[R.lang]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+(R.parts.length?" Pain shown at: "+BODY.names(R.parts,"en")+".":"")+(R.pointed?" Tapped on the body picture, no words given.":" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”.")+(R.lang==="en"?"":" Please have a translator ready.")+"</p></div>","s3"));
+'<div class="brief"><b>'+T("sent")(hn(best.n,cur))+'</b><p dir="ltr" style="margin:0">'+(R.who?(R.who.other?"Caller: ":"Patient: ")+"<bdi>"+esc(R.who.name||"name not given")+"</bdi>"+(R.who.age?", age "+R.who.age:"")+". ":"")+'Patient speaks '+LNAME[R.lang]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+(R.parts.length?" Pain shown at: "+BODY.names(R.parts,"en")+".":"")+(R.pointed?" Tapped on the body picture, no words given.":" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”.")+(R.lang==="en"?"":" Please have a translator ready.")+"</p></div>","s3"));
 drawTrk();$("rep").onclick=sayResult;$("again").onclick=walkOut}
 // The trip as a picture: the cart drives to the gate, picks the person up, then goes on to the hospital.
 var TRIP='<svg class="trip" viewBox="0 0 640 170" aria-hidden="true"><path class="t1" d="M0 150h640"/><path class="t2" d="M0 158h640"/><g class="tg" transform="translate(300 40)"><path class="st" d="M0 110V45a45 45 0 0 1 90 0v65H76V45a31 31 0 0 0-62 0v65z"/><path class="sd" d="M4 26l14 7M18 8l10 12M45 0v14M72 8 62 20M86 26l-14 7"/><path class="dr" d="M14 110V45a31 31 0 0 1 62 0v65z"/></g><g class="th" transform="translate(522 42)"><path class="hb" d="M0 108V30h96v78z"/><path class="hb" d="M26 30V6h44v24z"/><path class="hw" d="M12 44h14v14H12zM41 44h14v14H41zM70 44h14v14H70zM12 70h14v14H12zM70 70h14v14H70zM38 108V74h20v34z"/><path class="hp" d="M48 10v16M40 18h16"/></g><g class="cart"><g class="bob"><path class="cb" d="M6 20h62l14 22v14H2V38h14V20z"/><path class="cr" d="M0 8h72v7H0zM10 15v24M58 15l6 22"/><path class="cp" d="M30 24h6v8h-6z"/><circle cx="33" cy="24" r="6" class="cp rider"/><circle cx="18" cy="58" r="9" class="cw"/><circle cx="66" cy="58" r="9" class="cw"/></g></g></svg>';

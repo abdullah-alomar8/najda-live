@@ -43,7 +43,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0;f
 .arrived summary{cursor:pointer;color:var(--ink3);font-weight:500;padding:8px 0}
 .arrived #done{margin-top:8px}
 @media (max-width:600px){main{padding:16px}.hall{flex-direction:column;align-items:stretch;padding:18px 14px 7px;gap:12px}.head{padding:0}.head h1{font-size:26px}.stats{justify-content:center;gap:8px}.stat{width:31%;height:128px;padding-inline:13px}.stat b{font-size:30px}.stat span{font-size:12px}.seg button{padding:6px 11px}}
-.quote,.topic{overflow-wrap:anywhere}
+.quote,.topic,.person{overflow-wrap:anywhere}.person{margin:0;display:flex;flex-direction:column;gap:2px;border-inline-start:4px solid var(--gold);padding-inline-start:14px}.person b{font-family:var(--display);font-size:20px;line-height:1.4}.person span{font-size:13px;color:var(--muted)}
 .rq{position:relative;overflow:hidden;border-top:0;padding-top:30px}.rq::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:var(--c)}
 .quote[hidden]{display:none}
 .to b{color:var(--ink)}.rq .ready{margin-top:auto}.rq .spot .pic svg{height:150px}.rq{gap:14px}

@@ -23,6 +23,7 @@
 </main>
 <script src="data.js"></script>
 <script src="body.js"></script>
+<script src="intro.js"></script>
 <script src="live.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},REQ=[],seen=null,KEY="najda-hosp",mine=localStorage.getItem(KEY);if(!H.some(function(h){return h.n===mine}))mine="All";
@@ -39,7 +40,7 @@ function card(r){
   if(r.factors.indexOf(6)>-1)flags.push("Blood thinners: bleeding risk");if(r.factors.indexOf(7)>-1)flags.push("Medicine allergy: ask before giving drugs");if(r.factors.indexOf(5)>-1)flags.push("Pregnant");
   var at=ORDER.indexOf(r.status);
   d.innerHTML='<div class="top"><span class="tag u'+r.urgency+'">'+LV[r.urgency]+' urgency</span><span class="to">'+r.hospital+' · <b>'+ago(r.created)+'</b></span></div>'+
-  '<h2>'+(C2[r.problem]?C2[r.problem].t:'Other')+'</h2>'+(r.topic?'<p class="topic" style="margin:0">Possible topic: <b></b> (MedlinePlus search, not a diagnosis)</p>':'')+
+  '<h2>'+(C2[r.problem]?C2[r.problem].t:'Other')+'</h2>'+(r.person?'<p class="person"><b dir="auto"></b><span></span></p>':"")+(r.topic?'<p class="topic" style="margin:0">Possible topic: <b></b> (MedlinePlus search, not a diagnosis)</p>':'')+
   '<dl><dt>Language</dt><dd>'+LNAME[r.lang]+(r.lang==="en"?"":" · translator needed")+'</dd><dt>Health factors</dt><dd>'+fac+'</dd>'+'<dt>Pickup</dt><dd>Gate 21 · cart ETA to gate '+r.eta+' min</dd></dl>'+
   (flags.length?'<div class="alert" role="note"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>'+flags.join(" · ")+'</span></div>':"")+
   (r.parts&&r.parts.length?'<div class="spot">'+BODY.pic(r.parts,"en")+'<p><span>'+(r.pointed?"Patient tapped (no words given)":"Patient tapped")+'</span><b>'+BODY.names(r.parts,"en")+'</b><small>Left and right are the patient’s own</small></p></div>':"")+
@@ -48,6 +49,9 @@ function card(r){
   '<button class="btn btn-primary ready"'+(r.ready?" disabled":"")+'>'+(r.ready?"Bed ready, patient told":"Mark bed ready")+'</button>';
   var en=r.lang==="en"?"":r.words_en;d.querySelector(".en").hidden=!en;d.querySelector(".en div").textContent=en||"";
   d.querySelector(".orig").textContent=r.words;if(r.topic)d.querySelector(".topic b").textContent=r.topic;
+  // The name as the patient said it, and in English letters from the translation.
+  if(r.person){var p=r.person,e=r.lang!=="en"&&r.words_en&&intro(r.words_en)||{},nm=p.name&&e.name&&e.name.toLowerCase()!==p.name.toLowerCase()?e.name+" ("+p.name+")":p.name,age=p.age||e.age;
+    d.querySelector(".person b").textContent=[nm||"Name not given",age?"age "+age:""].filter(Boolean).join(", ");d.querySelector(".person span").textContent=p.other?"Speaking for someone else. Check the patient’s own name and age.":"As introduced at the kiosk"}
   if(r.pointed)d.querySelector(".quote").hidden=true;
   return d}
 function draw(){
