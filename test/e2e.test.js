@@ -53,7 +53,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check(dt.includes(ar[0]), 'driver: Arabic problem title');
     check(dt.includes('الأولوية: ' + ar[1]), 'driver: Arabic urgency (very high after blood thinners)');
     check(dt.includes(ar[2]), 'driver: Arabic health factor');
-    check(dt.includes('البوابة 21') && dt.includes('Hospital'), 'driver: pickup and destination');
+    check(dt.includes('البوابة 21') && /مستشفى (الحرم|السلام الوقفي)/.test(dt), 'driver: pickup and destination');
     check(await drv.evaluate(() => document.documentElement.dir) === 'rtl', 'driver RTL');
     check(await drv.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'driver fits phone');
 
@@ -65,7 +65,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     check(ht.includes('<b>x</b>'), 'hospital: words shown as text');
 
     // A filter that hides a waiting patient says so, and one tap brings them back
-    const away = await hosp.evaluate(() => ['Hospital A', 'Hospital B', 'Hospital C'].find(h => h !== REQ[0].hospital));
+    const away = await hosp.evaluate(() => H.map(h => h.n).find(h => h !== REQ[0].hospital));
     await hosp.click(`#seg button[data-h="${away}"]`);
     check((await hosp.innerText('#oth')).startsWith('1 patient is'), 'filter notice shown');
     await hosp.click('#oth');
@@ -85,8 +85,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
     // Hospital filter: the request went to one hospital; another hospital's view is empty
     const chosen = await hosp.evaluate(() => REQ[0].hospital);
-    const other = ['A', 'B', 'C'].find(h => 'Hospital ' + h !== chosen);
-    await hosp.click(`#seg button[data-h="Hospital ${other}"]`);
+    const other = await hosp.evaluate(c => H.map(h => h.n).find(h => h !== c), chosen);
+    await hosp.click(`#seg button[data-h="${other}"]`);
     check((await hosp.innerText('#list')).includes('No incoming patients'), 'hospital filter hides other hospitals');
     check(await hosp.isHidden('#oth'), 'finished patients do not trigger the filter notice');
 

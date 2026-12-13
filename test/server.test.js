@@ -39,7 +39,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const bad = await req('POST', '/api/requests', { lang: 'xx' });
     assert.equal(bad.status, 400, 'invalid request -> 400');
 
-    const r = await req('POST', '/api/requests', { lang: 'ur', words: '<b>x</b>', problem: 'fracture', urgency: 1, factors: [6], hospital: 'Hospital B', eta: 3 });
+    const r = await req('POST', '/api/requests', { lang: 'ur', words: '<b>x</b>', problem: 'fracture', urgency: 1, factors: [6], hospital: 'Al Salam Waqf Hospital', eta: 3 });
     assert.equal(r.status, 200);
     const { id } = await r.json();
     await wait(300);
@@ -83,7 +83,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const raw = l => new Promise(done => { let o = ''; const c = require('net').connect(PORT, 'localhost', () => c.write(l + ' HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n')); c.on('data', d => o += d); c.on('close', () => done(o.slice(9, 12))); c.on('error', () => done('cut')); });
     for (const l of ['GET /%zz', 'GET //', 'GET /%00']) assert.equal(await raw(l), '400', l);
     for (const u of ['/api/requests', '/api/lookup', '/api/factors']) assert.equal((await fetch(BASE + u, { method: 'POST', headers: { 'x-pin': PIN }, body: 'null' })).status, 400, 'null to ' + u);
-    const one = { lang: 'en', words: 'x', problem: 'fever', urgency: 0, factors: [1, 1], hospital: 'Hospital A', eta: 3, key: 'same-key-1' };
+    const one = { lang: 'en', words: 'x', problem: 'fever', urgency: 0, factors: [1, 1], hospital: 'Al Haram Hospital', eta: 3, key: 'same-key-1' };
     assert.equal((await req('POST', '/api/requests', { ...one, problem: 'constructor' })).status, 400, 'unknown problem');
     const [k1, k2] = [await (await req('POST', '/api/requests', one)).json(), await (await req('POST', '/api/requests', one)).json()];
     assert.equal(k1.id, k2.id, 'sent twice, listed once');
