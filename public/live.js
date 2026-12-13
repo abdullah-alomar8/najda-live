@@ -61,8 +61,8 @@ var Live = (function () {
         }).catch(function () { setTimeout(open, 3000); });
       };
     }
-    // The server pings every 25 s. Silence for a minute means the connection died without telling us (Wi-Fi change, sleeping phone).
-    setInterval(function () { if (last && !asking && Date.now() - last > 60000) { onConn && onConn(false); open(); } }, 5000);
+    // The server pings every 10 s. Silence for 25 s means the connection died without telling us (Wi-Fi change, sleeping phone).
+    setInterval(function () { if (last && !asking && Date.now() - last > 25000) { onConn && onConn(false); open(); } }, 5000);
     (pin ? Promise.resolve() : ask("Enter the demo PIN · أدخل رمز العرض")).then(open);
   }
 
@@ -80,6 +80,8 @@ var Live = (function () {
       o.start(t); o.stop(t + 0.2);
     });
   }
+  // A spoken message from the server, as an address the player can use.
+  function sound(url) { return fetch(url, { headers: { "x-pin": pin }, signal: limit(8000) }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); }).then(function (b) { return URL.createObjectURL(b); }); }
   // Send recorded audio as the raw body (used for speech to text).
   function upload(url, blob) {
     return fetch(url, { method: "POST", headers: { "content-type": blob.type || "audio/webm", "x-pin": pin }, body: blob, signal: limit(45000) })
@@ -113,5 +115,5 @@ var Live = (function () {
     });
   }
 
-  return { api: api, connect: connect, beep: beep, upload: upload, fillWords: fillWords, translate: translate };
+  return { api: api, connect: connect, beep: beep, upload: upload, sound: sound, fillWords: fillWords, translate: translate };
 })();

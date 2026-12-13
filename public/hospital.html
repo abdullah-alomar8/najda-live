@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="hospital.css">
 </head>
 <body>
-<aside class="strip" aria-label="Notice">Simulation with sample data · Independent student project, not a government or Ministry of Health service</aside>
+<aside class="strip" aria-label="Notice">Simulation with made-up patients and data · Independent student project, not connected to these hospitals or the Ministry of Health</aside>
 <header class="topbar"><div class="in"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda <small>Hospital</small></div><div class="seg" id="seg" role="group" aria-label="Hospital"></div><span id="conn" class="live">Offline</span></div></header>
 <main>
 <div class="head"><div><h1>Incoming patients</h1><p>Briefings from the Gate 21 kiosk, sorted by urgency</p></div></div>
@@ -22,10 +22,10 @@
 <script src="data.js"></script>
 <script src="live.js"></script>
 <script>
-var $=function(i){return document.getElementById(i)},REQ=[],seen=null,KEY="najda-hosp",mine=localStorage.getItem(KEY)||"All";
+var $=function(i){return document.getElementById(i)},REQ=[],seen=null,KEY="najda-hosp",mine=localStorage.getItem(KEY);if(!H.some(function(h){return h.n===mine}))mine="All";
 var SL={new:"Requested",accepted:"Driver accepted",picked_up:"Picked up",arrived:"Arrived"},ORDER=["new"].concat(STEPS);
 var C2={};C.forEach(function(c){C2[c.k]=c});
-function seg(){$("seg").innerHTML=["All","Hospital A","Hospital B","Hospital C"].map(function(h){return'<button class="'+(h===mine?"on":"")+'" data-h="'+h+'" aria-pressed="'+(h===mine)+'">'+h+'</button>'}).join("")}
+function seg(){$("seg").innerHTML=[{n:"All",s:"All"}].concat(H).map(function(x){var h=x.n;return'<button class="'+(h===mine?"on":"")+'" data-h="'+h+'" aria-pressed="'+(h===mine)+'">'+x.s+'</button>'}).join("")}
 $("seg").onclick=function(e){var b=e.target.closest("button");if(!b)return;mine=b.dataset.h;localStorage.setItem(KEY,mine);seg();draw()};
 $("oth").onclick=function(){$("seg").querySelector('[data-h="All"]').click()};
 function hm(t){return t?new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}

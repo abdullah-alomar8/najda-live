@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="kiosk.css">
 </head>
 <body>
-<section id="start" role="main" aria-label="Najda">
+<section id="start" dir="ltr" role="main" aria-label="Najda">
 <div class="strip">Simulation · Independent student project, not a government service · محاكاة · مشروع طلابي مستقل وليس خدمة حكومية</div>
 <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b lang="ar">نجدة</b><em>Najda</em></span></div>
 <svg class="sky" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
@@ -18,13 +18,18 @@
 <g id="moon"><path d="M0-9a9 9 0 1 0 8 13A7.500 7.500 0 1 1 0-9z"/></g>
 <g id="minaret"><path class="s1" d="M-19 420V262h38v158zM-14 250V152h28v98zM-11 142V74h22v68zM-7 66V44H7v22z"/><path class="s2" d="M4 420V262h15v158zM4 250V152h10v98zM3 142V74h8v68zM2 66V44h5v22z"/><path class="s3" d="M-25 250h50l-6 12h-38zM-20 142h40l-6 10h-28zM-15 66h30l-4 8h-22z"/><path class="s1" d="M-8 44C-10 30-2 26 0 16 2 26 10 30 8 44z"/><path class="win" d="M-5 300a5 6 0 0 1 10 0v24H-5zM-4 182a4 5 0 0 1 8 0v30h-8zM-3 94a3 4 0 0 1 6 0v22h-6z"/><path class="gold" d="M-1 18h2V6h-2z"/><use href="#moon" class="gold" transform="translate(0-2) scale(.75)"/></g>
 <g id="shade"><path class="s3" d="M-3 52h6v112h-6z"/><path class="can" d="M-92 0Q0 16 92 0 26 22 5 62H-5Q-26 22-92 0z"/><path class="rib" d="M-92 0Q-20 24-3 62M92 0Q20 24 3 62M-46 5Q-12 26-1 62M46 5Q12 26 1 62"/></g>
+<radialGradient id="glow"><stop stop-color="var(--halo)"/><stop offset=".45" stop-color="var(--halo)" stop-opacity=".55"/><stop offset="1" stop-color="var(--halo)" stop-opacity="0"/></radialGradient>
 <pattern id="teeth" width="26" height="22" patternUnits="userSpaceOnUse" y="326"><path class="s1" d="M0 22V14h4V8h4V2h10v6h4v6h4v8z"/></pattern>
 </defs>
+<g class="stars"><circle cx="90" cy="40" r="1.4" style="--d:0.0s"/><circle cx="210" cy="110" r="2" style="--d:0.7s"/><circle cx="360" cy="30" r="2.5999999999999996" style="--d:1.4s"/><circle cx="470" cy="120" r="1.4" style="--d:2.1s"/><circle cx="520" cy="20" r="2" style="--d:2.8s"/><circle cx="650" cy="70" r="2.5999999999999996" style="--d:3.5s"/><circle cx="905" cy="24" r="1.4" style="--d:0.2s"/><circle cx="960" cy="110" r="2" style="--d:0.9s"/><circle cx="1110" cy="40" r="2.5999999999999996" style="--d:1.6s"/><circle cx="1200" cy="130" r="1.4" style="--d:2.3s"/><circle cx="1260" cy="18" r="2" style="--d:3.0s"/><circle cx="1420" cy="70" r="2.5999999999999996" style="--d:3.7s"/><circle cx="1530" cy="120" r="1.4" style="--d:0.4s"/><circle cx="-160" cy="60" r="2" style="--d:1.1s"/><circle cx="1760" cy="50" r="2.5999999999999996" style="--d:1.8s"/></g>
+<g class="clouds"><path style="--t:95s;--d:-20s" d="M0 92c-26 0-30-30-4-34 6-26 46-30 58-8 26-12 50 10 40 28 18 8 8 14-10 14z"/><path style="--t:130s;--d:-85s" d="M0 52c-20 0-24-22-4-26 6-20 36-22 46-6 20-8 38 8 30 22 14 6 6 10-8 10z"/><path style="--t:110s;--d:-60s" d="M0 150c-26 0-30-30-4-34 6-26 46-30 58-8 26-12 50 10 40 28 18 8 8 14-10 14z"/></g>
+<circle class="halo" cx="800" cy="150" r="300"/>
+<g class="flock"><g transform="translate(0 70)"><path class="bird" style="--d:0s" d="M-11-4Q-5-7 0 0 5-7 11-4 5-3 0 3-5-3-11-4z"/></g><g transform="translate(34 92)"><path class="bird" style="--d:0.15s" d="M-11-4Q-5-7 0 0 5-7 11-4 5-3 0 3-5-3-11-4z"/></g><g transform="translate(-30 98)"><path class="bird" style="--d:0.3s" d="M-11-4Q-5-7 0 0 5-7 11-4 5-3 0 3-5-3-11-4z"/></g><g transform="translate(70 108)"><path class="bird" style="--d:0.1s" d="M-11-4Q-5-7 0 0 5-7 11-4 5-3 0 3-5-3-11-4z"/></g><g transform="translate(-66 120)"><path class="bird" style="--d:0.4s" d="M-11-4Q-5-7 0 0 5-7 11-4 5-3 0 3-5-3-11-4z"/></g></g>
 <use href="#shade" x="120" y="236"/><use href="#shade" x="424" y="236"/><use href="#shade" x="1176" y="236"/><use href="#shade" x="1480" y="236"/>
-<use href="#minaret" x="275"/><use href="#minaret" x="570"/><use href="#minaret" x="1030"/><use href="#minaret" x="1325"/>
-<path class="s1" d="M686 232h228v130H686z"/><path class="s3" d="M678 226h244v9H678z"/><path class="win" d="M704 284v-18a10 11 0 0 1 20 0v18zM744 284v-18a10 11 0 0 1 20 0v18zM790 284v-18a10 11 0 0 1 20 0v18zM836 284v-18a10 11 0 0 1 20 0v18zM876 284v-18a10 11 0 0 1 20 0v18z"/>
+<g class="rise" style="--d:0.25s"><use href="#minaret" x="275"/></g><g class="rise" style="--d:0.1s"><use href="#minaret" x="570"/></g><g class="rise" style="--d:0.1s"><use href="#minaret" x="1030"/></g><g class="rise" style="--d:0.25s"><use href="#minaret" x="1325"/></g>
+<g class="rise" style="--d:0s"><path class="s1" d="M686 232h228v130H686z"/><path class="s3" d="M678 226h244v9H678z"/><path class="win" d="M704 284v-18a10 11 0 0 1 20 0v18zM744 284v-18a10 11 0 0 1 20 0v18zM790 284v-18a10 11 0 0 1 20 0v18zM836 284v-18a10 11 0 0 1 20 0v18zM876 284v-18a10 11 0 0 1 20 0v18z"/>
 <g class="green"><path d="M694 226C676 148 730 98 800 72 870 98 924 148 906 226z"/><path class="rib" d="M800 72V226M800 72C752 100 732 152 742 226M800 72C848 100 868 152 858 226M800 72C712 100 690 150 702 226M800 72C888 100 910 150 898 226"/></g>
-<path class="gold" d="M798 74h4V44h-4z"/><circle class="gold" cx="800" cy="58" r="5"/><use href="#moon" class="gold" x="800" y="34"/>
+<path class="gold" d="M798 74h4V44h-4z"/><circle class="gold" cx="800" cy="58" r="5"/><use href="#moon" class="gold" x="800" y="34"/></g>
 <path fill="url(#teeth)" d="M-2600 326h6800v22h-6800z"/><path class="s1" d="M-2600 347h6800v75h-6800z"/><path class="s3" d="M-2600 356h6800v5h-6800z"/>
 </svg>
 <div class="arcade" id="tiles" dir="ltr">
@@ -64,7 +69,7 @@
 <script src="qrcode.js"></script>
 <script src="live.js"></script>
 <script>
-var I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',cart:'<svg viewBox="0 0 24 24"><path d="M3 16h15l2-6H6M6 10 5 6H2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>',hosp:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/></svg>',aid:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/></svg>',globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>'};
+var I={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',cart:'<svg viewBox="0 0 24 24"><path d="M4 4h13M6 4v8M15 4l3 8M9 12V9h3v3M5 18H3v-6h15l3 3v3h-2M9 18h6"/><circle cx="7" cy="18.5" r="2"/><circle cx="17" cy="18.5" r="2"/></svg>',hosp:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v6M9 10h6M9 21v-4h6v4"/></svg>',aid:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/></svg>',globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',play:'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>',phone:'<svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>'};
 // Missing specialist unit, in the patient's language (order = LANGS).
 var NEED={cardiac:["heart","قلب","قلب","دل","jantung","हृदय","kalp","হৃদরোগ"],neuro:["brain and nerves","الدماغ والأعصاب","مغز و اعصاب","دماغ اور اعصاب","otak dan saraf","दिमाग और नसें","beyin ve sinir","মস্তিষ্ক ও স্নায়ু"],maternity:["maternity","الولادة","زایمان","زچگی","bersalin","प्रसूति","doğum","প্রসূতি"],trauma:["trauma","إصابات","تروما","چوٹ","trauma","ट्रॉमा","travma","ট্রমা"]};
 var $=function(i){return document.getElementById(i)},cur="en";
@@ -76,7 +81,7 @@ function nums(){return["997","911","937"].map(function(n,i){return'<a href="tel:
 
 var sttOk=false,mr=null,sttLang=null,voiceMode=false,tries=0,lid=0;
 // Start screen: one arch per language (tap it and speak), and the gateway button that listens for any language.
-$("tiles").insertAdjacentHTML("beforeend",LANGS.map(function(k,i){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" style="--o:'+(i%2?10+i:4-i/2)+'"><span class="arch"><b>'+G[k].n+'</b><span>'+G[k].ph+'</span></span></button>'}).join(""));
+$("tiles").insertAdjacentHTML("beforeend",LANGS.map(function(k,i){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" style="--o:'+(i%2?10+i:4-i/2)+';--i:'+(i>>1)+'"><span class="arch"><b>'+G[k].n+'</b><span>'+G[k].ph+'</span></span></button>'}).join(""));
 $("tiles").onclick=function(e){var b=e.target.closest(".tile");if(!b)return;unlock();cancelListen();var p=PICKS&&PICKS.filter(function(x){return x.lang===b.dataset.k})[0];clearPicks();if(p)return go1(p);begin(b.dataset.k);if(engine())talk()};
 // Not sure of the language: light up the likely arches and ask for one tap. The words are kept, so nobody repeats them.
 var PICKS=null,pickT=0;
@@ -85,10 +90,11 @@ function clearPicks(){clearTimeout(pickT);PICKS=null;$("tiles").classList.remove
 function showPicks(c){PICKS=c;$("tiles").classList.add("picking");c.forEach(function(x){document.querySelector('.tile[data-k="'+x.lang+'"]').classList.add("pick")});
 tapSay(c.map(function(x){return'<span lang="'+x.lang+'" dir="auto">'+G[x.lang].n+(RTL[x.lang]?"؟":"?")+'</span>'}).join(""));
 pickT=setTimeout(function(){clearPicks();go1(c[0])},10000)} // nobody taps: carry on with the best guess
-var TAP='<span lang="ar" dir="rtl">اضغط وتحدث</span><span>Tap and speak</span>',PICK='<span lang="ar" dir="rtl">اختر لغتك</span><span>Choose your language</span>';
+var TAP='<span lang="ar" dir="rtl">اضغط وتحدث</span><span class="sr">Tap and speak</span><span id="cyc" lang="en" dir="auto" aria-hidden="true">Tap and speak</span>',PICK='<span lang="ar" dir="rtl">اختر لغتك</span><span>Choose your language</span>';
 function tapSay(h){$("tapmsg").innerHTML=h}
 function tapUI(st){$("tap").className=st===true?"on":st==="busy"?"busy":"";$("tap").disabled=st==="busy";
 if(st===true)tapSay('<span lang="ar" dir="rtl">'+G.ar.micOn+'</span><span>'+G.en.micOn+'</span>');else if(st==="busy")tapSay('<span>…</span>');else tapSay(engine()&&engine()!=="sr"?TAP:PICK)}
+var cyc=0;setInterval(function(){var e=$("cyc");if(!e||!e.offsetParent)return;var l=LANGS.filter(function(k){return k!=="ar"})[++cyc%7];e.lang=l;e.textContent=G[l].mic;e.classList.remove("swap");void e.offsetWidth;e.classList.add("swap")},2200);
 function nudge(h){tapSay(h||PICK);$("tiles").classList.remove("nudge");void $("tiles").offsetWidth;$("tiles").classList.add("nudge")}
 // Tap the gateway: listen, detect the language, then carry on by voice. Chrome's own recognition cannot detect, so it needs an arch.
 $("tap").onclick=function(){unlock();clearPicks();if(mr)return mr.stop();var e=engine();if(!e||e==="sr")return nudge();
@@ -99,22 +105,45 @@ $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+
 $("lang").onchange=function(){cur=this.value;poke();if(mr||rec)cancelListen();stopVoice();draw();
 if($("trk"))show();else if($("fch")){var on=ticked();cancelListen();voiceMode=false;ask();on.forEach(function(i){document.querySelector('#fch .chip[data-i="'+i+'"]').classList.add("on")})}};
 function ticked(){return Array.prototype.map.call(document.querySelectorAll("#fch .chip.on"),function(b){return+b.dataset.i})}
-function reset(){topic="";hit=null;sttLang=null;R=null;myId=null;sendFail=false;clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
+function reset(){topic="";hit=null;sttLang=null;R=null;myId=null;sendFail=false;clearPicks();stopVoice();cancelListen();voiceMode=false;tapUI(false);$("app").style.display="none";$("start").style.display="flex";$("start").inert=false;$("start").classList.remove("leaving");$("said").value="";$("out").innerHTML="";$("go").hidden=false;$("desc").hidden=false;setBig(false)}
 var T0=0,T1=0,LOG=[],auto=false;
-function begin(k){poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
+// Walking through the arch: the tapped arch grows until it fills the screen, then settles as the arch around the microphone.
+// Everything works from the first moment; this only draws on top (and is skipped when the device asks for less motion).
+// When the animation ends, or shortly after it should have: nobody gets stuck if the browser stops drawing.
+function after(a,ms,f){var d=false,g=function(){if(!d){d=true;f()}};a.onfinish=g;setTimeout(g,ms)}
+var still=matchMedia("(prefers-reduced-motion:reduce)"),doorEl=null;
+function shape(r){var w=innerWidth,h=innerHeight;if(!r){var q=w*1.5;r={left:-w*.25,right:w*1.25,top:-q/2,bottom:h,width:q}} // an arch so big that only its inside is on screen
+var c=r.width/2;return"inset("+[r.top,w-r.right,h-r.bottom,r.left].map(function(x){return x.toFixed(1)+"px"}).join(" ")+" round "+c+"px "+c+"px 0px 0px)"}
+function seen(e){if(!e||!e.offsetParent)return null;var r=e.getBoundingClientRect();return r.top<innerHeight-80&&r.bottom>80&&r.width?r:null}
+function door(from,label,l){if(doorEl)doorEl.remove();var d=doorEl=document.createElement("div");d.className="door";d.setAttribute("aria-hidden","true");d.innerHTML='<b dir="auto"></b>';d.firstChild.textContent=label;d.firstChild.lang=l;document.body.appendChild(d);
+d.firstChild.animate([{opacity:0,transform:"translateY(14px) scale(.94)"},{opacity:1,transform:"none"}],{duration:300,delay:90,easing:"ease-out",fill:"both"});
+return d.animate([{clipPath:shape(from)},{clipPath:shape(null)}],{duration:380,easing:"cubic-bezier(.6,0,.3,1)",fill:"both"})}
+function settle(to){var d=doorEl;if(!d)return;d.style.pointerEvents="none";var r=seen(to);d.firstChild.getAnimations().forEach(function(a){a.cancel()});d.firstChild.animate([{opacity:1},{opacity:0}],{duration:200,fill:"both"});
+var a=r?d.animate([{clipPath:shape(null),opacity:1},{clipPath:shape(r),opacity:1,offset:.82},{clipPath:shape(r),opacity:0}],{duration:640,easing:"cubic-bezier(.3,0,.1,1)",fill:"both"}):d.animate([{opacity:1},{opacity:0}],{duration:320,fill:"both"});
+after(a,900,function(){d.remove();if(doorEl===d)doorEl=null})}
+function walkIn(k){var t=document.querySelector('.tile[data-k="'+k+'"] .arch'),r=seen(t),s=$("start");if(still.matches||!r||document.hidden)return;
+s.classList.add("leaving");s.inert=true;s.animate([{transform:"none"},{transform:"scale(1.7)"}],{duration:400,easing:"cubic-bezier(.6,0,.9,.6)"}).onfinish=function(){s.classList.remove("leaving")};
+s.style.transformOrigin=(r.left+r.width/2)+"px "+(r.top+r.height*.6)+"px";
+var a=door(r,G[k].n,k);doorEl.style.pointerEvents="none";var mine=doorEl;after(a,600,function(){s.classList.remove("leaving");if(doorEl!==mine)return;settle($("desc").hidden||$("fch")?null:document.querySelector(".mic-wrap"));
+document.querySelectorAll("header,#nums,#desc,#note").forEach(function(e,i){e.animate([{opacity:0,transform:"translateY("+(i?22:-14)+"px)"},{opacity:1,transform:"none"}],{duration:520,delay:i*70,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});setTimeout(function(){e.getAnimations().forEach(function(x){x.cancel()})},800)})})}
+// And back out to the courtyard.
+var leaving=false;
+function walkOut(){if(leaving)return;if(still.matches||document.hidden)return reset();leaving=true;stopVoice();cancelListen();var b=seen($("again")),r=b||{top:innerHeight*.4,bottom:innerHeight*.6,left:innerWidth*.45,right:innerWidth*.55,width:innerWidth*.1};
+after(door(r,"نجدة","ar"),600,function(){leaving=false;reset();$("start").scrollTop=0;settle(document.querySelector(".portal .arch"))})}
+function begin(k){walkIn(k);poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
 function draw(){var r=document.documentElement;r.lang=cur;r.dir=RTL[cur]?"rtl":"ltr";$("lang").value=cur;
 ["ask","sub","note","go","gt"].forEach(function(k){$(k).textContent=T(k)});$("said").placeholder=T("ph2");$("nums").innerHTML=nums();
 if(!$("mic").classList.contains("on"))$("micl").textContent=T("mic");
 $("chips").innerHTML=T("ex").map(function(t){return'<button class="chip" dir="auto">'+t+'</button>'}).join("")}
 $("chips").onclick=function(e){var b=e.target.closest(".chip");if(b&&(mr||rec)){cancelListen();micUI(false)}if(b)$("said").value=b.textContent};
 
-// Voice out: ElevenLabs clip per language and hospital (audio/<lang>-<A|B|C>.mp3); browser voice if the clip fails.
+// Voice out: clips for the fixed questions (audio/<lang>-Q|R.mp3), the server's voice for "help is coming"; browser voice if a clip fails.
 var player=new Audio(),unlocked=false;
 function unlock(){if(unlocked)return;unlocked=true;player.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";player.play().catch(function(){})}
 var vid=0; // which voice message is current: a stopped one must not go on to open the microphone
 function stopVoice(){vid++;player.onended=player.onerror=null;player.pause();try{speechSynthesis.cancel()}catch(e){}}
 function tts(x,then){var my=vid,fin=false,done=function(){if(my===vid&&!fin){fin=true;then&&then()}};try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(x),c=G[cur].c,g=function(v){return/Google|Natural|Enhanced|Premium/.test(v.name)?1:0},v=speechSynthesis.getVoices().filter(function(v){return v.lang.replace("_","-").toLowerCase().indexOf(c.slice(0,2))==0}).sort(function(a,b){return g(b)-g(a)})[0];u.lang=c;if(v)u.voice=v;u.rate=.95;u.onend=u.onerror=done;speechSynthesis.speak(u)}catch(e){done()}}
-function speak(x,clip,then){stopVoice();if(!clip)return tts(x,then);var my=vid,fired=false,fb=function(){if(!fired&&my===vid){fired=true;tts(x,then)}};player.onerror=fb;player.onended=function(){if(!fired){fired=true;then&&then()}};player.src="audio/"+clip+".mp3";player.play().catch(fb)}
+function speak(x,clip,then){stopVoice();if(!clip)return tts(x,then);var my=vid,fired=false,fb=function(){if(!fired&&my===vid){fired=true;tts(x,then)}};player.onerror=fb;player.onended=function(){if(!fired){fired=true;then&&then()}};(clip.call?clip():Promise.resolve("audio/"+clip+".mp3")).then(function(u){if(my!==vid)return;player.src=u;player.play().catch(fb)}).catch(fb)}
 
 // Voice in: Chrome speech recognition in the chosen language (needs https or localhost). Tap again to stop.
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,hit=null,said="";
@@ -186,23 +215,23 @@ var sc=H.map(function(h){var ok=needs.every(function(n){return h[n]});return{h:h
 var best=sc[0].h,now=Date.now();
 R={hit:hit,sel:sel,lv:lv,needs:needs,sc:sc.map(function(x){return{n:x.h.n,load:x.h.load,ok:x.ok,miss:needs.filter(function(n){return!x.h[n]})}}),eta:2+Math.floor(Math.random()*4),lang:cur,auto:auto,topic:topic,said:said,key:now.toString(36)+"-"+Math.random().toString(36).slice(2,12)};
 LOG.push([new Date(now).toLocaleTimeString(),cur,auto?"yes":"no",hit.k,LV[lv],best.n+" ("+best.load+"%)",((now-T0)/1000).toFixed(1),((now-T1)/1000).toFixed(1)]);drawLog();
-$("desc").hidden=true;myId=null;sendFail=false;show();$("out").scrollIntoView({behavior:"smooth",block:"start"});sendReq(R,0)}
+$("desc").hidden=true;myId=null;sendFail=false;show();if(!still.matches)$("out").animate([{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:560,easing:"cubic-bezier(.22,1,.36,1)"});$("out").scrollIntoView({behavior:"smooth",block:"start"});sendReq(R,0)}
 // Send it. No answer: try again (same key, so it never arrives twice), and only say "help is coming" once the server has it.
 function sendReq(r,n){Live.api("POST","/api/requests",{key:r.key,lang:r.lang,words:r.said,problem:r.hit.k,topic:r.topic,urgency:r.lv,factors:r.sel,hospital:r.sc[0].n,eta:r.eta}).then(function(a){if(R!==r)return;var again=r.told;r.told=true;myId=a.id;sendFail=false;show();if(!again)sayResult()}).catch(function(){if(R!==r)return;
 if(n===2){sendFail=true;show();sayResult()}setTimeout(function(){if(R===r)sendReq(r,n+1)},n<2?1000:8000)})}
-function sayResult(){sendFail?speak(LIVE[cur].off):speak(G[cur].reply(R.sc[0].n),cur+"-"+R.sc[0].n.slice(-1))}
+function sayResult(){sendFail?speak(LIVE[cur].off):speak(G[cur].reply(hn(R.sc[0].n,cur)),function(){return Live.sound("/api/say?lang="+cur+"&hospital="+encodeURIComponent(R.sc[0].n))})}
 function show(){var hit=R.hit,sel=R.sel,lv=R.lv,best=R.sc[0],eta=R.eta,u=LV[lv],topic=R.topic,said=R.said,has=function(i){return sel.indexOf(i)>-1};
-var rows=R.sc.map(function(x,i){var col=x.load>75?"var(--red)":x.load>50?"var(--amber)":"var(--acc)";return'<div class="hrow"><span class="'+(i?"":"win")+'">'+x.n+(i?"":" "+T("chosen"))+(x.ok?"":' <span class="x" dir="auto">✕ '+x.miss.map(function(n){return NEED[n]?NEED[n][LANGS.indexOf(cur)]:n}).join(", ")+'</span>')+'</span><span>'+T("er")(x.load)+'</span><div class="meter"><i style="width:'+x.load+'%;background:'+col+'"></i></div></div>'}).join("");
+var rows=R.sc.map(function(x,i){var col=x.load>75?"var(--red)":x.load>50?"var(--amber)":"var(--acc)";return'<div class="hrow"><span class="'+(i?"":"win")+'">'+hn(x.n,cur)+(i?"":" "+T("chosen"))+(x.ok?"":' <span class="x" dir="auto">✕ '+x.miss.map(function(n){return NEED[n]?NEED[n][LANGS.indexOf(cur)]:n}).join(", ")+'</span>')+'</span><span>'+T("er")(x.load)+'</span><div class="meter"><i style="width:'+x.load+'%;background:'+col+'"></i></div></div>'}).join("");
 var fac=sel.length?sel.map(function(i){return FK[i]}).join(", "):"none reported",fl="";
 if(has(6))fl+=" Blood thinners: bleeding risk.";if(has(7))fl+=" Ask about medicine allergy before giving drugs.";
 $("out").innerHTML='<section class="card st" id="trk" aria-live="polite"></section>'+
 step(I.ok,"1 · "+T("s1"),'<p class="big" dir="auto">'+tl(hit)+'</p><div class="pills"><span class="pill u'+lv+'">'+T("urg")+": "+T("lv")[lv]+'</span><span class="pill">'+I.globe+G[R.lang].n+(R.auto?" ✓":"")+'</span></div>'+(lv==2?'<p class="warnbox" style="margin:10px 0 0">'+T("call")+'</p>':""),"s1 lv"+lv)+
-(sendFail?"":step(I.cart,"2 · "+T("s2"),'<p class="eta" style="margin:4px 0"><bdi dir="ltr">'+eta+' min</bdi></p><p class="mut" style="margin:0" dir="auto">'+T("cart")(eta)+'</p>',"s2")+
-step(I.hosp,"3 · "+T("s3"),'<p class="big">'+T("best")(best.n)+'</p>'+rows+
-'<div class="brief"><b>'+T("sent")(best.n)+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[R.lang]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”."+(R.lang==="en"?"":" Please have a translator ready.")+"</p></div>","s3"))+
+(sendFail?"":step(I.cart,"2 · "+T("s2"),'<p class="eta" style="margin:4px 0"><bdi dir="ltr">'+eta+' min</bdi></p><p class="mut" style="margin:0" dir="auto">'+T("cart")(eta)+'</p><div class="road" aria-hidden="true">'+I.cart+'</div>',"s2")+
+step(I.hosp,"3 · "+T("s3"),'<p class="big">'+T("best")(hn(best.n,cur))+'</p>'+rows+
+'<div class="brief"><b>'+T("sent")(hn(best.n,cur))+'</b><p dir="ltr" style="margin:0">Patient speaks '+LNAME[R.lang]+". Reported: "+hit.t.toLowerCase()+(topic?" (possible topic: "+esc(topic)+", from MedlinePlus)":"")+". Urgency "+u.toLowerCase()+". Other health factors: "+fac+"."+fl+" Original words: “<span dir=\"auto\">"+esc(said)+"</span>”."+(R.lang==="en"?"":" Please have a translator ready.")+"</p></div>","s3"))+
 step(I.aid,T("s4"),'<p dir="auto" style="margin:4px 0 8px;font-size:16px">'+tp(hit)+'</p><p class="sm" dir="auto" style="margin:0">'+T("src")+'</p>',"s4")+
 '<div class="acts"><button class="ghost" id="rep">'+I.play+T("rep")+'</button><button class="ghost" id="again">'+I.back+T("again")+'</button></div>';
-drawTrk();$("rep").onclick=sayResult;$("again").onclick=reset}
+drawTrk();$("rep").onclick=sayResult;$("again").onclick=walkOut}
 // Live tracker: this kiosk's request as the driver and hospital update it.
 var REQ=[],myId=null,sendFail=false;
 function drawTrk(){var el=$("trk");if(!el)return;var L=LIVE[cur],r=REQ.filter(function(x){return x.id===myId})[0];
@@ -225,7 +254,7 @@ if(navigator.clipboard)navigator.clipboard.writeText(csv).then(function(){$("csv
 
 // Kiosk idle reset: back to the start screen after 2 min untouched (not while listening or speaking).
 var idleT=0;function waiting(){var r=REQ.filter(function(x){return x.id===myId})[0];return r&&STEPS.indexOf(r.status)<1&&Date.now()-idleT<900000}function poke(){idleT=Date.now()}["pointerdown","keydown","input"].forEach(function(e){document.addEventListener(e,poke,true)});
-setInterval(function(){if($("app").style.display!=="none"&&$("start").style.display==="none"&&!mr&&!(typeof rec!=="undefined"&&rec)&&player.paused&&!waiting()&&Date.now()-idleT>120000)reset()},5000);
+setInterval(function(){if($("app").style.display!=="none"&&$("start").style.display==="none"&&!mr&&!(typeof rec!=="undefined"&&rec)&&player.paused&&!waiting()&&Date.now()-idleT>120000)walkOut()},5000);
 
 // Larger text for older pilgrims; cleared on reset so the next person starts normal.
 function setBig(on){document.documentElement.classList.toggle("big",on);$("big").setAttribute("aria-pressed",on)}

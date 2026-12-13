@@ -44,3 +44,4 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0;f
 .arrived summary{cursor:pointer;color:var(--ink3);font-weight:500;padding:8px 0}
 .arrived #done{margin-top:8px}
 @media (max-width:600px){main{padding:16px}.stat{padding:12px 14px}.stat b{font-size:30px}.seg button{padding:6px 11px}}
+.quote,.topic{overflow-wrap:anywhere}

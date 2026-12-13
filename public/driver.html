@@ -27,7 +27,7 @@ function card(r){
   var f=r.factors.map(function(i){return G.ar.ft[i]}).join("، ")||"لا يوجد";
   d.innerHTML='<div class="top"><span class="tag u'+r.urgency+'">الأولوية: '+G.ar.lv[r.urgency]+'</span><span class="age">'+ago(r.created)+'</span></div>'+
   '<h2>'+title(r.problem)+'</h2>'+
-  '<dl class="route"><div><dt>الاستلام</dt><dd>البوابة 21</dd></div><div><dt>الوجهة</dt><dd><bdi>'+r.hospital+'</bdi></dd></div></dl><dl class="row"><dt>لغة المريض</dt><dd><bdi>'+G[r.lang].n+'</bdi></dd><dt>حالات صحية</dt><dd>'+f+'</dd></dl>'+
+  '<dl class="route"><div><dt>الاستلام</dt><dd>البوابة 21</dd></div><div><dt>الوجهة</dt><dd><bdi>'+hn(r.hospital,"ar")+'</bdi></dd></div></dl><dl class="row"><dt>لغة المريض</dt><dd><bdi>'+G[r.lang].n+'</bdi></dd><dt>حالات صحية</dt><dd>'+f+'</dd></dl>'+
   '<div class="quote"><span class="lbl">كلام المريض</span><div class="tr"></div><span class="lbl ol">النص الأصلي</span><div class="orig" dir="auto"></div><span class="lbl nt" hidden>الترجمة غير متاحة الآن</span></div>'+
   '<ol class="stp">'+["قبول","استلام المريض","الوصول"].map(function(t,i){return'<li class="'+(STEPS.indexOf(r.status)>=i?"on":"")+'">'+t+'</li>'}).join("")+'</ol>'+
   (r.status==="arrived"?'<p class="done">تم التسليم ✓</p>':'<button class="btn btn-primary go" data-next="'+NEXT[r.status]+'">'+BTN[r.status]+'</button>');
