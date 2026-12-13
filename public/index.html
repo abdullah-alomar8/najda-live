@@ -82,10 +82,10 @@ function nums(){return["997","911","937"].map(function(n,i){return'<a href="tel:
 var sttOk=false,mr=null,sttLang=null,voiceMode=false,tries=0,lid=0;
 // Start screen: one arch per language (tap it and speak), and the gateway button that listens for any language.
 $("tiles").insertAdjacentHTML("beforeend",LANGS.map(function(k,i){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" style="--o:'+(i%2?10+i:4-i/2)+';--i:'+(i>>1)+'"><span class="arch"><b>'+G[k].n+'</b><span>'+G[k].ph+'</span></span></button>'}).join(""));
-$("tiles").onclick=function(e){var b=e.target.closest(".tile");if(!b)return;unlock();cancelListen();var p=PICKS&&PICKS.filter(function(x){return x.lang===b.dataset.k})[0];clearPicks();if(p)return go1(p);begin(b.dataset.k);if(engine())talk()};
+$("tiles").onclick=function(e){var b=e.target.closest(".tile");if(!b)return;unlock();cancelListen();var p=PICKS&&PICKS.filter(function(x){return x.lang===b.dataset.k})[0];clearPicks();if(p)return go1(p,true);begin(b.dataset.k);if(engine())talk()};
 // Not sure of the language: light up the likely arches and ask for one tap. The words are kept, so nobody repeats them.
 var PICKS=null,pickT=0;
-function go1(r){begin(r.lang);voiceMode=true;tries=0;$("said").value=r.text;sttLang=r.lang;run()}
+function go1(r,tapped){begin(r.lang,!tapped);voiceMode=true;tries=0;$("said").value=r.text;sttLang=r.lang;run()}
 function clearPicks(){clearTimeout(pickT);PICKS=null;$("tiles").classList.remove("picking");document.querySelectorAll(".tile.pick").forEach(function(b){b.classList.remove("pick")})}
 function showPicks(c){PICKS=c;$("tiles").classList.add("picking");c.forEach(function(x){document.querySelector('.tile[data-k="'+x.lang+'"]').classList.add("pick")});
 tapSay(c.map(function(x){return'<span lang="'+x.lang+'" dir="auto">'+G[x.lang].n+(RTL[x.lang]?"؟":"?")+'</span>'}).join(""));
@@ -124,13 +124,23 @@ after(a,900,function(){d.remove();if(doorEl===d)doorEl=null})}
 function walkIn(k){var t=document.querySelector('.tile[data-k="'+k+'"] .arch'),r=seen(t),s=$("start");if(still.matches||!r||document.hidden)return;
 s.classList.add("leaving");s.inert=true;s.animate([{transform:"none"},{transform:"scale(1.7)"}],{duration:400,easing:"cubic-bezier(.6,0,.9,.6)"}).onfinish=function(){s.classList.remove("leaving")};
 s.style.transformOrigin=(r.left+r.width/2)+"px "+(r.top+r.height*.6)+"px";
-var a=door(r,G[k].n,k);doorEl.style.pointerEvents="none";var mine=doorEl;after(a,600,function(){s.classList.remove("leaving");if(doorEl!==mine)return;settle($("desc").hidden||$("fch")?null:document.querySelector(".mic-wrap"));
-document.querySelectorAll("header,#nums,#desc,#note").forEach(function(e,i){e.animate([{opacity:0,transform:"translateY("+(i?22:-14)+"px)"},{opacity:1,transform:"none"}],{duration:520,delay:i*70,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});setTimeout(function(){e.getAnimations().forEach(function(x){x.cancel()})},800)})})}
+var a=door(r,G[k].n,k);doorEl.style.pointerEvents="none";var mine=doorEl;after(a,600,function(){s.classList.remove("leaving");if(doorEl!==mine)return;arrive()})}
+function arrive(){settle($("desc").hidden||$("fch")?null:document.querySelector(".mic-wrap"));
+document.querySelectorAll("header,#nums,#desc,#note").forEach(function(e,i){e.animate([{opacity:0,transform:"translateY("+(i?22:-14)+"px)"},{opacity:1,transform:"none"}],{duration:520,delay:i*70,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});setTimeout(function(){e.getAnimations().forEach(function(x){x.cancel()})},800)})}
+// Spoken to: once the language is recognised, its arch comes down from above, lands in the courtyard, then opens into the kiosk.
+function archDown(k){var s=$("start");if(still.matches||document.hidden||!s.offsetParent&&s.style.display==="none")return;
+s.classList.add("leaving");s.inert=true;if(doorEl)doorEl.remove();var d=doorEl=document.createElement("div");d.className="drop";d.setAttribute("aria-hidden","true");d.innerHTML='<div class="arch"><b dir="auto"></b></div>';
+var g=d.firstChild,b=g.firstChild;b.textContent=G[k].n;b.lang=k;document.body.appendChild(d);
+d.animate([{backgroundColor:"rgba(3,30,20,0)"},{backgroundColor:"rgba(3,30,20,.5)"}],{duration:500,fill:"both"});
+var a=g.animate([{transform:"translateY(-110%)",easing:"cubic-bezier(.5,0,.9,.6)"},{transform:"none",offset:.56,easing:"ease-out"},{transform:"translateY(-22px)",offset:.74,easing:"ease-in"},{transform:"none"}],{duration:820,fill:"both"});
+after(a,1100,function(){setTimeout(function(){if(doorEl!==d)return;var r=g.getBoundingClientRect(),e=Math.min(28,Math.max(10,r.width*.09));
+var o=door({left:r.left+e,right:r.right-e,top:r.top+e,bottom:innerHeight,width:r.width-2*e},G[k].n,k),mine=doorEl;mine.classList.add("fell");mine.firstChild.getAnimations().forEach(function(x){x.finish()});document.body.insertBefore(d,mine);
+after(o,600,function(){d.remove();s.classList.remove("leaving");if(doorEl===mine)arrive()})},350)})}
 // And back out to the courtyard.
 var leaving=false;
 function walkOut(){if(leaving)return;if(still.matches||document.hidden)return reset();leaving=true;stopVoice();cancelListen();var b=seen($("again")),r=b||{top:innerHeight*.4,bottom:innerHeight*.6,left:innerWidth*.45,right:innerWidth*.55,width:innerWidth*.1};
 after(door(r,"نجدة","ar"),600,function(){leaving=false;reset();$("start").scrollTop=0;settle(document.querySelector(".portal .arch"))})}
-function begin(k){walkIn(k);poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
+function begin(k,spoken){(spoken?archDown:walkIn)(k);poke();T0=Date.now();cur=k;$("start").style.display="none";$("app").style.display="block";$("out").innerHTML="";draw();scrollTo(0,0)}
 function draw(){var r=document.documentElement;r.lang=cur;r.dir=RTL[cur]?"rtl":"ltr";$("lang").value=cur;
 ["ask","sub","note","go","gt"].forEach(function(k){$(k).textContent=T(k)});$("said").placeholder=T("ph2");$("nums").innerHTML=nums();
 if(!$("mic").classList.contains("on"))$("micl").textContent=T("mic");

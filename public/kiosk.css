@@ -162,6 +162,9 @@ path.can,#shade .rib{transform-origin:0 62px;animation:unfold 1.2s cubic-bezier(
 #start.leaving{display:flex!important;pointer-events:none;overflow:hidden}
 .door{position:fixed;inset:0;z-index:20;display:grid;place-items:center;color:#fff;background:var(--star),radial-gradient(80% 60% at 50% 40%,#12724B,#063D28 75%);will-change:clip-path}
 .door b{font-family:var(--display);font-size:clamp(34px,7vw,84px);font-weight:600;line-height:1.5}
+/* The arch that comes down when somebody speaks */
+.drop{position:fixed;inset:0;z-index:20;overflow:hidden;color:#fff}.drop .arch{position:absolute;bottom:-40px;left:50%;width:min(80vw,620px);margin-left:calc(min(80vw,620px)/-2);height:calc(84vh + 40px);will-change:transform;filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
+.drop b{position:absolute;top:34vh;left:50%;transform:translate(-50%,-50%)}.drop b,.door.fell b{font-family:var(--display);font-size:clamp(28px,4.6vw,64px);font-weight:600;line-height:1.5;width:min(62vw,520px);text-align:center}
 /* The cart on its way */
 .road{position:relative;height:52px;margin-top:10px;overflow:hidden;color:var(--gold-ink)}.road::after{content:"";position:absolute;inset:auto 0 3px;height:3px;background:repeating-linear-gradient(90deg,var(--gold) 0 18px,transparent 18px 32px);width:calc(100% + 32px);animation:road .7s linear infinite}@keyframes road{to{transform:translateX(-32px)}}
 .road svg{position:absolute;bottom:5px;left:calc(50% - 22px);width:44px;height:44px;animation:bob .5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-2px)}}
