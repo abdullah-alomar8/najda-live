@@ -105,3 +105,12 @@ Tap the big microphone and speak. The middle arch glows gold while you talk. Onc
 - **Sounds.** Soft bells when the arch lights up, when a body part is tapped and when help is confirmed.
 - **Driver and hospital screens** use the same striped arches and stone edges as the kiosk.
 - The fall and injury tip now says "keep the injured part still" instead of "keep the leg still".
+
+## Update 7: easier to use
+
+- **Kiosk:** a progress bar, and a "Change" button that goes back with the words kept when Najda misunderstood. "None of these" on the health question. Error messages appear at the top. Only the current question is on the screen. On phones the whole body fits and the next button stays in reach.
+- **Kiosk laptop:** a full screen button on the start screen, a notice when the server cannot be reached, and "Are you still there?" 20 seconds before it goes back to the start.
+- **Driver:** the trip being driven comes first, then the most urgent. Only one order is open, the others are short until tapped.
+- **Hospital:** shows how long ago each patient was sent, and fits more on the screen.
+- **Driver and hospital:** the screen stays on, a gold bar reminds staff to tap once so the alert sound works, very urgent patients get a longer alert, and the browser tab shows how many are waiting.
+- **Colours:** green, amber and red mean medium, high and very high urgency on all three screens.
