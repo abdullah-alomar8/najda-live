@@ -80,6 +80,19 @@ var Live = (function () {
       o.start(t); o.stop(t + 0.2);
     });
   }
+  // Soft bells on the kiosk: "light" when the arch opens, "ok" when help is confirmed, "tap" on the body picture.
+  var BELLS = { light: [523, 659, 784, 1047], ok: [659, 988], tap: [880] };
+  function chime(k) {
+    if (!ac || ac.state !== "running") return;
+    BELLS[k].forEach(function (f, i) {
+      [1, 2.76].forEach(function (m, j) {
+        var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.13, d = k === "tap" ? 0.18 : 1.5 / (j + 1);
+        o.frequency.value = f * m; o.connect(g); g.connect(ac.destination);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(j ? 0.012 : 0.06, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.start(t); o.stop(t + d);
+      });
+    });
+  }
   // A spoken message from the server, as an address the player can use.
   function sound(url) { return fetch(url, { headers: { "x-pin": pin }, signal: limit(8000) }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); }).then(function (b) { return URL.createObjectURL(b); }); }
   // Send recorded audio as the raw body (used for speech to text).
@@ -115,5 +128,5 @@ var Live = (function () {
     });
   }
 
-  return { api: api, connect: connect, beep: beep, upload: upload, sound: sound, fillWords: fillWords, translate: translate };
+  return { api: api, connect: connect, beep: beep, chime: chime, upload: upload, sound: sound, fillWords: fillWords, translate: translate };
 })();

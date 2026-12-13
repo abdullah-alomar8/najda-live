@@ -31,3 +31,10 @@ main{max-width:600px;margin:0 auto;padding:16px;display:flex;flex-direction:colu
 details{color:var(--ink3)}summary{cursor:pointer;padding:8px 0}
 #old{display:flex;flex-direction:column;gap:12px}
 .quote{overflow-wrap:anywhere}
+.rq{position:relative;overflow:clip;border-top:0;padding-top:26px}.rq::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:var(--c)}
+.route{background:repeating-linear-gradient(90deg,#F8F2E5 0 18px,#4B5350 18px 36px) 0 100%/100% 6px no-repeat,var(--star),linear-gradient(120deg,#0E6543,#052F1F);padding-bottom:6px}
+.quote[hidden]{display:none}.spot{padding:12px 14px;gap:14px}.spot .pic{gap:6px}.spot .pic svg{height:150px}
+/* Waiting: an empty arch */
+.empty{position:relative;isolation:isolate;container-type:inline-size;width:min(300px,80vw);min-height:360px;margin:24px auto 0;padding:130px 44px 30px;color:rgba(255,255,255,.9);font-size:16px}.empty b{color:#fff}
+.empty::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:50cqw 50cqw 0 0;background:linear-gradient(90deg,#D3C3A7,#EADFCB 12%,#EADFCB 88%,#BCA884) 0 50cqw/100% 100% no-repeat,repeating-conic-gradient(from -90deg at 50% 50cqw,#F8F2E5 0 12deg,#4B5350 12deg 24deg)}
+.empty::after{content:"";position:absolute;inset:26px 26px 0;z-index:-1;border-radius:50cqw 50cqw 0 0;background:var(--star),radial-gradient(80% 50% at 50% 30%,#12724B,#063D28 75%);box-shadow:inset 0 0 0 2px #D9A441}

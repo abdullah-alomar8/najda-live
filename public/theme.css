@@ -96,3 +96,21 @@ svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .quote .lbl,.brief b{color:var(--ink3)}
+
+/* A striped arch: light and dark wedges around the curve, plain columns below it */
+.arch{--ring:clamp(10px,14cqw,30px);container-type:inline-size;position:relative;isolation:isolate;border:0;background:none}
+.arch::before{content:"";position:absolute;inset:0;z-index:-3;border-radius:50cqw 50cqw 0 0;
+  background:linear-gradient(90deg,var(--stone2,#D3C3A7),var(--stone,#EADFCB) 12%,var(--stone,#EADFCB) 88%,var(--stone3,#BCA884)) 0 50cqw/100% 100% no-repeat,repeating-conic-gradient(from -90deg at 50% 50cqw,#F8F2E5 0 12deg,var(--dark,#4B5350) 12deg 24deg)}
+.arch::after{content:"";position:absolute;inset:clamp(10px,9cqw,28px) clamp(10px,9cqw,28px) 0;z-index:-2;border-radius:50cqw 50cqw 0 0;background:var(--star),radial-gradient(80% 50% at 50% 30%,#12724B,#063D28 75%);box-shadow:inset 0 0 0 2px #D9A441,inset 0 10px 30px rgba(0,0,0,.35)}
+
+/* The body picture */
+.body{width:auto;height:100%;stroke:none;overflow:visible}
+.bp{fill:#BFDCCD;stroke:var(--surface);stroke-width:2.5;transition:fill .15s var(--ease)}.night .bp{fill:#3A5C4D}
+.bp.on{fill:var(--err)}.night .bp.on{fill:#FF6A5C}
+.bd{fill:none;stroke:#0B3A28;stroke-opacity:.35;stroke-width:1.6;stroke-linecap:round;pointer-events:none}.night .bd{stroke:#fff}
+.pic{display:flex;gap:14px;flex:none}.pic figure{margin:0;text-align:center}.pic svg{height:190px;display:block}.pic figcaption{font-size:12px;color:var(--ink3);margin-top:4px}
+.spot{display:flex;align-items:center;gap:20px;background:var(--raised);border-radius:var(--r-ctl);padding:14px 18px}
+.spot p{margin:0;display:flex;flex-direction:column;gap:2px}.spot p span,.spot small{font-size:13px;color:var(--ink3)}.spot b{font-family:var(--display);font-size:20px;line-height:1.5;color:var(--err-ink);overflow-wrap:anywhere}
+.spot .bp{stroke:var(--raised)}
+/* Striped stone edge under every header */
+.topbar{border-bottom:0;padding-bottom:5px;background:repeating-linear-gradient(90deg,#EADFCB 0 22px,#4B5350 22px 44px) 0 100%/100% 5px no-repeat,var(--surface)}

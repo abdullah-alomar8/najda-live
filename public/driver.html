@@ -15,6 +15,7 @@
 <main><h1 class="sr">نجدة — طلبات السائق</h1><div id="list"><p class="empty"><b>لا توجد طلبات الآن</b>سيظهر الطلب الجديد هنا مع تنبيه صوتي.</p></div>
 <details><summary>الرحلات المنتهية</summary><div id="old"></div></details></main>
 <script src="data.js"></script>
+<script src="body.js"></script>
 <script src="live.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},seen=null,REQ=[];
@@ -28,11 +29,13 @@ function card(r){
   d.innerHTML='<div class="top"><span class="tag u'+r.urgency+'">الأولوية: '+G.ar.lv[r.urgency]+'</span><span class="age">'+ago(r.created)+'</span></div>'+
   '<h2>'+title(r.problem)+'</h2>'+
   '<dl class="route"><div><dt>الاستلام</dt><dd>البوابة 21</dd></div><div><dt>الوجهة</dt><dd><bdi>'+hn(r.hospital,"ar")+'</bdi></dd></div></dl><dl class="row"><dt>لغة المريض</dt><dd><bdi>'+G[r.lang].n+'</bdi></dd><dt>حالات صحية</dt><dd>'+f+'</dd></dl>'+
+  (r.parts&&r.parts.length?'<div class="spot">'+BODY.pic(r.parts,"ar")+'<p><span>'+BODY.T.ar.at+'</span><b>'+BODY.names(r.parts,"ar")+'</b></p></div>':"")+
   '<div class="quote"><span class="lbl">كلام المريض</span><div class="tr"></div><span class="lbl ol">النص الأصلي</span><div class="orig" dir="auto"></div><span class="lbl nt" hidden>الترجمة غير متاحة الآن</span></div>'+
   '<ol class="stp">'+["قبول","استلام المريض","الوصول"].map(function(t,i){return'<li class="'+(STEPS.indexOf(r.status)>=i?"on":"")+'">'+t+'</li>'}).join("")+'</ol>'+
   (r.status==="arrived"?'<p class="done">تم التسليم ✓</p>':'<button class="btn btn-primary go" data-next="'+NEXT[r.status]+'">'+BTN[r.status]+'</button>');
   var tr=r.lang==="ar"?"":r.words_ar;d.querySelector(".tr").textContent=tr?"«"+tr+"»":"";d.querySelector(".tr").hidden=!tr;
   d.querySelector(".orig").textContent=r.words;d.querySelector(".orig").classList.toggle("sub",!!tr);d.querySelector(".ol").hidden=!tr;d.querySelector(".nt").hidden=!!tr||r.lang==="ar"||!r.translated;
+  if(r.pointed)d.querySelector(".quote").hidden=true;
   return d}
 function draw(){
   Live.fillWords(REQ,"ar",draw);
@@ -42,7 +45,7 @@ function draw(){
   act.forEach(function(r){var c=card(r);if(seen&&seen.indexOf(r.id)<0)c.classList.add("new");l.appendChild(c)});
   var o=$("old");o.innerHTML="";old.slice(0,10).forEach(function(r){o.appendChild(card(r))})}
 // New request: beep, vibrate and say it in Arabic if the phone has an Arabic voice.
-function announce(r){Live.beep();try{var u=new SpeechSynthesisUtterance("طلب جديد. "+title(r.problem)+". الأولوية "+G.ar.lv[r.urgency]);u.lang="ar-SA";speechSynthesis.speak(u)}catch(e){}}
+function announce(r){Live.beep();try{var u=new SpeechSynthesisUtterance("طلب جديد. "+title(r.problem)+". "+(r.parts&&r.parts.length?BODY.T.ar.at+": "+BODY.names(r.parts,"ar")+". ":"")+"الأولوية "+G.ar.lv[r.urgency]);u.lang="ar-SA";speechSynthesis.speak(u)}catch(e){}}
 $("list").onclick=function(e){var b=e.target.closest(".go");if(!b)return;b.disabled=true;
   Live.api("POST","/api/requests/"+b.closest(".card").dataset.id,{status:b.dataset.next}).catch(function(e){if(/409/.test(e.message))return;b.disabled=false;alert("تعذّر الإرسال. حاول مرة أخرى.")})}; // 409: another driver was first; the list updates itself
 Live.connect(function(s){

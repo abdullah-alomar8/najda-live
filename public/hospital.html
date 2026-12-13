@@ -13,13 +13,14 @@
 <aside class="strip" aria-label="Notice">Simulation with made-up patients and data · Independent student project, not connected to these hospitals or the Ministry of Health</aside>
 <header class="topbar"><div class="in"><div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Najda <small>Hospital</small></div><div class="seg" id="seg" role="group" aria-label="Hospital"></div><span id="conn" class="live">Offline</span></div></header>
 <main>
-<div class="head"><div><h1>Incoming patients</h1><p>Briefings from the Gate 21 kiosk, sorted by urgency</p></div></div>
-<div class="stats"><div class="card stat"><span>Incoming</span><b id="nIn">0</b></div><div class="card stat" id="sHi"><span>Very high urgency</span><b id="nHi">0</b></div><div class="card stat"><span>Bed ready</span><b id="nRd">0</b></div></div>
+<div class="hall"><div class="head"><div><h1>Incoming patients</h1><p>Briefings from the Gate 21 kiosk, sorted by urgency</p></div></div>
+<div class="stats"><div class="card stat"><span>Incoming</span><b id="nIn">0</b></div><div class="card stat" id="sHi"><span>Very high urgency</span><b id="nHi">0</b></div><div class="card stat"><span>Bed ready</span><b id="nRd">0</b></div></div></div>
 <button class="others" id="oth" hidden></button>
 <div id="list"></div>
 <details class="arrived" id="arr" hidden><summary id="arrS">Arrived</summary><div id="done"></div></details>
 </main>
 <script src="data.js"></script>
+<script src="body.js"></script>
 <script src="live.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},REQ=[],seen=null,KEY="najda-hosp",mine=localStorage.getItem(KEY);if(!H.some(function(h){return h.n===mine}))mine="All";
@@ -38,11 +39,13 @@ function card(r){
   '<h2>'+(C2[r.problem]?C2[r.problem].t:'Other')+'</h2>'+(r.topic?'<p class="topic" style="margin:0">Possible topic: <b></b> (MedlinePlus search, not a diagnosis)</p>':'')+
   '<dl><dt>Language</dt><dd>'+LNAME[r.lang]+(r.lang==="en"?"":" · translator needed")+'</dd><dt>Health factors</dt><dd>'+fac+'</dd>'+'<dt>Pickup</dt><dd>Gate 21 · cart ETA to gate '+r.eta+' min</dd></dl>'+
   (flags.length?'<div class="alert" role="note"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>'+flags.join(" · ")+'</span></div>':"")+
+  (r.parts&&r.parts.length?'<div class="spot">'+BODY.pic(r.parts,"en")+'<p><span>'+(r.pointed?"Patient tapped (no words given)":"Patient tapped")+'</span><b>'+BODY.names(r.parts,"en")+'</b><small>Left and right are the patient’s own</small></p></div>':"")+
   '<div class="quote"><div class="en"><span class="lbl">English translation</span><div></div></div><span class="lbl">Patient’s own words</span><div class="orig" dir="auto"></div></div>'+
   '<ol class="tl">'+ORDER.map(function(s,i){return'<li class="'+(at>=i?"on":"")+'"><b>'+SL[s]+'</b>'+hm(i?r.times[s]:r.created)+'</li>'}).join("")+'</ol>'+
   '<button class="btn btn-primary ready"'+(r.ready?" disabled":"")+'>'+(r.ready?"Bed ready, patient told":"Mark bed ready")+'</button>';
   var en=r.lang==="en"?"":r.words_en;d.querySelector(".en").hidden=!en;d.querySelector(".en div").textContent=en||"";
   d.querySelector(".orig").textContent=r.words;if(r.topic)d.querySelector(".topic b").textContent=r.topic;
+  if(r.pointed)d.querySelector(".quote").hidden=true;
   return d}
 function draw(){
   Live.fillWords(REQ,"en",draw);
