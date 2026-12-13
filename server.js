@@ -52,8 +52,8 @@ const SPOKEN = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id
 // Languages people here speak that sound close to one of ours -> the closest one
 const NEAR = { pan: 'ur', pnb: 'ur', snd: 'ur', punjabi: 'ur', sindhi: 'ur', aze: 'tr', azerbaijani: 'tr', tgk: 'fa', tajik: 'fa', jav: 'id', javanese: 'id', nep: 'hi', mar: 'hi', nepali: 'hi', marathi: 'hi', asm: 'bn', assamese: 'bn' };
 // The kiosk's own problem matcher and language check: a transcript that makes medical sense is probably in the right language.
-const { match, det, C, G, H, hn, BODY } = vm.runInNewContext(['data.js', 'body.js'].map(f => fs.readFileSync(path.join(PUB, f), 'utf8')).join('\n') + ';({ match, det, C, G, H, hn, BODY })', { cur: 'en' });
-const PROBLEMS = [...C].map(c => c.k), HOSPITALS = [...H].map(h => h.n), BODY_IDS = [...BODY.ids];
+const { match, det, C, G, H, hn, BODY, OFF, off, offText, question } = vm.runInNewContext(['data.js', 'body.js'].map(f => fs.readFileSync(path.join(PUB, f), 'utf8')).join('\n') + ';({ match, det, C, G, H, hn, BODY, OFF, off, offText, question })', { cur: 'en' });
+const PROBLEMS = [...C].map(c => c.k), HOSPITALS = [...H].map(h => h.n), BODY_IDS = [...BODY.ids], OFFS = Object.keys(OFF).filter(k => k !== 'time').map(k => 'off-' + k);
 
 const SCRIPT = { en: /[a-z]/i, id: /[a-z]/i, tr: /[a-z]/i, ar: /[\u0600-\u06ff]/, fa: /[\u0600-\u06ff]/, ur: /[\u0600-\u06ff]/, hi: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/ };
 
@@ -123,11 +123,11 @@ async function stt(req, res, lang) {
 // The spoken "help is coming" message, one per language and hospital, made once by ElevenLabs and kept in memory.
 // Only these fixed sentences can be spoken. Without it the kiosk uses the browser's own voice.
 const VOICE = process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL', spoken = new Map();
-async function say(res, lang, h) { // h: a hospital, or "where" for the question "Where does it hurt?"
-  if (!XI || !LANGS.includes(lang) || !(h === 'where' || HOSPITALS.includes(h))) return send(res, 404, { error: 'no voice' });
+async function say(res, lang, h) { // h: a hospital, "where" for the question "Where does it hurt?", or "off-gate" and so on for the answer to an unrelated question
+  if (!XI || !LANGS.includes(lang) || !(h === 'where' || HOSPITALS.includes(h) || OFFS.includes(h))) return send(res, 404, { error: 'no voice' });
   const key = lang + h;
   if (!spoken.has(key)) {
-    const made = fetch('https://api.elevenlabs.io/v1/text-to-speech/' + VOICE + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'xi-api-key': XI, 'content-type': 'application/json' }, body: JSON.stringify({ text: h === 'where' ? BODY.T[lang].q : G[lang].reply(hn(h, lang)), model_id: 'eleven_v3' }), signal: AbortSignal.timeout(15000) })
+    const made = fetch('https://api.elevenlabs.io/v1/text-to-speech/' + VOICE + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'xi-api-key': XI, 'content-type': 'application/json' }, body: JSON.stringify({ text: h === 'where' ? BODY.T[lang].q : OFFS.includes(h) ? offText(h.slice(4), lang) : G[lang].reply(hn(h, lang)), model_id: 'eleven_v3' }), signal: AbortSignal.timeout(15000) })
       .then(async r => { if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200)); return Buffer.from(await r.arrayBuffer()); });
     spoken.set(key, made); made.catch(() => setTimeout(() => spoken.delete(key), 60000)); // failed: wait a minute before asking again
   }
@@ -200,7 +200,8 @@ async function lookup(b) {
   if (!en) return { problem: null };
   const m = match(en);
   if (m) return { problem: m.k, en };
-  try { const topic = await searchHealth(en); return topic ? { problem: 'other', topic, en } : { problem: null, en }; }
+  const o = off(en); if (o) return { problem: null, off: o, en }; // "where is the gate?"
+  try { const topic = await searchHealth(en); return topic ? { problem: 'other', topic, en } : { problem: null, en, ...(question(en) && { off: 'other' }) }; }
   catch (e) { console.log('health search failed:', e.message); return { problem: null, en }; }
 }
 

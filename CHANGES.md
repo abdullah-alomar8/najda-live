@@ -114,3 +114,11 @@ Tap the big microphone and speak. The middle arch glows gold while you talk. Onc
 - **Hospital:** shows how long ago each patient was sent, and fits more on the screen.
 - **Driver and hospital:** the screen stays on, a gold bar reminds staff to tap once so the alert sound works, very urgent patients get a longer alert, and the browser tab shows how many are waiting.
 - **Colours:** green, amber and red mean medium, high and very high urgency on all three screens.
+
+## Update 8: answers unrelated questions
+
+- If someone asks something that is not a health problem ("Where is the gate?"), the kiosk answers in one sentence in their language, asks what is wrong, and listens again. It does this up to three times in a row, then waits for a tap.
+- It knows about: the gate, the time in Madinah, who Najda is, the ambulance number, hospitals and doctors, and lost people or things. Anything else gets "I only help with illness and injuries, so please ask a staff member about that."
+- Health problems are always checked first. Words such as blood, sick or dying stop it from being treated as an unrelated question.
+- Nothing is sent to the driver or the hospital for an unrelated question.
+- New test: `node test/offtopic.test.js`.
