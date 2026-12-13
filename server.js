@@ -59,7 +59,7 @@ const SPOKEN = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id
 // Languages people here speak that sound close to one of ours -> the closest one
 const NEAR = { pan: 'ur', pnb: 'ur', snd: 'ur', punjabi: 'ur', sindhi: 'ur', aze: 'tr', azerbaijani: 'tr', tgk: 'fa', tajik: 'fa', jav: 'id', javanese: 'id', nep: 'hi', mar: 'hi', nepali: 'hi', marathi: 'hi', asm: 'bn', assamese: 'bn' };
 // The kiosk's own problem matcher and language check: a transcript that makes medical sense is probably in the right language.
-const { match, det, C, G, H, hn, BODY, OFF, off, offText, question } = vm.runInNewContext(['data.js', 'body.js'].map(f => fs.readFileSync(path.join(PUB, f), 'utf8')).join('\n') + ';({ match, det, C, G, H, hn, BODY, OFF, off, offText, question })', { cur: 'en' });
+const { match, det, C, G, H, hn, BODY, OFF, off, offText, question, denied } = vm.runInNewContext(['data.js', 'body.js'].map(f => fs.readFileSync(path.join(PUB, f), 'utf8')).join('\n') + ';({ match, det, C, G, H, hn, BODY, OFF, off, offText, question, denied })', { cur: 'en' });
 const PROBLEMS = [...C].map(c => c.k), HOSPITALS = [...H].map(h => h.n), BODY_IDS = [...BODY.ids], OFFS = Object.keys(OFF).filter(k => k !== 'time').map(k => 'off-' + k);
 
 const SCRIPT = { en: /[a-z]/i, id: /[a-z]/i, tr: /[a-z]/i, ar: /[\u0600-\u06ff]/, fa: /[\u0600-\u06ff]/, ur: /[\u0600-\u06ff]/, hi: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/ };
@@ -182,9 +182,9 @@ const factorsOf = t => { const said = plain(t).replace(/’/g, "'").split(PIECES
 
 // Words the kiosk does not know: read them in English, and if that is not enough, search MedlinePlus
 // (US National Library of Medicine, free, no key) for the health topic they are about. Only the key words are sent.
-const FILLER = new Set('i im my me mine we our you your he she his her it its is am are was were be been being a an the and or but of in on at to for from with so very much really bad badly severe severely lot have has had having feel feels feeling felt get got gets getting some something someone there here this that do does not no cant cannot can dont help please need want think since day days today yesterday now hour hours ago been just like all too also husband wife son daughter mother father friend child baby man woman crazy able lost medicine where what how who when'.split(' '));
+const FILLER = new Set('i im my me mine we our you your he she his her it its is am are was were be been being a an the and or but of in on at to for from with so very much really bad badly severe severely lot have has had having feel feels feeling felt get got gets getting some something someone there here this that do does not no cant cannot can dont help please need want think since day days today yesterday now hour hours ago been just like all too also husband wife son daughter mother father friend child baby man woman crazy able lost medicine where what how who when will would should could than then'.split(' '));
 const SAME = { hurts: 'pain', hurt: 'pain', hurting: 'pain', aches: 'pain', ache: 'pain', aching: 'pain', painful: 'pain', stung: 'sting', stings: 'sting', bit: 'bite', bitten: 'bite', bites: 'bite', feet: 'foot', teeth: 'tooth', itchy: 'itching', itches: 'itching', swollen: 'swelling', coughing: 'cough', pee: 'urine', peeing: 'urine', urinate: 'urine', poop: 'bowel' };
-const VAGUE = /^(pain|sore|swelling|left|right|side|big|small|skin|health|disease|sick|ill|problem|hospital|doctor|water|food)$/;
+const VAGUE = /^(pain|sore|swelling|left|right|side|big|small|skin|health|disease|sick|ill|problem|hospital|doctor|water|food|well|feeling|phone|battery|dead|died|dying|emergency|turning|blue|joy|full|alone|anymore|group|crying|open|section|gate|door|mosque|women|woman|men|people|quickly|something|wrong|stop|place|time|send|come|separated|tired|hotel|room|floor|near|inside|outside)$/;
 async function searchHealth(en) {
   const words = en.toLowerCase().replace(/['’]/g, '').replace(/([a-z]+)ache\b/g, '$1 pain').split(/[^a-z]+/).filter(w => w.length > 2 && !FILLER.has(w)).map(w => SAME[w] || w).slice(0, 5);
   const key = words.filter(w => !VAGUE.test(w));
@@ -208,7 +208,12 @@ async function lookup(b) {
   const m = match(en);
   if (m) return { problem: m.k, en };
   const o = off(en); if (o) return { problem: null, off: o, en }; // "where is the gate?"
-  try { const topic = await searchHealth(en); return topic ? { problem: 'other', topic, en } : { problem: null, en, ...(question(en) && { off: 'other' }) }; }
+  // Asking for a place, a time or a price is not a symptom: never search for that ("When does the museum open?" found a spine disease).
+  if (question(en) && /^\W*(?:where|when|which|who|how (?:much|many|far|long|old)|is there|are there|is it|can (?:i|you|we))\b/i.test(en)) return { problem: null, off: 'other', en };
+  // "My mother is not feeling well": no need to know more to send help.
+  if (/\b(?:not (?:feeling|doing|very|so) ?(?:very |so )?(?:well|good)|is not well|am not well|unwell|feel(?:ing|s)? (?:very |so |really )?(?:bad|ill|sick|unwell|terrible|awful)|(?:is|am|very|got) (?:very |so |really )?(?:sick|ill)|(?:condition|health) is (?:very )?(?:bad|poor|not good))\b/i.test(denied(en))) return { problem: 'other', topic: '', en };
+  if (/\b(?:too many|wrong) (?:of )?(?:my |his |her |the )?(?:pills?|tablets?|medicines?|medications?|drugs?)\b/i.test(en)) return { problem: 'other', topic: 'Medicines', en };
+  try { const topic = await searchHealth(denied(en)); return topic ? { problem: 'other', topic, en } : { problem: null, en, ...(question(en) && { off: 'other' }) }; }
   catch (e) { console.log('health search failed:', e.message); return { problem: null, en }; }
 }
 

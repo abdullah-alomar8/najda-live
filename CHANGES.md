@@ -133,3 +133,15 @@ Tap the big microphone and speak. The middle arch glows gold while you talk. Onc
 - The driver screen does not show the name and age as a field, but they can appear in the patient's own words.
 - Names are kept like everything else: in memory only, gone when the server restarts, never in the demo log.
 - New test: `node test/intro.test.js`.
+
+## Update 10: understands context better
+
+Tested with 541 new sentences in 8 languages (`test/context.js` to `context5.js`): related, unrelated, and both mixed together.
+
+- "I don't have chest pain, my knee hurts" is now a knee problem. What somebody says they do not have is ignored. "Not breathing" and "cannot move" still count as problems.
+- "He fell by the door and is not moving" is an emergency, not a question about a door. Places and prayers only count as unrelated when the sentence asks or wants something.
+- Many more unrelated questions are known in all languages: prayer times, washing for prayer, food, taxis, buses, the women's section, and lost or stolen things and people.
+- The online health search no longer runs for ordinary questions. "When does the museum open?" used to find a spine disease and send a cart.
+- "My mother is not feeling well" and "she took the wrong pills" send help right away.
+- New words for problems: twisted, slipped, tripped, bruised, hot tea on the hand, foam at the mouth, a crooked mouth, cannot walk, swallowed a coin, turning blue, and more.
+- New test: `node test/context.test.js`.
