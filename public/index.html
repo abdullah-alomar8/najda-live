@@ -218,7 +218,7 @@ topic="";where=[];pointed=false;
 // "Hi, my name is Ahmed and I am 45": remember it, and look for the problem in the rest of the words.
 var it=meet(said),rest=it?it.rest:said;hit=match(rest);
 if(!hit&&it&&onlyIntro(rest))return greet();
-if(!hit){var o=off(rest);if(o){if(it)before=said;return tell(o)}}
+if(!hit){var o=off(rest);if(it&&o==="who")return greet();if(o){if(it)before=said;return tell(o)}}
 if(!hit&&rest.split(/\s+/).length<4&&BODY.guess(rest).hint.length)hit=kind("pain"); // just "my hand"
 if(hit)return next();lookup(rest,it)}
 function next(){WHERE[hit.k]?askWhere(true):ask()}
@@ -236,7 +236,7 @@ function whoUI(){var b=$("who");if(b){var t=who&&whoText(who);b.hidden=!t;if(t){
 var c=document.querySelector('#fch .chip[data-i="8"]');if(c&&who&&who.age>=60&&!who.other&&!who.told){who.told=true;c.classList.add("on");askUI()}}
 function lookup(w,it){var my=++lid;warn('<span role="status">'+T("und")+'</span>');
 var slow=new Promise(function(r){setTimeout(r,12000)}),find=(cur==="en"?Promise.resolve(w):Live.translate(w,"en",cur)).then(function(en){return Live.api("POST","/api/lookup",{text:w,en:en||"",lang:cur})});
-Promise.race([find,slow]).catch(function(){}).then(function(r){if(my!==lid)return;hit=r&&r.problem?kind(r.problem):null;topic=r&&r.topic||"";if(!hit&&r&&r.off&&OFF[r.off])return tell(r.off);if(!hit&&it)return greet();unsure()})}
+Promise.race([find,slow]).catch(function(){}).then(function(r){if(my!==lid)return;hit=r&&r.problem?kind(r.problem):null;topic=r&&r.topic||"";if(!hit&&r&&r.off&&OFF[r.off]&&!(it&&r.off==="who"))return tell(r.off);if(!hit&&it)return greet();unsure()})}
 // An unrelated question: one sentence on the screen and out loud, then listen again for what is wrong.
 function tell(k,quiet){var t=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}),i=LANGS.indexOf(cur),x=offText(k,cur,t);
 $("out").innerHTML='<div class="tellbox" role="status" dir="auto" data-k="'+k+'"><b>'+(k==="hello"&&who&&who.name?OFF.hello[i].replace(/[.۔।]$/,"")+(RTL[cur]?"، ":", ")+"<bdi>"+esc(who.name)+"</bdi>":OFF[k][i].replace("{t}",t))+"</b><span>"+STEER[i]+"</span></div>";scrollTo({top:0,behavior:still.matches?"auto":"smooth"});
