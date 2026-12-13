@@ -78,5 +78,5 @@ Tip: tap anywhere on the driver phone once at the start so the browser allows th
 - One theme that follows Madinah time: dark from Maghrib, light from Fajr (Umm al-Qura 18.5°), worked out offline in `public/theme.js`. Add `?theme=dark` or `?theme=light` to a page URL to force one.
 - Trip status only moves one step forward (accepted, picked up, arrived); anything else gets 409.
 - Requests live in memory: a restart or Render's free-plan sleep clears them.
-- Spoken replies are ElevenLabs clips in `public/audio/`. If one fails to play, the browser's own voice is used instead.
+- Spoken questions are ElevenLabs clips in `public/audio/`. The "help is coming" message is made by the server (`/api/say`) with `ELEVENLABS_API_KEY` and kept in memory. If one fails to play, the browser's own voice is used instead.
 - Tests: `node test/server.test.js` (API). `node test/e2e.test.js` needs Playwright.

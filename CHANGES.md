@@ -2,6 +2,14 @@
 
 A plain-English summary. The newest update is first.
 
+## Update 4: motion and real hospital names (13 December)
+
+- The start screen builds itself: minarets and the Green Dome rise, the courtyard umbrellas open, the arches lift into place. Then clouds drift and birds pass by day, and stars twinkle at night. The gateway says "tap and speak" in each language in turn.
+- Tapping a language walks through its arch: it grows to fill the screen and settles as the arch around the microphone. "Start over" goes back the same way. Nothing waits for the animation, and devices set to "reduce motion" skip it.
+- Hospitals A, B and C are now Al Haram Hospital, Al Safiyah Health Center and Al Salam Waqf Hospital, shown in each person's language. They are real places near the Prophet's Mosque. Their load and services in Najda are made up, and the screens say so.
+- The "help is coming" voice message is now made by the server with ElevenLabs the first time it is needed, because the old recordings said "Hospital A". `ELEVENLABS_VOICE_ID` can change the voice.
+- A dead connection is noticed in about 25 seconds. Very long words no longer break the hospital screen.
+
 ## Update 3: bug hunt (13 December)
 
 ### Server
@@ -22,7 +30,7 @@ A plain-English summary. The newest update is first.
 - A late voice answer from one person can no longer tick boxes for the next person.
 - Changing the language redraws the question and the result.
 - Missing hospital units are named in the person's language.
-- Screens notice a dead connection within about a minute and reconnect.
+- Screens notice a dead connection by themselves and reconnect.
 - The on-screen note now says that online services process the voice and that the driver and hospitals see the request.
 
 ## Update 2: voice and the new kiosk

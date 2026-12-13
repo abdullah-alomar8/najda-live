@@ -10,7 +10,6 @@ const PORT = process.env.PORT || 3000;
 const PIN = String(process.env.DEMO_PIN || '1234');
 const PUB = path.join(__dirname, 'public');
 const LANGS = ['en', 'ar', 'fa', 'ur', 'id', 'hi', 'tr', 'bn'];
-const HOSPITALS = ['Hospital A', 'Hospital B', 'Hospital C'];
 const STATUS = ['accepted', 'picked_up', 'arrived'];
 const PAGES = { '/': 'index.html', '/driver': 'driver.html', '/hospital': 'hospital.html' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -51,8 +50,8 @@ const SPOKEN = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id
 // Languages people here speak that sound close to one of ours -> the closest one
 const NEAR = { pan: 'ur', pnb: 'ur', snd: 'ur', punjabi: 'ur', sindhi: 'ur', aze: 'tr', azerbaijani: 'tr', tgk: 'fa', tajik: 'fa', jav: 'id', javanese: 'id', nep: 'hi', mar: 'hi', nepali: 'hi', marathi: 'hi', asm: 'bn', assamese: 'bn' };
 // The kiosk's own problem matcher and language check: a transcript that makes medical sense is probably in the right language.
-const { match, det, C } = vm.runInNewContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8') + ';({ match, det, C })', { cur: 'en' });
-const PROBLEMS = [...C].map(c => c.k);
+const { match, det, C, G, H, hn } = vm.runInNewContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8') + ';({ match, det, C, G, H, hn })', { cur: 'en' });
+const PROBLEMS = [...C].map(c => c.k), HOSPITALS = [...H].map(h => h.n);
 
 const SCRIPT = { en: /[a-z]/i, id: /[a-z]/i, tr: /[a-z]/i, ar: /[\u0600-\u06ff]/, fa: /[\u0600-\u06ff]/, ur: /[\u0600-\u06ff]/, hi: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/ };
 
@@ -117,6 +116,21 @@ async function stt(req, res, lang) {
     const { text } = await transcribe(audio, type, lang, 20000);
     send(res, 200, { text, lang });
   } catch (e) { console.log('speech to text failed:', e.message); send(res, 502, { error: 'stt failed' }); }
+}
+
+// The spoken "help is coming" message, one per language and hospital, made once by ElevenLabs and kept in memory.
+// Only these fixed sentences can be spoken. Without it the kiosk uses the browser's own voice.
+const VOICE = process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL', spoken = new Map();
+async function say(res, lang, h) {
+  if (!XI || !LANGS.includes(lang) || !HOSPITALS.includes(h)) return send(res, 404, { error: 'no voice' });
+  const key = lang + h;
+  if (!spoken.has(key)) {
+    const made = fetch('https://api.elevenlabs.io/v1/text-to-speech/' + VOICE + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'xi-api-key': XI, 'content-type': 'application/json' }, body: JSON.stringify({ text: G[lang].reply(hn(h, lang)), model_id: 'eleven_v3' }), signal: AbortSignal.timeout(15000) })
+      .then(async r => { if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200)); return Buffer.from(await r.arrayBuffer()); });
+    spoken.set(key, made); made.catch(() => setTimeout(() => spoken.delete(key), 60000)); // failed: wait a minute before asking again
+  }
+  try { const b = await spoken.get(key); res.writeHead(200, { 'content-type': 'audio/mpeg' }); res.end(b); }
+  catch (e) { console.log('voice message failed:', e.message); send(res, 502, { error: 'no voice' }); }
 }
 
 // Translation without a key: Google's free endpoint first, MyMemory as a backup (it needs the source language).
@@ -212,12 +226,13 @@ async function handle(req, res) {
   if (p === '/events') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     res.write(`event: state\ndata: ${state()}\n\n`); // full state so late joiners catch up
-    const beat = setInterval(() => res.write('event: ping\ndata: 1\n\n'), 25000); // keeps proxies (Render) from closing the stream and tells the screens it is alive
+    const beat = setInterval(() => res.write('event: ping\ndata: 1\n\n'), 10000); // keeps proxies (Render) from closing the stream and tells the screens it is alive
     clients.add(res);
     req.on('close', () => { clearInterval(beat); clients.delete(res); });
     return;
   }
   if (p === '/api/ping' && req.method === 'GET') return send(res, 200, { ok: true });
+  if (p === '/api/say' && req.method === 'GET') return say(res, url.searchParams.get('lang'), url.searchParams.get('hospital'));
   if (p === '/api/stt') return stt(req, res, url.searchParams.get('lang'));
 
   let body;
