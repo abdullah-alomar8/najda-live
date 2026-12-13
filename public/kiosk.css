@@ -162,9 +162,15 @@ path.can,#shade .rib{transform-origin:0 62px;animation:unfold 1.2s cubic-bezier(
 #start.leaving{display:flex!important;pointer-events:none;overflow:hidden}
 .door{position:fixed;inset:0;z-index:20;display:grid;place-items:center;color:#fff;background:var(--star),radial-gradient(80% 60% at 50% 40%,#12724B,#063D28 75%);will-change:clip-path}
 .door b{font-family:var(--display);font-size:clamp(34px,7vw,84px);font-weight:600;line-height:1.5}
-/* The arch that comes down when somebody speaks */
-.drop{position:fixed;inset:0;z-index:20;overflow:hidden;color:#fff}.drop .arch{position:absolute;bottom:-40px;left:50%;width:min(80vw,620px);margin-left:calc(min(80vw,620px)/-2);height:calc(84vh + 40px);will-change:transform;filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
-.drop b{position:absolute;top:34vh;left:50%;transform:translate(-50%,-50%)}.drop b,.door.fell b{font-family:var(--display);font-size:clamp(28px,4.6vw,64px);font-weight:600;line-height:1.5;width:min(62vw,520px);text-align:center}
+/* Spoken to: the arches bow and light pours out of the right one */
+#start .arch{transform-origin:50% 100%}.tile.bowed{position:relative;z-index:3}.tile.bowed .arch>b,.tile.bowed .arch>span{position:relative;z-index:1;color:#084A30;transition:color .4s .3s}
+.lit{position:absolute;inset:clamp(10px,9cqw,28px) clamp(10px,9cqw,28px) 0;z-index:0;border-radius:50cqw 50cqw 0 0;background:radial-gradient(90% 60% at 50% 68%,#FFFDF2,#FFE9AE 45%,#F2BE55 100%);box-shadow:0 0 50px 12px rgba(255,205,100,.85)}
+.light{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden}
+.light i{position:absolute;width:160vmax;height:160vmax;border-radius:50%;background:radial-gradient(closest-side,#FFFDF4,#FFF4D2 45%,#FFE7AC 72%,rgba(255,206,104,.55) 84%,rgba(255,200,90,0));will-change:transform}
+.light b{z-index:1;color:#084A30;font-family:var(--display);font-size:clamp(32px,6vw,80px);font-weight:600;line-height:1.5;text-align:center}
+/* A soft glow in the middle arch while somebody talks */
+.portal .arch:has(#tap.on)::after,.portal .arch:has(#tap.busy)::after{animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:inset 0 0 0 2px #E8B95B,inset 0 -30px 60px rgba(255,205,100,.25),0 0 14px rgba(255,205,100,.3)}to{box-shadow:inset 0 0 0 3px #FFD98A,inset 0 -90px 110px rgba(255,205,100,.6),0 0 46px 8px rgba(255,205,100,.65)}}
 /* The cart on its way */
 .road{position:relative;height:52px;margin-top:10px;overflow:hidden;color:var(--gold-ink)}.road::after{content:"";position:absolute;inset:auto 0 3px;height:3px;background:repeating-linear-gradient(90deg,var(--gold) 0 18px,transparent 18px 32px);width:calc(100% + 32px);animation:road .7s linear infinite}@keyframes road{to{transform:translateX(-32px)}}
 .road svg{position:absolute;bottom:5px;left:calc(50% - 22px);width:44px;height:44px;animation:bob .5s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-2px)}}
