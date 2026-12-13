@@ -90,3 +90,18 @@ The start screen shows the Green Dome, minarets, courtyard umbrellas and striped
 ## Update 5: the arches bow when you speak
 
 Tap the big microphone and speak. The middle arch glows gold while you talk. Once the kiosk recognises the language, all the arches bow, that language's arch bows lowest, and golden light pours out of it, fills the screen and fades into the kiosk. Tapping a language arch still zooms into it as before.
+
+## Update 6: tap where it hurts, and a new result page
+
+- **Body picture.** "My hand hurts" (or pain, a fall, a burn or a broken bone) now opens a front and back body picture. Parts the person named pulse gold. If they said the side too ("my left knee"), it is already ticked. They tap up to 8 places, or say them.
+- **No words needed.** "Show where it hurts" opens the picture straight away.
+- **Sent to everyone.** The hospital and the driver see the same body with the places marked red and named. Left and right are always the patient's own.
+- **Safer sorting.** Pain plus a tap on the chest is treated as a possible heart problem, and a fall plus a tap on the head as a head injury.
+- **Never stuck.** By voice, if nobody touches the picture for about 20 seconds, the kiosk carries on without it.
+- **Result page.** One big message ("Help is coming, 3 min") in green, amber or red by urgency, and a cart that drives to the gate and on to the hospital as the driver taps.
+- **Microphone.** Gold rings and light grow with how loud the person speaks.
+- **Health questions** are picture tiles.
+- **Sky.** Dawn, day, sunset, dusk and night follow the sun in Madinah. Add `?sky=sunset` (or dawn, day, dusk, night) to the address to look at one.
+- **Sounds.** Soft bells when the arch lights up, when a body part is tapped and when help is confirmed.
+- **Driver and hospital screens** use the same striped arches and stone edges as the kiosk.
+- The fall and injury tip now says "keep the injured part still" instead of "keep the leg still".

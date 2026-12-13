@@ -36,9 +36,11 @@ function clean(b) {
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   if (!LANGS.includes(b.lang) || typeof b.words !== 'string' || b.words.length > 500 || !b.words.trim() || !PROBLEMS.includes(b.problem) ||
     !int(b.urgency, 0, 2) || !Array.isArray(b.factors) || b.factors.length > 9 || !b.factors.every(f => int(f, 0, 8)) ||
-    !HOSPITALS.includes(b.hospital) || !int(b.eta, 1, 60)) return null;
+    !HOSPITALS.includes(b.hospital) || !int(b.eta, 1, 60) ||
+    (b.parts !== undefined && (!Array.isArray(b.parts) || b.parts.length > 8 || !b.parts.every(p => BODY_IDS.includes(p))))) return null;
   return { key: /^[\w-]{8,40}$/.test(b.key) ? b.key : '', id: crypto.randomUUID().slice(0, 8), created: Date.now(), lang: b.lang, words: b.words, problem: b.problem, urgency: b.urgency,
-    topic: typeof b.topic === 'string' ? b.topic.slice(0, 80) : '', factors: [...new Set(b.factors)], hospital: b.hospital, eta: b.eta, status: 'new', ready: false, times: {} };
+    topic: typeof b.topic === 'string' ? b.topic.slice(0, 80) : '', factors: [...new Set(b.factors)], hospital: b.hospital, eta: b.eta,
+    parts: [...new Set(b.parts || [])], pointed: b.pointed === true, status: 'new', ready: false, times: {} };
 }
 
 // Speech to text: the kiosk sends the recording here and the server passes it to a speech service.
@@ -50,8 +52,8 @@ const SPOKEN = { ara: 'ar', eng: 'en', fas: 'fa', per: 'fa', urd: 'ur', ind: 'id
 // Languages people here speak that sound close to one of ours -> the closest one
 const NEAR = { pan: 'ur', pnb: 'ur', snd: 'ur', punjabi: 'ur', sindhi: 'ur', aze: 'tr', azerbaijani: 'tr', tgk: 'fa', tajik: 'fa', jav: 'id', javanese: 'id', nep: 'hi', mar: 'hi', nepali: 'hi', marathi: 'hi', asm: 'bn', assamese: 'bn' };
 // The kiosk's own problem matcher and language check: a transcript that makes medical sense is probably in the right language.
-const { match, det, C, G, H, hn } = vm.runInNewContext(fs.readFileSync(path.join(PUB, 'data.js'), 'utf8') + ';({ match, det, C, G, H, hn })', { cur: 'en' });
-const PROBLEMS = [...C].map(c => c.k), HOSPITALS = [...H].map(h => h.n);
+const { match, det, C, G, H, hn, BODY } = vm.runInNewContext(['data.js', 'body.js'].map(f => fs.readFileSync(path.join(PUB, f), 'utf8')).join('\n') + ';({ match, det, C, G, H, hn, BODY })', { cur: 'en' });
+const PROBLEMS = [...C].map(c => c.k), HOSPITALS = [...H].map(h => h.n), BODY_IDS = [...BODY.ids];
 
 const SCRIPT = { en: /[a-z]/i, id: /[a-z]/i, tr: /[a-z]/i, ar: /[\u0600-\u06ff]/, fa: /[\u0600-\u06ff]/, ur: /[\u0600-\u06ff]/, hi: /[\u0900-\u097f]/, bn: /[\u0980-\u09ff]/ };
 
@@ -121,11 +123,11 @@ async function stt(req, res, lang) {
 // The spoken "help is coming" message, one per language and hospital, made once by ElevenLabs and kept in memory.
 // Only these fixed sentences can be spoken. Without it the kiosk uses the browser's own voice.
 const VOICE = process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL', spoken = new Map();
-async function say(res, lang, h) {
-  if (!XI || !LANGS.includes(lang) || !HOSPITALS.includes(h)) return send(res, 404, { error: 'no voice' });
+async function say(res, lang, h) { // h: a hospital, or "where" for the question "Where does it hurt?"
+  if (!XI || !LANGS.includes(lang) || !(h === 'where' || HOSPITALS.includes(h))) return send(res, 404, { error: 'no voice' });
   const key = lang + h;
   if (!spoken.has(key)) {
-    const made = fetch('https://api.elevenlabs.io/v1/text-to-speech/' + VOICE + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'xi-api-key': XI, 'content-type': 'application/json' }, body: JSON.stringify({ text: G[lang].reply(hn(h, lang)), model_id: 'eleven_v3' }), signal: AbortSignal.timeout(15000) })
+    const made = fetch('https://api.elevenlabs.io/v1/text-to-speech/' + VOICE + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'xi-api-key': XI, 'content-type': 'application/json' }, body: JSON.stringify({ text: h === 'where' ? BODY.T[lang].q : G[lang].reply(hn(h, lang)), model_id: 'eleven_v3' }), signal: AbortSignal.timeout(15000) })
       .then(async r => { if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200)); return Buffer.from(await r.arrayBuffer()); });
     spoken.set(key, made); made.catch(() => setTimeout(() => spoken.delete(key), 60000)); // failed: wait a minute before asking again
   }

@@ -63,6 +63,7 @@ The server translates the pilgrim's words to Arabic for the driver and English f
 Before you start, set the hospital tablet to **All**. If it is set to one hospital, a notice tells you when a patient is going to another one.
 
 1. Kiosk: tap a language arch and speak, or tap the big button to have the language detected. If it does not know the words, it translates them and searches MedlinePlus. It stops listening when you go quiet, then asks the health question out loud. Answer by voice (or say no).
+   For pain, falls, burns and broken bones it first shows a body picture: tap where it hurts. "Show where it hurts" opens it without any words.
 2. Phone: beep, then Arabic voice. Tap **قبول الطلب** → **تم استلام المريض** → **وصلنا إلى المستشفى**.
 3. Tablet: the card appears with urgency, health factors and alerts. Tap **Mark bed ready**.
 4. Kiosk: the tracker ticks through every step in the pilgrim's language.
@@ -76,6 +77,7 @@ Tip: tap anywhere on the driver phone once at the start so the browser allows th
 - The kiosk returns to the start screen after 2 minutes untouched, unless a patient is still waiting for pickup. The A+ button enlarges text until the next reset.
 - Styles: `public/theme.css` holds the shared colors and fonts; `kiosk.css`, `driver.css` and `hospital.css` hold each screen's layout.
 - One theme that follows Madinah time: dark from Maghrib, light from Fajr (Umm al-Qura 18.5°), worked out offline in `public/theme.js`. Add `?theme=dark` or `?theme=light` to a page URL to force one.
+- `public/body.js` holds the body picture and the names of the parts in 8 languages. The server only accepts parts listed there.
 - Trip status only moves one step forward (accepted, picked up, arrived); anything else gets 409.
 - Requests live in memory: a restart or Render's free-plan sleep clears them.
 - Spoken questions are ElevenLabs clips in `public/audio/`. The "help is coming" message is made by the server (`/api/say`) with `ELEVENLABS_API_KEY` and kept in memory. If one fails to play, the browser's own voice is used instead.
