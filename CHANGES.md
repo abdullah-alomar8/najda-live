@@ -145,3 +145,17 @@ Tested with 541 new sentences in 8 languages (`test/context.js` to `context5.js`
 - "My mother is not feeling well" and "she took the wrong pills" send help right away.
 - New words for problems: twisted, slipped, tripped, bruised, hot tea on the hand, foam at the mouth, a crooked mouth, cannot walk, swallowed a coin, turning blue, and more.
 - New test: `node test/context.test.js`.
+
+## Update 11: 541 more sentences (14 December)
+
+Five new batches in all 8 languages, each scored before anything was fixed for it. First-try scores: 102 of 148, 72 of 130, 78 of 102, 66 of 81 and 40 of 60, then 20 trap sentences written against the new rules. No sentence about illness was answered as an unrelated question in the five batches. The traps did catch one new rule doing that, fixed before it went live. All pass now.
+
+- "He fell and will not open his eyes" is an emergency in every language. It was only a fall.
+- Something stuck in the throat is choking, a knock on the head is a head injury, hot tea spilled on a hand is a burn, and a finger caught in a door is an injury, whatever the word order.
+- Asthma and a missing inhaler count as breathing trouble.
+- "My leg is fine but my chest feels tight" goes by the chest.
+- Arabic "my stomach is turning" was read as a heart problem, because the verb contains the word for heart.
+- Forgotten medicine, missed dialysis and a cold send help. Forgotten bags and passports get the "lost" answer.
+- A wheelchair, hot tea, the exit, shoes, the qibla, Quba and the weather are known as unrelated questions.
+- The health search ignores more everyday words ("little girl" used to find dwarfism).
+- `node test/context.online.js` runs batches 5 to 10 with the online step.
