@@ -159,3 +159,24 @@ Five new batches in all 8 languages, each scored before anything was fixed for i
 - A wheelchair, hot tea, the exit, shoes, the qibla, Quba and the weather are known as unrelated questions.
 - The health search ignores more everyday words ("little girl" used to find dwarfism).
 - `node test/context.online.js` runs batches 5 to 10 with the online step.
+
+## Update 12: security, legal pages and 94 more sentences (15 December)
+
+### Security
+- **PIN guessing is blocked.** 10 wrong PINs from one address lock it out for 10 minutes. 100 wrong PINs from everyone together lock the API for 10 minutes, so a 4-digit PIN can no longer be guessed by trying them all. The PIN check also takes the same time whether it is right or wrong.
+- **Limits per address, per minute:** 10 new requests, 20 voice recordings, 60 lookups, 60 spoken messages, 60 status changes, 10 open screens. The paid voice services (ElevenLabs, Groq) also have a shared cap of 300 uses an hour, so nobody can spend the whole credit.
+- **Browser security rules on every page:** only the site's own scripts can run, other sites cannot put Najda inside a frame, the microphone works only on this site, no address is leaked to other sites, and HTTPS is enforced.
+- Hidden control and text-direction characters are removed from the patient's words, so a message cannot be disguised on the driver or hospital screen.
+- The voice upload accepts audio only. Pages accept only GET. Slow connections that hold the server open are cut. The PIN in the page address is accepted only for the live stream.
+- The server warns in Render's log if `DEMO_PIN` was never set.
+- `SECURITY.md` explains all of this and how to report a problem privately.
+
+### Disclaimer, terms, rules of conduct and privacy
+- New page `/legal`, linked from the notice bar on the kiosk, driver and hospital screens. It covers: not medical advice, not a real service, not affiliated with any hospital or government body, no warranty, not responsible for any loss or harm, terms of use, rules of conduct, what data goes where (translation, speech services, health search, fonts), and security. "Call 997 or 911 in a real emergency" in all 8 languages, and an Arabic summary.
+- The README starts with the same disclaimer.
+- These were written for a student project. They are not checked by a lawyer.
+
+### Understanding (batch 11)
+- 94 new sentences, mostly problems earlier batches rarely used: stroke, seizure, allergy, nosebleed, diarrhoea, eye, labour, low sugar, plus traps. **80 of 94 were right on the first try.** Two of the 14 misses were my own test being wrong ("good evening" gets a friendly "I am Najda" answer, which is fine), so the real score is 80 of 92 (87%), up from 67% last time.
+- Fixed: "sand in my eye and it burns" was a burn, now an eye problem. "Suddenly cannot move his right arm" (Persian, Hindi, Bengali) was not understood, now a possible stroke. "Lying on the floor and not answering" is now unconscious. "Heard a crack, ankle looks bent" is now a possible broken bone. Swollen face or lips are now an allergy. "خون از دماغم" is now a nosebleed. Hitting the head on a door (Persian) and walking into a pillar are now head injuries.
+- All 684 online sentences (batches 5 to 11) and the 492 offline ones pass.

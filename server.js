@@ -11,7 +11,7 @@ const PIN = String(process.env.DEMO_PIN || '1234');
 const PUB = path.join(__dirname, 'public');
 const LANGS = ['en', 'ar', 'fa', 'ur', 'id', 'hi', 'tr', 'bn'];
 const STATUS = ['accepted', 'picked_up', 'arrived'];
-const PAGES = { '/': 'index.html', '/driver': 'driver.html', '/hospital': 'hospital.html' };
+const PAGES = { '/': 'index.html', '/driver': 'driver.html', '/hospital': 'hospital.html', '/legal': 'legal.html' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 let requests = []; // newest first, in memory only: resets on restart
@@ -19,8 +19,37 @@ const clients = new Set();
 
 const state = () => JSON.stringify({ requests });
 function broadcast() { const msg = `event: state\ndata: ${state()}\n\n`; for (const c of clients) c.write(msg); }
-function send(res, code, obj) { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); }
-const okPin = (req, url) => (req.headers['x-pin'] || url.searchParams.get('pin')) === PIN;
+function send(res, code, obj) { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); }
+
+// ---- Security ----
+// Browser rules for every page: only our own scripts, no framing by other sites, microphone only here, no referrer leaks.
+const SAFE = {
+  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://translate.googleapis.com https://api.mymemory.translated.net; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+  'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
+  'cross-origin-opener-policy': 'same-origin', 'cross-origin-resource-policy': 'same-origin',
+  'permissions-policy': 'microphone=(self), camera=(), geolocation=(), payment=(), usb=()' };
+// Who is asking. Behind Render's proxy the real address is in a header; on this computer (tests) there are no limits.
+const ipOf = req => String(req.headers['cf-connecting-ip'] || req.headers['true-client-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket.remoteAddress || '?').trim().slice(0, 64);
+const local = req => !req.headers['x-forwarded-for'] && !req.headers['cf-connecting-ip'] && /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '');
+// Simple counters: at most "max" uses per "ms" for each address (and one shared count for everyone, key '*').
+const hits = new Map();
+function over(key, max, ms) { const now = Date.now(); let h = hits.get(key); if (!h || h.end < now) hits.set(key, h = { n: 0, end: now + ms }); return ++h.n > max; }
+setInterval(() => { const now = Date.now(); for (const [k, h] of hits) if (h.end < now) hits.delete(k); }, 60000).unref();
+const MIN = 60000, LIMITS = { requests: [10, MIN], lookup: [60, MIN], factors: [60, MIN], stt: [20, MIN], say: [60, MIN], status: [60, MIN] };
+// Paid services (ElevenLabs, Groq): a shared cap per hour so nobody can spend the whole credit.
+const PAID = { stt: [300, 60 * MIN], say: [300, 60 * MIN] };
+// The PIN: compared in constant time; 10 wrong guesses from one address locks it for 10 minutes,
+// and 100 wrong guesses from everyone together lock the API for 10 minutes (a 4-digit PIN cannot be guessed in a day).
+const digest = s => crypto.createHash('sha256').update(String(s)).digest();
+const PIN_HASH = digest(PIN);
+const pinOf = (req, url) => req.headers['x-pin'] || (url.pathname === '/events' ? url.searchParams.get('pin') : '') || ''; // the live stream cannot send headers
+const okPin = (req, url) => crypto.timingSafeEqual(digest(pinOf(req, url)), PIN_HASH);
+const full = (key, max) => { const h = hits.get(key); return !!h && h.end > Date.now() && h.n >= max; };
+const locked = req => !local(req) && (full('pin ' + ipOf(req), 10) || full('pin *', 100));
+function wrongPin(req) { if (local(req)) return; over('pin ' + ipOf(req), 10, 10 * MIN); over('pin *', 100, 10 * MIN); }
+// Pilgrims' words go to other screens: drop invisible control and text-direction characters that could disguise them.
+const tidy = s => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f‪-‮⁦-⁩﻿]/g, '');
+const MAX_STREAMS = 100, MAX_STREAMS_EACH = 10, streams = new Map();
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -41,12 +70,13 @@ function person(p) {
 // Validate a kiosk request; returns a clean record or null.
 function clean(b) {
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  if (typeof b.words === 'string') b.words = tidy(b.words);
   if (!LANGS.includes(b.lang) || typeof b.words !== 'string' || b.words.length > 500 || !b.words.trim() || !PROBLEMS.includes(b.problem) ||
     !int(b.urgency, 0, 2) || !Array.isArray(b.factors) || b.factors.length > 9 || !b.factors.every(f => int(f, 0, 8)) ||
     !HOSPITALS.includes(b.hospital) || !int(b.eta, 1, 60) ||
     (b.parts !== undefined && (!Array.isArray(b.parts) || b.parts.length > 8 || !b.parts.every(p => BODY_IDS.includes(p))))) return null;
   return { key: /^[\w-]{8,40}$/.test(b.key) ? b.key : '', id: crypto.randomUUID().slice(0, 8), created: Date.now(), lang: b.lang, words: b.words, problem: b.problem, urgency: b.urgency,
-    topic: typeof b.topic === 'string' ? b.topic.slice(0, 80) : '', factors: [...new Set(b.factors)], hospital: b.hospital, eta: b.eta,
+    topic: typeof b.topic === 'string' ? tidy(b.topic).slice(0, 80) : '', factors: [...new Set(b.factors)], hospital: b.hospital, eta: b.eta,
     parts: [...new Set(b.parts || [])], pointed: b.pointed === true, person: person(b.person), status: 'new', ready: false, times: {} };
 }
 
@@ -202,7 +232,7 @@ async function searchTopic(words, key) {
   return hit ? hit[0].slice(0, 80) : null;
 }
 async function lookup(b) {
-  const text = String(b.text || '').slice(0, 300), lang = LANGS.includes(b.lang) ? b.lang : 'en';
+  const text = tidy(String(b.text || '')).slice(0, 300), lang = LANGS.includes(b.lang) ? b.lang : 'en';
   const en = lang === 'en' ? text : String(b.en || '').slice(0, 300) || await translate(text, 'en', lang);
   if (!en) return { problem: null };
   const m = match(en);
@@ -228,28 +258,47 @@ function serveFile(res, pathname) {
   });
 }
 
-http.createServer((req, res) => handle(req, res).catch(e => { // one bad message must never stop the server
-  console.log('bad request:', e.message);
-  if (!res.headersSent) send(res, 400, { error: 'bad request' }); else res.end();
-})).listen(PORT, () => console.log(`Najda Live on http://localhost:${PORT}  (driver: /driver, hospital: /hospital, PIN ${PIN === '1234' ? '1234 (default)' : 'set'})`));
+const server = http.createServer((req, res) => {
+  for (const k in SAFE) res.setHeader(k, SAFE[k]);
+  if (req.headers['x-forwarded-proto'] === 'https') res.setHeader('strict-transport-security', 'max-age=31536000');
+  handle(req, res).catch(e => { // one bad message must never stop the server
+    console.log('bad request:', e.message);
+    if (!res.headersSent) send(res, 400, { error: 'bad request' }); else res.end();
+  });
+}).listen(PORT, () => console.log(`Najda Live on http://localhost:${PORT}  (driver: /driver, hospital: /hospital, PIN ${PIN === '1234' ? '1234 (default)' : 'set'})`));
+server.headersTimeout = 20000; server.requestTimeout = 60000; // slow senders cannot hold connections open
+if (PIN === '1234' && process.env.RENDER) console.log('WARNING: DEMO_PIN is not set, so the PIN is 1234. Set a long DEMO_PIN in Render > Environment.');
 
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
-  if (!p.startsWith('/api/') && p !== '/events') return serveFile(res, p);
-  if (!okPin(req, url)) return send(res, 401, { error: 'wrong PIN' });
+  if (!p.startsWith('/api/') && p !== '/events') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'not allowed' });
+    return serveFile(res, p);
+  }
+  if (locked(req)) return send(res, 429, { error: 'too many wrong PINs, wait 10 minutes' });
+  if (!okPin(req, url)) { wrongPin(req); return send(res, 401, { error: 'wrong PIN' }); }
+  // Per-address limits, and a shared hourly cap on the paid voice services.
+  const kind = p === '/api/requests' ? 'requests' : p.startsWith('/api/requests/') ? 'status' : p.slice(5);
+  if (!local(req) && ((LIMITS[kind] && over(kind + ' ' + ipOf(req), ...LIMITS[kind])) || (PAID[kind] && over(kind + ' *', ...PAID[kind])))) return send(res, 429, { error: 'too many requests, wait a minute' });
 
   if (p === '/events') {
+    const ip = ipOf(req), mine = streams.get(ip) || 0;
+    if (!local(req) && (clients.size >= MAX_STREAMS || mine >= MAX_STREAMS_EACH)) return send(res, 429, { error: 'too many screens' });
+    streams.set(ip, mine + 1);
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     res.write(`event: state\ndata: ${state()}\n\n`); // full state so late joiners catch up
     const beat = setInterval(() => res.write('event: ping\ndata: 1\n\n'), 10000); // keeps proxies (Render) from closing the stream and tells the screens it is alive
     clients.add(res);
-    req.on('close', () => { clearInterval(beat); clients.delete(res); });
+    req.on('close', () => { clearInterval(beat); clients.delete(res); const n = (streams.get(ip) || 1) - 1; if (n > 0) streams.set(ip, n); else streams.delete(ip); });
     return;
   }
   if (p === '/api/ping' && req.method === 'GET') return send(res, 200, { ok: true });
   if (p === '/api/say' && req.method === 'GET') return say(res, url.searchParams.get('lang'), url.searchParams.get('hospital'));
-  if (p === '/api/stt') return stt(req, res, url.searchParams.get('lang'));
+  if (p === '/api/stt') {
+    if (req.method !== 'GET' && !/^(audio|video)\//.test(req.headers['content-type'] || 'audio/webm')) return send(res, 415, { error: 'audio only' });
+    return stt(req, res, url.searchParams.get('lang'));
+  }
 
   let body;
   try { body = await readBody(req); } catch { return send(res, 400, { error: 'bad body' }); }

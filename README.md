@@ -1,5 +1,7 @@
 # Najda Live
 
+> **Student science-fair demo, not a real medical or emergency service.** It is not connected to any hospital, the Ministry of Health or any government body. In a real emergency call 997 or 911. Full disclaimer, terms of use, rules of conduct and privacy: [`/legal`](public/legal.html). Security: [SECURITY.md](SECURITY.md).
+
 Three screens that talk to each other in real time:
 
 | Device | URL | Language |
@@ -20,7 +22,7 @@ Independent student project. Not affiliated with the Ministry of Health or any h
 
 1. Put this folder in a GitHub repo (github.com → New repository → upload these files).
 2. Go to render.com → **New → Blueprint** and pick the repo. It reads `render.yaml`.
-3. When it asks for `DEMO_PIN`, type a 4-digit PIN. If you leave it empty, the PIN is `1234`.
+3. When it asks for `DEMO_PIN`, type a long PIN (8 or more digits is safest). If you leave it empty, the PIN is `1234`, which anyone could guess.
 4. Wait for "Live". Your URL looks like `https://najda-live-xxxx.onrender.com`.
 5. On the kiosk laptop, open that URL in **Chrome**. Open **Demo panel** and scan the two QR codes with the phone and the tablet. Enter the PIN once on each device.
 
