@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="kiosk.css">
 </head>
 <body>
+<div id="rest" hidden><div class="rbrand" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><b lang="ar">نجدة</b><em>Najda</em></div><div id="float" aria-hidden="true"></div><div class="mid"><button id="wake" aria-label="Tap to start · اضغط للبدء"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="core" d="M50 6 61 39 94 50 61 61 50 94 39 61 6 50 39 39z"/><path d="M19 19h62v62H19zM50 6l44 44-44 44L6 50z"/><circle cx="50" cy="50" r="15" style="fill:#fff;stroke:#E8B95B"/></svg><svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p id="restmsg"><span lang="ar" dir="rtl">اضغط للبدء</span><span id="rcyc" lang="en" dir="auto">Tap to start</span></p></div></div>
 <section id="start" dir="ltr" role="main" aria-label="Najda">
-<div id="float" aria-hidden="true"></div>
 <div class="strip">Simulation · Independent student project, not a government service · محاكاة · مشروع طلابي مستقل وليس خدمة حكومية · <a href="/legal">Disclaimer, terms &amp; privacy · الشروط</a></div>
 <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b lang="ar">نجدة</b><em>Najda</em></span></div>
 <button id="full" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -38,7 +38,7 @@
 <path fill="url(#teeth)" d="M-2600 326h6800v22h-6800z"/><path class="s1" d="M-2600 347h6800v75h-6800z"/><path class="s3" d="M-2600 356h6800v5h-6800z"/>
 </svg>
 <div class="arcade" id="tiles" dir="ltr">
-<div class="portal"><div class="arch"><button id="wake" aria-label="Tap to start · اضغط للبدء"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="core" d="M50 6 61 39 94 50 61 61 50 94 39 61 6 50 39 39z"/><path d="M19 19h62v62H19zM50 6l44 44-44 44L6 50z"/><circle cx="50" cy="50" r="15" style="fill:#fff;stroke:#E8B95B"/></svg><svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="tap"aria-label="Tap to talk"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<div class="portal"><div class="arch"><button id="tap"aria-label="Tap to talk"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <p id="tapmsg" aria-live="polite"></p></div></div>
 </div>
 <div class="floor"><p id="vnote" hidden>Voice is off: the server has no speech key · <span lang="ar">الصوت متوقف</span></p></div>
@@ -118,30 +118,34 @@ function nudge(h){tapSay(h||PICK);$("tiles").classList.remove("nudge");void $("t
 $("tap").onclick=function(){unlock();clearPicks();if(mr)return mr.stop();var e=engine();if(!e||e==="sr")return nudge();
 hear(function(r,why){if(!r)return nudge(micWhy(why)||'<span lang="ar" dir="rtl">لم أسمعك. حاول مرة أخرى.</span><span>I did not hear you. Try again.</span>');
 if(r.choices)return showPicks(r.choices);if(!r.lang)return nudge();go1(r)},tapUI,null)};
-// Waiting screen: the kiosk rests until someone taps. That first tap wakes it (sound and microphone get ready), the arches
-// light up from the middle outwards and the microphone appears in the gateway. A minute with nobody there and it rests again.
-// Tapping a language arch while it rests wakes it and starts that language straight away. Automated test browsers start awake; ?sleep=1 forces the rest.
+// Waiting screen: the whole screen rests in a warm white-gold glow, a white star in the middle and "Speak for medical help"
+// floating around it in all 8 languages. Any tap opens it onto the mosque screen: the glow opens out, the microphone springs
+// into the gateway and the arches light up. Sound and microphone get ready on that tap. A minute with nobody there and the glow
+// comes back. Automated test browsers start awake; ?sleep=1 forces the rest.
 var asleep=false,rests=!navigator.webdriver||/[?&]sleep=1/.test(location.search);
-function sleep(){if(asleep)return;asleep=true;var s=$("start");s.classList.remove("waking");s.classList.add("asleep");$("tap").hidden=true;$("wake").hidden=false;
-floatGo(true);tapSay('<span lang="ar" dir="rtl">'+G.ar.ph+'</span><span class="sr">Tap to start</span><span id="cyc" data-k="ph" lang="en" dir="auto" aria-hidden="true">'+G.en.ph+'</span>')}
-function wake(){if(!asleep)return;asleep=false;floatGo(false);poke();unlock();var s=$("start");s.classList.remove("asleep");$("wake").hidden=true;$("tap").hidden=false;tapUI(false);
-if(!still.matches){s.classList.add("waking");setTimeout(function(){s.classList.remove("waking")},2200);Live.chime("light")}
+function calm(){return matchMedia("(prefers-reduced-motion:reduce)").matches}
+function sleep(){if(asleep)return;asleep=true;var r=$("rest");$("start").classList.remove("waking");$("tap").hidden=true;r.getAnimations().forEach(function(x){x.cancel()});r.hidden=false;
+if(!calm())r.animate([{opacity:0},{opacity:1}],{duration:900,easing:"ease-out"});floatGo(true)}
+function wake(){if(!asleep)return;asleep=false;floatGo(false);poke();unlock();var s=$("start"),r=$("rest");$("tap").hidden=false;tapUI(false);
+if(calm())r.hidden=true;else{s.classList.add("waking");setTimeout(function(){s.classList.remove("waking")},2400);Live.chime("light");
+var done=function(){if(!asleep)r.hidden=true};r.animate([{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(1.22)"}],{duration:750,easing:"cubic-bezier(.5,0,.2,1)"}).onfinish=done;setTimeout(done,1000)}
 // Ask for the microphone now, so the first words are not lost to the browser's permission question.
 if(navigator.permissions&&navigator.mediaDevices)navigator.permissions.query({name:"microphone"}).then(function(p){if(p.state==="prompt")return navigator.mediaDevices.getUserMedia({audio:true}).then(function(m){m.getTracks().forEach(function(t){t.stop()})})}).catch(function(){})}
-// While it rests, "Speak for medical help" floats up gently around the gateway, one language after another, in free spots of the sky and wall.
+$("rest").onclick=wake;
+// "Tap to start" under the star changes language every 2 seconds.
+var rN=0;setInterval(function(){var e=$("rcyc");if(!asleep||!e)return;var l=LANGS.filter(function(k){return k!=="ar"})[++rN%7];e.lang=l;e.textContent=G[l].ph;e.classList.remove("swap");void e.offsetWidth;e.classList.add("swap")},2200);
+// "Speak for medical help" floats up in free spots around the star, one language after another.
 var HELP={en:"Speak for medical help",ar:"تحدّث لطلب مساعدة طبية",fa:"برای کمک پزشکی صحبت کنید",ur:"طبی مدد کے لیے بولیے",id:"Bicaralah untuk bantuan medis",hi:"चिकित्सा मदद के लिए बोलिए",tr:"Tıbbi yardım için konuşun",bn:"চিকিৎসা সাহায্যের জন্য বলুন"},floatT=0,floatN=0;
-function floatGo(on){clearInterval(floatT);var box=$("float");if(!on){box.querySelectorAll(".fl").forEach(function(e){e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:250,fill:"forwards"}).onfinish=function(){e.remove()}});return}
-floatT=setInterval(floatOne,1500);floatOne()}
-function floatOne(){var s=$("start"),box=$("float");if(!asleep||s.style.display==="none"||document.hidden||box.children.length>5)return;
+function floatGo(on){clearInterval(floatT);var box=$("float");if(!on){box.querySelectorAll(".fl").forEach(function(e){e.remove()});return}floatT=setInterval(floatOne,1300);floatOne()}
+function floatOne(){var r=$("rest"),box=$("float");if(!asleep||document.hidden||box.children.length>6)return;
 var k=LANGS[floatN++%LANGS.length],e=document.createElement("span");e.className="fl";e.lang=k;e.dir=RTL[k]?"rtl":"ltr";e.textContent=HELP[k];box.appendChild(e);
-var W=s.clientWidth,top=Math.min.apply(null,Array.prototype.map.call(document.querySelectorAll(".tile"),function(t){return t.getBoundingClientRect().top}))-s.getBoundingClientRect().top,
-p=document.querySelector(".portal").getBoundingClientRect(),o=s.getBoundingClientRect(),w=e.offsetWidth,h=e.offsetHeight,lo=90,hi=Math.max(lo+h,top-h-24),spot=null;
-var gate={l:p.left-o.left-14,r:p.right-o.left+14,t:p.top-o.top-14},taken=Array.prototype.filter.call(box.children,function(x){return x!==e}).map(function(x){return{l:x.offsetLeft,t:x.offsetTop,r:x.offsetLeft+x.offsetWidth,b:x.offsetTop+x.offsetHeight}});
-for(var i=0;i<30&&!spot;i++){var x=12+Math.random()*Math.max(1,W-w-24),y=lo+Math.random()*Math.max(1,hi-lo),r={l:x,t:y,r:x+w,b:y+h};
-if(r.r>gate.l&&r.l<gate.r&&r.b>gate.t)continue;if(r.l<280&&r.t<120)continue;if(taken.some(function(q){return r.l<q.r+16&&q.l<r.r+16&&r.t<q.b+16&&q.t<r.b+16}))continue;spot=r}
+var W=r.clientWidth,H=r.clientHeight,w=e.offsetWidth,h=e.offsetHeight,m=document.querySelector("#rest .mid").getBoundingClientRect(),spot=null,
+mid={l:m.left-24,r:m.right+24,t:m.top-24,b:m.bottom+24},taken=Array.prototype.filter.call(box.children,function(x){return x!==e}).map(function(x){return{l:x.offsetLeft,t:x.offsetTop,r:x.offsetLeft+x.offsetWidth,b:x.offsetTop+x.offsetHeight}});
+for(var i=0;i<40&&!spot;i++){var x=16+Math.random()*Math.max(1,W-w-32),y=24+Math.random()*Math.max(1,H-h-60),q={l:x,t:y,r:x+w,b:y+h};
+if(q.r>mid.l&&q.l<mid.r&&q.b>mid.t&&q.t<mid.b)continue;if(q.l<300&&q.t<100)continue;if(taken.some(function(o){return q.l<o.r+16&&o.l<q.r+16&&q.t<o.b+16&&o.t<q.b+16}))continue;spot=q}
 if(!spot)return e.remove();e.style.left=spot.l+"px";e.style.top=spot.t+"px";
-var a=e.animate(matchMedia("(prefers-reduced-motion:reduce)").matches?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}]:[{opacity:0,transform:"translateY(16px) scale(.92)"},{opacity:1,transform:"translateY(0) scale(1)",offset:.18},{opacity:1,transform:"translateY(-18px) scale(1)",offset:.8},{opacity:0,transform:"translateY(-30px) scale(.97)"}],{duration:6500,easing:"ease-in-out",fill:"both"});
-a.onfinish=function(){e.remove()}}$("start").addEventListener("click",function(e){if(!asleep)return;var t=e.target.closest(".tile,a,#full");wake();if(!t){e.stopPropagation();e.preventDefault()}},true);
+var a=e.animate(calm()?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}]:[{opacity:0,transform:"translateY(18px) scale(.9)"},{opacity:1,transform:"translateY(0) scale(1)",offset:.18},{opacity:1,transform:"translateY(-20px) scale(1)",offset:.8},{opacity:0,transform:"translateY(-34px) scale(.97)"}],{duration:7000,easing:"ease-in-out",fill:"both"});
+a.onfinish=function(){e.remove()}}
 if(rests){sleep();setInterval(function(){var s=$("start");if(!asleep&&s.style.display!=="none"&&!s.classList.contains("leaving")&&!mr&&!(typeof rec!=="undefined"&&rec)&&!PICKS&&Date.now()-idleT>60000)sleep()},5000)}
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
