@@ -194,3 +194,8 @@ Five new batches in all 8 languages, each scored before anything was fixed for i
 
 - The star in the gateway is now filled bright white, like the microphone button, with a soft glow and a still microphone in its centre.
 - While the kiosk rests, white bubbles saying "Speak for medical help" float up around the gateway, one language after another (all 8). They only appear in free space, never over the gateway or each other, and disappear the moment someone taps.
+
+## Update 15: full-screen glowing waiting screen (15 December)
+
+- While the kiosk waits, the whole screen is a warm white-and-gold glow with slowly turning light rays, the bright white star with its microphone in the middle, "Tap to start" in each language under it, and "Speak for medical help" bubbles floating around it in all 8 languages.
+- A tap anywhere opens the glow outwards onto the Prophet's Mosque screen, where the microphone springs into the gateway and the arches light up. After a minute with nobody there, the glow comes back.
