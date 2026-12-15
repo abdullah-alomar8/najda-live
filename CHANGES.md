@@ -189,3 +189,8 @@ Five new batches in all 8 languages, each scored before anything was fixed for i
 - **New page `/results`** for judges: what Najda does, a diagram of how the screens connect, how it understands, safety, a chart of first-try accuracy for each testing round (with a table version), and an honest "what is not proven yet" list. Linked from the Demo panel.
 - **New `FAIR-DAY.md`:** what to do the day before and 30 minutes before, a 2-minute demo script, plan B for bad internet, quick fixes, and answers for judges.
 - Tested: all earlier tests, plus 12 new checks for the waiting screen.
+
+## Update 14: bright waiting screen (15 December)
+
+- The star in the gateway is now filled bright white, like the microphone button, with a soft glow and a still microphone in its centre.
+- While the kiosk rests, white bubbles saying "Speak for medical help" float up around the gateway, one language after another (all 8). They only appear in free space, never over the gateway or each other, and disappear the moment someone taps.
