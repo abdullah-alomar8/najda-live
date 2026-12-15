@@ -22,7 +22,7 @@ Independent student project. Not affiliated with the Ministry of Health or any h
 
 1. Put this folder in a GitHub repo (github.com → New repository → upload these files).
 2. Go to render.com → **New → Blueprint** and pick the repo. It reads `render.yaml`.
-3. When it asks for `DEMO_PIN`, type a long PIN (8 or more digits is safest). If you leave it empty, the PIN is `1234`, which anyone could guess.
+3. When it asks for `DEMO_PIN`, type a long PIN (8 or more digits is safest). If you leave it empty, the built-in PIN from `server.js` is used, which anyone who reads the code can see.
 4. Wait for "Live". Your URL looks like `https://najda-live-xxxx.onrender.com`.
 5. On the kiosk laptop, open that URL in **Chrome**. Open **Demo panel** and scan the two QR codes with the phone and the tablet. Enter the PIN once on each device.
 

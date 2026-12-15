@@ -18,7 +18,7 @@ Please report security problems privately: use **Security → Report a vulnerabi
 
 ## Things to set on Render
 
-- `DEMO_PIN`: use a long PIN (8 or more digits; the PIN box on phones shows a number pad). The default `1234` is only for running on your own computer; the server prints a warning if it is used on Render.
+- `DEMO_PIN`: use a long PIN (8 or more digits; the PIN box on phones shows a number pad). The built-in PIN in `server.js` is temporary and public, because the code is public; the server prints a warning if it is used on Render.
 
 ## Known limits
 

@@ -1,5 +1,5 @@
 // Najda Live server: serves the kiosk, driver and hospital apps and relays requests between them.
-// No dependencies. Run: node server.js   (env: PORT, default 3000; DEMO_PIN, default 1234)
+// No dependencies. Run: node server.js   (env: PORT, default 3000; DEMO_PIN, default 8591)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const vm = require('vm');
 
 const PORT = process.env.PORT || 3000;
-const PIN = String(process.env.DEMO_PIN || '1234');
+const PIN = String(process.env.DEMO_PIN || '8591'); // temporary built-in PIN (15 Dec 2026): set DEMO_PIN on Render to replace it
 const PUB = path.join(__dirname, 'public');
 const LANGS = ['en', 'ar', 'fa', 'ur', 'id', 'hi', 'tr', 'bn'];
 const STATUS = ['accepted', 'picked_up', 'arrived'];
@@ -265,9 +265,9 @@ const server = http.createServer((req, res) => {
     console.log('bad request:', e.message);
     if (!res.headersSent) send(res, 400, { error: 'bad request' }); else res.end();
   });
-}).listen(PORT, () => console.log(`Najda Live on http://localhost:${PORT}  (driver: /driver, hospital: /hospital, PIN ${PIN === '1234' ? '1234 (default)' : 'set'})`));
+}).listen(PORT, () => console.log(`Najda Live on http://localhost:${PORT}  (driver: /driver, hospital: /hospital, PIN ${PIN === '8591' ? 'built-in default' : 'set'})`));
 server.headersTimeout = 20000; server.requestTimeout = 60000; // slow senders cannot hold connections open
-if (PIN === '1234' && process.env.RENDER) console.log('WARNING: DEMO_PIN is not set, so the PIN is 1234. Set a long DEMO_PIN in Render > Environment.');
+if (PIN === '8591' && process.env.RENDER) console.log('WARNING: DEMO_PIN is not set, so the built-in PIN from server.js is used. Set a long DEMO_PIN in Render > Environment.');
 
 async function handle(req, res) {
   const url = new URL(req.url, 'http://x');
