@@ -37,7 +37,7 @@
 <path fill="url(#teeth)" d="M-2600 326h6800v22h-6800z"/><path class="s1" d="M-2600 347h6800v75h-6800z"/><path class="s3" d="M-2600 356h6800v5h-6800z"/>
 </svg>
 <div class="arcade" id="tiles" dir="ltr">
-<div class="portal"><div class="arch"><button id="tap" aria-label="Tap to talk"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<div class="portal"><div class="arch"><button id="wake" aria-label="Tap to start · اضغط للبدء"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="core" d="M50 6 61 39 94 50 61 61 50 94 39 61 6 50 39 39z"/><path d="M19 19h62v62H19zM50 6l44 44-44 44L6 50z"/><circle cx="50" cy="50" r="12"/></svg></button><button id="tap"aria-label="Tap to talk"><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <p id="tapmsg" aria-live="polite"></p></div></div>
 </div>
 <div class="floor"><p id="vnote" hidden>Voice is off: the server has no speech key · <span lang="ar">الصوت متوقف</span></p></div>
@@ -63,6 +63,7 @@
 <details class="card" id="demo" dir="ltr"><summary>Demo panel</summary>
 <p class="sm" style="margin:8px 0 4px">Connect devices: scan with the driver phone and the hospital tablet (same demo PIN).</p>
 <div class="qr" id="qr"></div>
+<p class="sm" style="margin:8px 0 4px">For judges: <a href="/results">how it works and test results</a> · <a href="/legal">disclaimer and terms</a></p>
 <p class="sm" style="margin:8px 0 4px">ER load (sample). Changes apply to the next request.</p>
 <div id="sl"></div>
 <div class="scroll"><table id="log"><thead><tr><th>Time</th><th>Lang</th><th>Detected</th><th>Problem</th><th>Urgency</th><th>Hospital</th><th>Tap→help (s)</th><th>Send→help (s)</th></tr></thead><tbody></tbody></table></div>
@@ -93,7 +94,9 @@ function nums(){return["997","911","937"].map(function(n,i){return'<a href="tel:
 
 var sttOk=false,mr=null,sttLang=null,voiceMode=false,tries=0,lid=0;
 // Start screen: one arch per language (tap it and speak), and the gateway button that listens for any language.
-$("tiles").insertAdjacentHTML("beforeend",LANGS.map(function(k,i){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" style="--o:'+(i%2?10+i:4-i/2)+';--i:'+(i>>1)+'"><span class="arch"><b>'+G[k].n+'</b><span>'+G[k].ph+'</span></span></button>'}).join(""));
+// Each arch says "Speak" in its own language above the language's name.
+var SPEAK={en:"Speak",ar:"تحدّث",fa:"بگویید",ur:"بولیے",id:"Bicaralah",hi:"बोलिए",tr:"Konuşun",bn:"বলুন"},MICSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+$("tiles").insertAdjacentHTML("beforeend",LANGS.map(function(k,i){return'<button class="tile" data-k="'+k+'" lang="'+k+'" dir="'+(RTL[k]?"rtl":"ltr")+'" aria-label="'+G[k].n+' · '+SPEAK[k]+'" style="--o:'+(i%2?10+i:4-i/2)+';--i:'+(i>>1)+'"><span class="arch"><i class="spk">'+MICSVG+SPEAK[k]+'</i><b>'+G[k].n+'</b></span></button>'}).join(""));
 $("tiles").onclick=function(e){var b=e.target.closest(".tile");if(!b)return;unlock();cancelListen();var p=PICKS&&PICKS.filter(function(x){return x.lang===b.dataset.k})[0];clearPicks();if(p)return go1(p,true);begin(b.dataset.k);if(engine())talk()};
 // Not sure of the language: light up the likely arches and ask for one tap. The words are kept, so nobody repeats them.
 var PICKS=null,pickT=0;
@@ -105,13 +108,27 @@ pickT=setTimeout(function(){clearPicks();go1(c[0])},10000)} // nobody taps: carr
 var TAP='<span lang="ar" dir="rtl">اضغط وتحدث</span><span class="sr">Tap and speak</span><span id="cyc" lang="en" dir="auto" aria-hidden="true">Tap and speak</span>',PICK='<span lang="ar" dir="rtl">اختر لغتك</span><span>Choose your language</span>';
 function tapSay(h){$("tapmsg").innerHTML=h}
 function tapUI(st){$("tap").className=st===true?"on":st==="busy"?"busy":"";$("tap").disabled=st==="busy";
-if(st===true)tapSay('<span lang="ar" dir="rtl">'+G.ar.micOn+'</span><span>'+G.en.micOn+'</span>');else if(st==="busy")tapSay('<span>…</span>');else tapSay(engine()&&engine()!=="sr"?TAP:PICK)}
-var cyc=0;setInterval(function(){var e=$("cyc");if(!e||!e.offsetParent)return;var l=LANGS.filter(function(k){return k!=="ar"})[++cyc%7];e.lang=l;e.textContent=G[l].mic;e.classList.remove("swap");void e.offsetWidth;e.classList.add("swap")},2200);
+if(st===true)tapSay('<span lang="ar" dir="rtl">'+G.ar.micOn+'</span><span>'+G.en.micOn+'</span>');else if(st==="busy")tapSay('<span>…</span>');else if(!asleep)tapSay(engine()&&engine()!=="sr"?TAP:PICK)}
+// The gateway's line changes language every 2 seconds, and that language's arch glows at the same time.
+var cyc=0;setInterval(function(){var e=$("cyc");if(!e||!e.offsetParent)return;var l=LANGS.filter(function(k){return k!=="ar"})[++cyc%7];e.lang=l;e.textContent=G[l][e.dataset.k||"mic"];e.classList.remove("swap");void e.offsetWidth;e.classList.add("swap");
+document.querySelectorAll(".tile.beam").forEach(function(t){t.classList.remove("beam")});document.querySelector('.tile[data-k="'+l+'"]').classList.add("beam")},2200);
 function nudge(h){tapSay(h||PICK);$("tiles").classList.remove("nudge");void $("tiles").offsetWidth;$("tiles").classList.add("nudge")}
 // Tap the gateway: listen, detect the language, then carry on by voice. Chrome's own recognition cannot detect, so it needs an arch.
 $("tap").onclick=function(){unlock();clearPicks();if(mr)return mr.stop();var e=engine();if(!e||e==="sr")return nudge();
 hear(function(r,why){if(!r)return nudge(micWhy(why)||'<span lang="ar" dir="rtl">لم أسمعك. حاول مرة أخرى.</span><span>I did not hear you. Try again.</span>');
 if(r.choices)return showPicks(r.choices);if(!r.lang)return nudge();go1(r)},tapUI,null)};
+// Waiting screen: the kiosk rests until someone taps. That first tap wakes it (sound and microphone get ready), the arches
+// light up from the middle outwards and the microphone appears in the gateway. A minute with nobody there and it rests again.
+// Tapping a language arch while it rests wakes it and starts that language straight away. Automated test browsers start awake; ?sleep=1 forces the rest.
+var asleep=false,rests=!navigator.webdriver||/[?&]sleep=1/.test(location.search);
+function sleep(){if(asleep)return;asleep=true;var s=$("start");s.classList.remove("waking");s.classList.add("asleep");$("tap").hidden=true;$("wake").hidden=false;
+tapSay('<span lang="ar" dir="rtl">'+G.ar.ph+'</span><span class="sr">Tap to start</span><span id="cyc" data-k="ph" lang="en" dir="auto" aria-hidden="true">'+G.en.ph+'</span>')}
+function wake(){if(!asleep)return;asleep=false;poke();unlock();var s=$("start");s.classList.remove("asleep");$("wake").hidden=true;$("tap").hidden=false;tapUI(false);
+if(!still.matches){s.classList.add("waking");setTimeout(function(){s.classList.remove("waking")},2200);Live.chime("light")}
+// Ask for the microphone now, so the first words are not lost to the browser's permission question.
+if(navigator.permissions&&navigator.mediaDevices)navigator.permissions.query({name:"microphone"}).then(function(p){if(p.state==="prompt")return navigator.mediaDevices.getUserMedia({audio:true}).then(function(m){m.getTracks().forEach(function(t){t.stop()})})}).catch(function(){})}
+$("start").addEventListener("click",function(e){if(!asleep)return;var t=e.target.closest(".tile,a,#full");wake();if(!t){e.stopPropagation();e.preventDefault()}},true);
+if(rests){sleep();setInterval(function(){var s=$("start");if(!asleep&&s.style.display!=="none"&&!s.classList.contains("leaving")&&!mr&&!(typeof rec!=="undefined"&&rec)&&!PICKS&&Date.now()-idleT>60000)sleep()},5000)}
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
 $("lang").onchange=function(){cur=this.value;poke();if(mr||rec)cancelListen();stopVoice();draw();
