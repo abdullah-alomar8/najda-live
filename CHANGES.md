@@ -206,3 +206,11 @@ Five new batches in all 8 languages, each scored before anything was fixed for i
 - A glowing white mihrab-shaped arch with a gold double line stands in the middle, on warm ivory with a faint eight-fold lattice around the edges. Inside: a true eight-pointed star (white, gold outline, microphone in the centre) turning very slowly, with a soft breathing glow and a gentle ripple, then "Tap to start" in Arabic and each language in turn.
 - The eight languages' "Speak for medical help" now sit calmly around the arch, four on each side, gently floating. Each lights up in turn. On phones the arch shows them one at a time.
 - Fixed: moving the mouse over the star made its animation jump and restart.
+
+## Update 17: a waiting screen full of light (15 December)
+
+- Replaced the arch-and-boxes design after feedback that it looked flat. It now follows the "aurora" and glow styles in current UI design: light needs something to glow against, so the screen runs from a pure white centre out to deep gold at the edges, and everything moves slowly (loops of about 8 to 20 seconds).
+- Soft light rays turn very slowly from behind the star, and specks of light drift upwards across the screen.
+- The eight-pointed star is now white and glowing, with a faint larger star of light turning the other way around it, a breathing glow, and a ring of light that ripples outwards.
+- "Speak for medical help" in all 8 languages floats freely around the screen as glowing words, with no boxes. Each word drifts on its own slow path, and they brighten one at a time while "Tap to start" changes to that language.
+- Everything stays still for people who turn off motion in their settings. Hovering over the star changes nothing.
