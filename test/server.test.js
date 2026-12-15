@@ -125,6 +125,26 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(!late.states[0].requests.some(x => x.id === id), 'finished trips make room first');
     assert.equal((await new Promise(res => http.get(`${BASE}/events?pin=0000`, r => { r.resume(); res(r); }))).statusCode, 401, 'stream wrong PIN -> 401');
     s.close(); late.close();
+
+    // Security (Update 12)
+    const page = await fetch(BASE + '/');
+    assert.match(page.headers.get('content-security-policy') || '', /frame-ancestors 'none'/, 'pages have a content security policy');
+    assert.equal(page.headers.get('x-content-type-options'), 'nosniff', 'nosniff');
+    assert.equal(page.headers.get('x-frame-options'), 'DENY', 'no framing');
+    assert.equal((await fetch(BASE + '/legal')).status, 200, 'legal page served');
+    assert.equal((await fetch(BASE + '/', { method: 'POST' })).status, 405, 'pages: GET only');
+    assert.equal((await fetch(BASE + '/api/ping?pin=' + PIN)).status, 401, 'PIN in the address only for the live stream');
+    assert.equal((await fetch(BASE + '/api/stt', { method: 'POST', headers: { 'x-pin': PIN, 'content-type': 'text/html' }, body: 'x' })).status, 415, 'voice: audio only');
+    const bidi = await (await req('POST', '/api/requests', { lang: 'en', words: 'pain‮ in\u0007 leg', problem: 'fever', urgency: 0, factors: [], hospital: 'Al Haram Hospital', eta: 3 })).json();
+    await wait(300); const got = (await new Promise(res => { const st = stream(); setTimeout(() => { st.close(); res(st.states[0]); }, 300); })).requests.find(x => x.id === bidi.id);
+    assert.equal(got.words, 'pain in leg', 'hidden direction and control characters removed');
+    const from = (ip, pin = PIN) => fetch(BASE + '/api/ping', { headers: { 'x-pin': pin, 'x-forwarded-for': ip } });
+    for (let i = 0; i < 10; i++) assert.equal((await from('9.9.9.9', '0000')).status, 401, 'wrong PIN');
+    assert.equal((await from('9.9.9.9')).status, 429, '10 wrong PINs: that address is locked, even with the right PIN');
+    assert.equal((await from('9.9.9.8')).status, 200, 'other addresses still work');
+    const send1 = () => fetch(BASE + '/api/requests', { method: 'POST', headers: { 'content-type': 'application/json', 'x-pin': PIN, 'x-forwarded-for': '8.8.8.8' }, body: JSON.stringify({ lang: 'en', words: 'x', problem: 'fever', urgency: 0, factors: [], hospital: 'Al Haram Hospital', eta: 3 }) });
+    for (let i = 0; i < 10; i++) assert.equal((await send1()).status, 200, 'requests within the limit');
+    assert.equal((await send1()).status, 429, 'the 11th request in a minute is refused');
     console.log('SERVER TESTS PASS');
   } catch (e) { console.error('FAIL', e.message); process.exitCode = 1; }
   finally { srv.kill(); }
