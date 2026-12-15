@@ -1,6 +1,6 @@
 # Najda Live
 
-> **Student science-fair demo, not a real medical or emergency service.** It is not connected to any hospital, the Ministry of Health or any government body. In a real emergency call 997 or 911. Full disclaimer, terms of use, rules of conduct and privacy: [`/legal`](public/legal.html). Security: [SECURITY.md](SECURITY.md).
+> **Student science-fair demo, not a real medical or emergency service.** It is not connected to any hospital, the Ministry of Health or any government body. In a real emergency call 997 or 911. Full disclaimer, terms of use, rules of conduct and privacy: [`/legal`](public/legal.html). Security: [SECURITY.md](SECURITY.md). For judges: [`/results`](public/results.html). Before the fair: [FAIR-DAY.md](FAIR-DAY.md).
 
 Three screens that talk to each other in real time:
 

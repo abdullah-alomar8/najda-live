@@ -11,7 +11,7 @@ const PIN = String(process.env.DEMO_PIN || '8591'); // temporary built-in PIN (1
 const PUB = path.join(__dirname, 'public');
 const LANGS = ['en', 'ar', 'fa', 'ur', 'id', 'hi', 'tr', 'bn'];
 const STATUS = ['accepted', 'picked_up', 'arrived'];
-const PAGES = { '/': 'index.html', '/driver': 'driver.html', '/hospital': 'hospital.html', '/legal': 'legal.html' };
+const PAGES = { '/': 'index.html', '/driver': 'driver.html', '/hospital': 'hospital.html', '/legal': 'legal.html', '/results': 'results.html' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 let requests = []; // newest first, in memory only: resets on restart

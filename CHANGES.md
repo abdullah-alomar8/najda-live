@@ -180,3 +180,12 @@ Five new batches in all 8 languages, each scored before anything was fixed for i
 - 94 new sentences, mostly problems earlier batches rarely used: stroke, seizure, allergy, nosebleed, diarrhoea, eye, labour, low sugar, plus traps. **80 of 94 were right on the first try.** Two of the 14 misses were my own test being wrong ("good evening" gets a friendly "I am Najda" answer, which is fine), so the real score is 80 of 92 (87%), up from 67% last time.
 - Fixed: "sand in my eye and it burns" was a burn, now an eye problem. "Suddenly cannot move his right arm" (Persian, Hindi, Bengali) was not understood, now a possible stroke. "Lying on the floor and not answering" is now unconscious. "Heard a crack, ankle looks bent" is now a possible broken bone. Swollen face or lips are now an allergy. "خون از دماغم" is now a nosebleed. Hitting the head on a door (Persian) and walking into a pillar are now head injuries.
 - All 684 online sentences (batches 5 to 11) and the 492 offline ones pass.
+
+## Update 13: waiting screen, "Speak" on every arch, results page, fair-day checklist (15 December)
+
+- **Waiting screen.** The kiosk now rests until someone taps: a slowly turning gold star in the gateway, "Tap to start" changing language, arches slightly dimmed. The first tap wakes it: the microphone springs out, the arches light up from the middle outwards, and a soft chime plays. That tap also unlocks sound and asks for the microphone, so the first words aren't lost to a permission box. After a minute with nobody there it rests again. Tapping a language arch while it rests goes straight to that language.
+- **"Speak" on every arch,** in that arch's language, above its name (Speak, تحدّث, بگویید, بولیے, Bicaralah, बोलिए, Konuşun, বলুন). When the gateway shows a language, that language's arch glows at the same time.
+- Smoother arch movement when touched. Devices set to "reduce motion" skip all of it.
+- **New page `/results`** for judges: what Najda does, a diagram of how the screens connect, how it understands, safety, a chart of first-try accuracy for each testing round (with a table version), and an honest "what is not proven yet" list. Linked from the Demo panel.
+- **New `FAIR-DAY.md`:** what to do the day before and 30 minutes before, a 2-minute demo script, plan B for bad internet, quick fixes, and answers for judges.
+- Tested: all earlier tests, plus 12 new checks for the waiting screen.
