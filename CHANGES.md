@@ -199,3 +199,10 @@ Five new batches in all 8 languages, each scored before anything was fixed for i
 
 - While the kiosk waits, the whole screen is a warm white-and-gold glow with slowly turning light rays, the bright white star with its microphone in the middle, "Tap to start" in each language under it, and "Speak for medical help" bubbles floating around it in all 8 languages.
 - A tap anywhere opens the glow outwards onto the Prophet's Mosque screen, where the microphone springs into the gateway and the arches light up. After a minute with nobody there, the glow comes back.
+
+## Update 16: calmer, cleaner waiting screen (15 December)
+
+- Redesigned after looking at kiosk design advice (one clear "touch to begin", little else, readable from a distance) and the Rub el Hizb, the eight-pointed star made of two squares inside a circle.
+- A glowing white mihrab-shaped arch with a gold double line stands in the middle, on warm ivory with a faint eight-fold lattice around the edges. Inside: a true eight-pointed star (white, gold outline, microphone in the centre) turning very slowly, with a soft breathing glow and a gentle ripple, then "Tap to start" in Arabic and each language in turn.
+- The eight languages' "Speak for medical help" now sit calmly around the arch, four on each side, gently floating. Each lights up in turn. On phones the arch shows them one at a time.
+- Fixed: moving the mouse over the star made its animation jump and restart.
