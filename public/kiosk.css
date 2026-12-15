@@ -277,3 +277,18 @@ main:has(.askq,.where) :is(#nums,#note,.indep,#demo){display:none}
 .tile:active{transform:scale(.97) translateY(-2px)}
 @media(prefers-reduced-motion:reduce){#wake svg,#wake::before,#wake::after{animation:none}.waking *,.waking *::before,.waking *::after{animation:none!important}.tile .spk{transition:none}}
 .tile .spk{white-space:nowrap}
+
+/* ---- Update 14: bright white star and floating "Speak for medical help" ---- */
+#wake{color:#E8B95B}
+#wake svg{width:96%;height:96%;stroke-width:1.6;filter:drop-shadow(0 0 14px rgba(255,255,255,.95)) drop-shadow(0 0 36px rgba(255,226,160,.75))}
+#wake svg path{fill:#fff}
+#wake svg .core{fill:#fff}
+#wake .wm{position:absolute;left:50%;top:50%;width:26%;height:26%;transform:translate(-50%,-50%);fill:none;stroke:#074D31;stroke-width:2.2;stroke-linecap:round;animation:none;filter:none}#wake .wm *{fill:none}
+#wake::before{inset:-6%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,236,190,.45) 38%,rgba(255,217,138,0) 68%)}
+#wake:hover svg{animation-duration:16s}
+#float{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#float .fl{position:absolute;white-space:nowrap;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.94);color:#074D31;font:600 clamp(15px,1.35vw,20px)/1.4 var(--font);box-shadow:0 0 0 2px rgba(232,185,91,.55),0 0 28px rgba(255,236,180,.85),0 10px 24px -10px rgba(0,0,0,.35)}
+#float .fl:lang(en),#float .fl:lang(id),#float .fl:lang(tr){font-family:var(--display)}
+.night #float .fl{background:rgba(255,250,236,.96);box-shadow:0 0 0 2px rgba(232,185,91,.7),0 0 34px rgba(255,217,138,.55)}
+#start:not(.asleep) #float{display:none}
+@media(max-width:600px){#float .fl{font-size:13.5px;padding:6px 12px}}
