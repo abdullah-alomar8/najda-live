@@ -12,11 +12,11 @@
 <link rel="stylesheet" href="kiosk.css">
 </head>
 <body>
-<div id="rest" hidden><div class="rbrand" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><b lang="ar">نجدة</b><em>Najda</em></div>
-<div class="mid"><ul class="ring" aria-hidden="true"><li lang="en" dir="ltr">Speak for medical help</li><li lang="ar" dir="rtl">تحدّث لطلب مساعدة طبية</li><li lang="fa" dir="rtl">برای کمک پزشکی صحبت کنید</li><li lang="ur" dir="rtl">طبی مدد کے لیے بولیے</li></ul>
-<div class="gate"><button id="wake" aria-label="Tap to start · اضغط للبدء"><svg class="star" viewBox="0 0 100 100" aria-hidden="true"><circle class="disc" cx="50" cy="50" r="48"/><path class="o" d="M50 6L62.9 18.9H81.1V37.1L94 50 81.1 62.9V81.1H62.9L50 94 37.1 81.1H18.9V62.9L6 50 18.9 37.1V18.9H37.1Z"/><path class="i" d="M50 14L60.6 24.4H75.6V39.4L86 50 75.6 60.6V75.6H60.6L50 86 39.4 75.6H24.4V60.6L14 50 24.4 39.4V24.4H39.4Z"/><circle class="c" cx="50" cy="50" r="17"/></svg><svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-<p id="restmsg"><span lang="ar" dir="rtl">اضغط للبدء</span><span id="rcyc" lang="en" dir="auto">Tap to start</span></p><p id="rhelp" lang="en" dir="auto">Speak for medical help</p></div>
-<ul class="ring" aria-hidden="true"><li lang="id" dir="ltr">Bicaralah untuk bantuan medis</li><li lang="hi" dir="ltr">चिकित्सा मदद के लिए बोलिए</li><li lang="tr" dir="ltr">Tıbbi yardım için konuşun</li><li lang="bn" dir="ltr">চিকিৎসা সাহায্যের জন্য বলুন</li></ul></div></div>
+<div id="rest" hidden><canvas id="motes" aria-hidden="true"></canvas><div class="rays" aria-hidden="true"><i></i><i></i></div>
+<div class="rbrand" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><b lang="ar">نجدة</b><em>Najda</em></div>
+<ul class="words" aria-hidden="true"><li lang="en" dir="ltr"><span>Speak for medical help</span></li><li lang="ar" dir="rtl"><span>تحدّث لطلب مساعدة طبية</span></li><li lang="fa" dir="rtl"><span>برای کمک پزشکی صحبت کنید</span></li><li lang="ur" dir="rtl"><span>طبی مدد کے لیے بولیے</span></li><li lang="id" dir="ltr"><span>Bicaralah untuk bantuan medis</span></li><li lang="hi" dir="ltr"><span>चिकित्सा मदद के लिए बोलिए</span></li><li lang="tr" dir="ltr"><span>Tıbbi yardım için konuşun</span></li><li lang="bn" dir="ltr"><span>চিকিৎসা সাহায্যের জন্য বলুন</span></li></ul>
+<div class="mid"><button id="wake" aria-label="Tap to start · اضغط للبدء"><svg class="halo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6L62.9 18.9H81.1V37.1L94 50 81.1 62.9V81.1H62.9L50 94 37.1 81.1H18.9V62.9L6 50 18.9 37.1V18.9H37.1Z"/></svg><svg class="star" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="sg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#FFFBF0"/><stop offset="1" stop-color="#F6E2B0"/></radialGradient></defs><path class="o" d="M50 6L62.9 18.9H81.1V37.1L94 50 81.1 62.9V81.1H62.9L50 94 37.1 81.1H18.9V62.9L6 50 18.9 37.1V18.9H37.1Z"/><path class="i" d="M50 14L60.6 24.4H75.6V39.4L86 50 75.6 60.6V75.6H60.6L50 86 39.4 75.6H24.4V60.6L14 50 24.4 39.4V24.4H39.4Z"/><circle class="c" cx="50" cy="50" r="17"/></svg><svg class="wm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<p id="restmsg"><span lang="ar" dir="rtl">اضغط للبدء</span><span id="rcyc" lang="en" dir="auto">Tap to start</span></p></div></div>
 <section id="start" dir="ltr" role="main" aria-label="Najda">
 <div class="strip">Simulation · Independent student project, not a government service · محاكاة · مشروع طلابي مستقل وليس خدمة حكومية · <a href="/legal">Disclaimer, terms &amp; privacy · الشروط</a></div>
 <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b lang="ar">نجدة</b><em>Najda</em></span></div>
@@ -136,13 +136,21 @@ var done=function(){if(!asleep)r.hidden=true};r.animate([{opacity:1,transform:"s
 // Ask for the microphone now, so the first words are not lost to the browser's permission question.
 if(navigator.permissions&&navigator.mediaDevices)navigator.permissions.query({name:"microphone"}).then(function(p){if(p.state==="prompt")return navigator.mediaDevices.getUserMedia({audio:true}).then(function(m){m.getTracks().forEach(function(t){t.stop()})})}).catch(function(){})}
 $("rest").onclick=wake;
-// Every 2 seconds the next language lights up: its "Speak for medical help" glows in the ring around the arch,
-// and the arch's lines change to that language too. All eight stay on screen, softly, so nobody has to wait for theirs.
-var HELP={"en":"Speak for medical help","ar":"تحدّث لطلب مساعدة طبية","fa":"برای کمک پزشکی صحبت کنید","ur":"طبی مدد کے لیے بولیے","id":"Bicaralah untuk bantuan medis","hi":"चिकित्सा मदद के लिए बोलिए","tr":"Tıbbi yardım için konuşun","bn":"চিকিৎসা সাহায্যের জন্য বলুন"},floatT=0,floatN=0;
-function floatGo(on){clearInterval(floatT);if(on){floatN=0;floatOne();floatT=setInterval(floatOne,2200)}}
-function floatOne(){if(!asleep||document.hidden)return;var k=LANGS[floatN++%LANGS.length],c=$("rcyc"),h=$("rhelp"),l=k==="ar"?"en":k;
-document.querySelectorAll("#rest .ring li").forEach(function(e){e.classList.toggle("on",e.lang===k)});
-c.lang=l;c.textContent=G[l].ph;h.lang=k;h.dir=RTL[k]?"rtl":"ltr";h.textContent=HELP[k];[c,h].forEach(function(e){e.classList.remove("swap");void e.offsetWidth;e.classList.add("swap")})}
+// The eight "Speak for medical help" lines float freely around the star. Every 2 seconds the next one brightens,
+// and "Tap to start" under the star changes to that language. Specks of light drift upwards on a canvas.
+var HELP={"en":"Speak for medical help","ar":"تحدّث لطلب مساعدة طبية","fa":"برای کمک پزشکی صحبت کنید","ur":"طبی مدد کے لیے بولیے","id":"Bicaralah untuk bantuan medis","hi":"चिकित्सा मदद के लिए बोलिए","tr":"Tıbbi yardım için konuşun","bn":"চিকিৎসা সাহায্যের জন্য বলুন"},floatT=0,floatN=0,moteT=0,motes=[],dot=null;
+function floatGo(on){clearInterval(floatT);cancelAnimationFrame(moteT);if(on){floatN=0;floatOne();floatT=setInterval(floatOne,2200);motesGo()}}
+function floatOne(){if(!asleep||document.hidden)return;var k=LANGS[floatN++%LANGS.length],c=$("rcyc"),l=k==="ar"?"en":k;
+document.querySelectorAll("#rest .words li").forEach(function(e){e.classList.toggle("on",e.lang===k)});
+c.lang=l;c.textContent=G[l].ph;c.classList.remove("swap");void c.offsetWidth;c.classList.add("swap")}
+function mote(m,first){m=m||{};m.x=Math.random();m.y=first?Math.random():1.05;m.r=1.5+Math.random()*Math.random()*7;m.v=.00025+Math.random()*.0007;m.t=Math.random()*6.3;m.a=.35+Math.random()*.6;return m}
+function motesGo(){if(calm())return;var c=$("motes"),x=c.getContext("2d"),d=Math.min(window.devicePixelRatio||1,2),w=0,h=0;
+if(!dot){dot=document.createElement("canvas");dot.width=dot.height=64;var g=dot.getContext("2d"),r=g.createRadialGradient(32,32,0,32,32,32);
+r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.25,"rgba(255,250,232,.85)");r.addColorStop(1,"rgba(255,240,200,0)");g.fillStyle=r;g.fillRect(0,0,64,64)}
+if(!motes.length)for(var i=0;i<(innerWidth<700?40:80);i++)motes.push(mote(null,true));
+(function step(){if(!asleep)return;if(w!==innerWidth||h!==innerHeight){w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d}
+x.clearRect(0,0,c.width,c.height);motes.forEach(function(m){m.y-=m.v;m.t+=.012;if(m.y<-.05)mote(m);
+var s=m.r*6*d;x.globalAlpha=m.a*(.55+.45*Math.sin(m.t*2));x.drawImage(dot,(m.x+Math.sin(m.t)*.012)*w*d-s/2,m.y*h*d-s/2,s,s)});moteT=requestAnimationFrame(step)})()}
 if(rests){sleep();setInterval(function(){var s=$("start");if(!asleep&&s.style.display!=="none"&&!s.classList.contains("leaving")&&!mr&&!(typeof rec!=="undefined"&&rec)&&!PICKS&&Date.now()-idleT>60000)sleep()},5000)}
 
 $("lang").innerHTML=LANGS.map(function(k){return'<option value="'+k+'">'+G[k].n+'</option>'}).join("");
